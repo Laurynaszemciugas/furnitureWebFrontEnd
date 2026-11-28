@@ -35,6 +35,7 @@ public class Materials {
     private User user;
 
     private String materialUrl;
+    private String vendorReference;
     private String careInstructions;
     private String materialColor;
 

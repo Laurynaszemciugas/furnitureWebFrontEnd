@@ -192,7 +192,8 @@ public class MaterialGrid {
             h.setAlignItems(FlexComponent.Alignment.CENTER);
             System.out.println(e.getImageUrl());
             Image image = commonComponents.imageCrafter(e.getImageUrl() == null ? "No_picture.png" : e.getImageUrl(),"90px","90px","10px");
-            Span span = commonComponents.spanCrafter(e.getName() == null ? "Unknown" : e.getName(),"activityFeed-name");
+            Span span = commonComponents.spanCrafterWordNoHide(e.getName() == null ? "Unknown" : e.getName(),"activityFeed-name");
+            span.setMaxWidth("400px");
             Span span2 = commonComponents.spanCrafter(e.getUnitPrice() == null ? "Unknown" :   "Unit price: "+ e.getUnitPrice() + "Eur","stat-title");
 
             VerticalLayout v = new VerticalLayout();
@@ -427,8 +428,11 @@ public class MaterialGrid {
             VerticalLayout textHolder = new VerticalLayout();
             textHolder.setPadding(false);
             textHolder.getStyle().setGap("10px");
+
+            Span fullName = commonComponents.spanCrafterWordNoHide(e.getName(),"stat-value");
+            fullName.setMaxWidth("550px");
             textHolder.add(
-                    commonComponents.spanCrafter(e.getName(),"stat-value"),
+                    fullName,
                     commonComponents.spanCrafter(String.format("%s ● %s",e.getMaterialType().getDisplayName(),e.getMaterialTexture().getDisplayName()),"stat-description"),
                     stock
              );
@@ -477,7 +481,7 @@ public class MaterialGrid {
             searchOnline.setWidthFull();
 
             searchOnline.addClickListener(ee->{
-                view.layout(e.getName(),false,null);
+                view.layout(e.getName(),false,null,false);
             });
 
             HorizontalLayout viewRelatedProducts = actions(VaadinIcon.CALENDAR,"View related products","See products using this material","BLUE");

@@ -30,6 +30,8 @@ public class DisplayScrapedData {
 
     Scraper scraper;
 
+    TextField searchForOtherItem = new TextField("Search deeper...");
+
     TextField searchBar = new TextField("Search...");
     NumberField price = new NumberField("Price");
     ComboBox<String> vendors = new ComboBox<>("Vendors");
@@ -57,7 +59,7 @@ public class DisplayScrapedData {
     }
 
 
-    public void layout(String name, boolean selectable, TextField textField){
+    public void layout(String name, boolean selectable, TextField textField, boolean vendor){
 
 
 
@@ -75,7 +77,16 @@ public class DisplayScrapedData {
 
             try {
 
-                component = items(scraperService.getDataFromInternetScraping(name,jwt),selectable,textField);
+                if(vendor){
+                    component = selectVendor(scraperService.getDataFromInternetScraping(name,jwt),textField);
+
+
+                }
+                else{
+                    component = items(scraperService.getDataFromInternetScraping(name,jwt),selectable,textField);
+
+
+                }
 
 
 
@@ -130,10 +141,15 @@ public class DisplayScrapedData {
 
 
         filters.add(
-                searchBar,
-                price
+                searchBar
+
 
         );
+
+        if(!vendor){
+            filters.add(price);
+        }
+
 
 
 
@@ -152,10 +168,54 @@ public class DisplayScrapedData {
         );
 
 
+        searchForOtherItem.addValueChangeListener(e->{
+
+
+            itemsContainer.removeAll();
+            itemsContainer.add(common.loadingOverlay("Searching for offers",ui));
+
+            CompletableFuture.runAsync(() -> {
+
+                try {
+
+                    if(vendor){
+                        component = selectVendor(scraperService.getDataFromInternetScraping(e.getValue(),jwt),textField);
+
+                    }
+                    else{
+                        component = items(scraperService.getDataFromInternetScraping(e.getValue(),jwt),selectable,textField);
+
+                    }
+
+
+
+                    ui.access(() -> {
+
+                        itemsContainer.removeAll();
+                        itemsContainer.add(component);
+
+
+                    });
+
+
+                } catch (Exception ex) {
+
+                    System.out.println(ex);
+
+
+
+                }
+
+            });
+
+        });
 
 
         dialog.add(
                 firstLayer,
+                commonComponents.spanCrafterWordNoHide("Search for different item","stat-example"),
+                searchForOtherItem,
+                commonComponents.spanCrafterWordNoHide("Search inside the already found items","stat-example"),
                 filters,
                 itemsContainer
 
@@ -192,7 +252,7 @@ public class DisplayScrapedData {
 
 
 
-       // System.out.println(list);
+        System.out.println(list);
 
         VerticalLayout v = new VerticalLayout();
         v.setPadding(false);
@@ -317,8 +377,13 @@ public class DisplayScrapedData {
                     dialog.close();
 
                 });
+
+                Button moreItems = new Button(e.getSellerCount() + " Offers found");
+                popOverData(moreItems, e.getMultipleVendors(), e.getImageUrl(), e.getProductName());
+
                 verticalLayout.add(
-                        reference
+                        reference,
+                        moreItems
                 );
             }
             else {
@@ -352,7 +417,7 @@ public class DisplayScrapedData {
 
                 } else {
 
-                    Button moreItems = new Button(e.getSellerCount() + " Offers found");
+
 
                     Button button = new Button("Go to source");
                     button.setSuffixComponent(VaadinIcon.EXTERNAL_LINK.create());
@@ -364,7 +429,7 @@ public class DisplayScrapedData {
 
                     });
 
-
+                    Button moreItems = new Button(e.getSellerCount() + " Offers found");
                     popOverData(moreItems, e.getMultipleVendors(), e.getImageUrl(), e.getProductName());
 
                     verticalLayout.add(
@@ -414,6 +479,173 @@ public class DisplayScrapedData {
         return v;
 
     }
+
+
+
+
+
+    public VerticalLayout selectVendor(List<PriceResult> list, TextField textField){
+
+//        vendors.setItems(
+//                list.stream()
+//                        .flatMap(e -> e.getMultipleVendors() != null
+//                                ? e.getMultipleVendors().stream()
+//                                : java.util.stream.Stream.empty())
+//                        .map(MultipleVendors::getVendorName)
+//                        .filter(v -> v != null && !v.isBlank())
+//                        .distinct()
+//                        .sorted()
+//                        .toList()
+//        );
+
+
+
+
+        VerticalLayout v = new VerticalLayout();
+        v.setPadding(false);
+
+        // seperate data
+        List<MultipleVendors> vendors = list.stream()
+                .filter(priceResult -> priceResult.getMultipleVendors() != null)
+                .flatMap(priceResult -> priceResult.getMultipleVendors().stream())
+                .toList();
+
+        Grid<MultipleVendors> grid = new Grid<>(MultipleVendors.class,false);
+        ListDataProvider<MultipleVendors> dataProvider = new ListDataProvider<>(vendors);
+        grid.setWidthFull();
+        grid.setPageSize(2);
+        grid.setHeight("580px");
+        grid.setDataProvider(dataProvider);
+
+        dataProvider.setFilter(e -> {
+
+
+            // Product search
+            String search = searchBar.getValue();
+
+
+
+
+            boolean matchesVendor =
+                    search == null ||
+                            search.isBlank() ||
+                            (e.getVendorName() != null &&
+                                    e.getVendorName()
+                                            .toLowerCase()
+                                            .contains(search.toLowerCase()));
+
+
+            return
+                    matchesVendor;
+        });
+
+        searchBar.addValueChangeListener(e ->
+                dataProvider.refreshAll()
+        );
+
+
+        grid.addComponentColumn(e->{
+
+            HorizontalLayout h = new HorizontalLayout();
+            h.setAlignItems(FlexComponent.Alignment.CENTER);
+
+
+            Image image = new Image(e.getVendorImageUrl(),e.getProductName());
+
+            image.setHeight("120px");
+            image.setWidth("120px");
+
+            Button span = new Button("Source");
+            span.addClickListener(ee->{
+                    UI.getCurrent().getPage().open(
+                            e.getVendorUrl(),
+                            "_blank");
+            });
+
+
+            Span price = commonComponents.spanCrafterWordNoHide(e.getPrice() + " Eur", "stat-example");
+
+
+
+            h.add(
+                    image,
+                    new VerticalLayout(span,price)
+            );
+
+
+
+
+
+
+            return h;
+
+        }).setAutoWidth(true).setHeader("Vendor icon");
+
+
+        grid.addComponentColumn(e->{
+            Span span = commonComponents.spanCrafter(e.getVendorName(),"stat-example");
+
+            return span;
+
+        }).setAutoWidth(true).setHeader("Vendor full name");
+
+
+
+
+        grid.addComponentColumn(e->{
+
+            VerticalLayout verticalLayout = new VerticalLayout();
+            verticalLayout.setAlignItems(FlexComponent.Alignment.CENTER);
+
+
+
+
+
+                Button reference = new Button("Select as vendor reference");
+                reference.addThemeVariants(ButtonVariant.PRIMARY);
+                reference.addClickListener(ee -> {
+                    textField.setValue(e.getVendorName());
+                    dialog.close();
+
+                });
+                verticalLayout.add(
+                        reference
+                );
+
+
+            return verticalLayout;
+
+        }).setAutoWidth(true).setHeader("Actions");
+
+
+
+
+
+
+
+
+
+
+
+        if(list == null || list.isEmpty()){
+            v.setAlignItems(FlexComponent.Alignment.CENTER);
+            v.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
+            v.setHeightFull();
+            v.add(commonComponents.noDataFoundImproved("No offers found on the internet",null,null));
+        }
+
+        else{
+            v.add(grid);
+
+        }
+
+
+
+
+        return v;
+
+    }
+
 
     public void popOverData(Button button, List<MultipleVendors> vendor, String imageOfSelected, String  nameOfTheSelected){
 

@@ -50,6 +50,7 @@ public class RightSideMaterials {
     TextField materialName = new TextField("Material name");
     ComboBox<MaterialType> materialType = new ComboBox<>("Material type");
     TextField materialUrl = new TextField("Material reference to (Kaina24.lt)");
+    TextField vendorReference = new TextField("Vendor reference");
     ComboBox<ActiveInactive> materialStatus = new ComboBox<>("Material status");
 
     TextArea description = new TextArea("Description");
@@ -160,6 +161,8 @@ public class RightSideMaterials {
 
             materialUrl.setValue(materials.getMaterialUrl() == null ? "" : materials.getMaterialUrl());
 
+            vendorReference.setValue(materials.getVendorReference() == null ? "" : materials.getVendorReference());
+
             materialStatus.setValue(materials.getEnabled());
 
             description.setValue(materials.getDescription() == null ? "" : materials.getDescription());
@@ -234,6 +237,7 @@ public class RightSideMaterials {
                 mat.setDescription(description.getValue());
                 mat.setMaterialType(materialType.getValue());
                 mat.setMaterialUrl(materialUrl.getValue());
+                mat.setVendorReference(vendorReference.getValue());
                 mat.setCareInstructions(careInstructions.getValue());
                 mat.setMaterialColor(materialColor.getValue());
                 mat.setMaterialTextures(materialTexture.getValue());
@@ -335,6 +339,12 @@ public class RightSideMaterials {
         urlHolder.setAlignItems(FlexComponent.Alignment.BASELINE);
         urlHolder.setSpacing(false);
 
+
+        HorizontalLayout vendorHolder = new HorizontalLayout();
+        vendorHolder.setWidthFull();
+        vendorHolder.setAlignItems(FlexComponent.Alignment.BASELINE);
+        vendorHolder.setSpacing(false);
+
         Button searchForUrl = new Button(VaadinIcon.SEARCH.create());
         searchForUrl.setTooltipText("Search for the item on the internet (Kaina24.lt) to track the price and change it automatically (It is really important that you choose the exact product if you dont want this feature to work just keep it empty)");
         searchForUrl.addThemeVariants(ButtonVariant.PRIMARY);
@@ -343,7 +353,20 @@ public class RightSideMaterials {
                 commonComponents.showNotification("Material name must be filled",3000, Notification.Position.BOTTOM_CENTER,NotificationVariant.LUMO_ERROR);
             }
             else{
-                view.layout(materialName.getValue(), true, materialUrl);
+                view.layout(materialName.getValue(), true, materialUrl,false);
+
+            }
+        });
+
+        Button searchForVendor = new Button(VaadinIcon.SEARCH.create());
+        searchForVendor.setTooltipText("Select for vendor if this field is not filled it will not be used as reference if it is filled incorrectly it will not work properly and may return faulty results");
+        searchForVendor.addThemeVariants(ButtonVariant.PRIMARY);
+        searchForVendor.addClickListener(e->{
+            if(materialName.getValue().isBlank()) {
+                commonComponents.showNotification("Material name must be filled",3000, Notification.Position.BOTTOM_CENTER,NotificationVariant.LUMO_ERROR);
+            }
+            else{
+                view.layout(materialName.getValue() ,true ,vendorReference,true);
 
             }
         });
@@ -353,11 +376,17 @@ public class RightSideMaterials {
                 searchForUrl
         );
 
+        vendorHolder.add(
+                vendorReference,
+                searchForVendor
+        );
+
         verticalLayout.add(
                 aiButton,
                 commonComponents.spanCrafterWordNoHide("Basic information","activityFeed-name"),
                 commonComponents.doubleValueRow(materialName,materialType),
-                commonComponents.doubleValueRow(urlHolder,materialStatus),
+                commonComponents.doubleValueRow(urlHolder,vendorHolder),
+                materialStatus,
                 description,
                 careInstructions
         );
@@ -430,6 +459,8 @@ public class RightSideMaterials {
         materialType.setItemLabelGenerator(MaterialType::getDisplayName);
 
         materialUrl.setWidthFull();
+
+        vendorReference.setWidthFull();
 
         materialStatus.setWidthFull();
         materialStatus.setItems(Arrays.stream(ActiveInactive.values()).filter(e->e != ActiveInactive.ALL).toList());
