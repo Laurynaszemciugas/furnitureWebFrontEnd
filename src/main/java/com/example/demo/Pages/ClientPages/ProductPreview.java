@@ -202,7 +202,6 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
 
                 product = productService.getProduct(productId);
 
-                System.out.println("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
 
                 reviewMemory.removeAll();
                 reviewMemory.add(

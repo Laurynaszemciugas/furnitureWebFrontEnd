@@ -16,7 +16,6 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString
 public class ProductMultiple {
 
 
@@ -52,6 +51,8 @@ public class ProductMultiple {
 
 
     private User user;
+
+    private Product product;
 
     private LocalDateTime created;
 

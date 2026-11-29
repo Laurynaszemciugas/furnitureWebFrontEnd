@@ -1,9 +1,7 @@
-FIX THE PRODUCT REMOVE THING REPLACE FROM ID REMOVE TO UUID - FIXED
+Make so if all items inside the product which is multi variant are invisible make the product entity visibility - unvisible
 
-add the product stock recalculate to the material when update thru quick actions - FIXED
+fix the issue where on the product maker on multi and normal one the grid that calculates total is not calculating unless you add or subtract item
 
+fix the issue where going multiple times at the same time in the like add new product page just copy paste copy past dublicates stuff just add remove i assume
 
-
-TODO
-
-do compare stuff like kilobaitas does but if i want to do it i need to make extra detail presets
+charts of stats of items

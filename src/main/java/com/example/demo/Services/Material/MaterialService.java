@@ -1,8 +1,10 @@
 package com.example.demo.Services.Material;
 
 import com.example.demo.Common.Logic.HttpCallLogic;
+import com.example.demo.Common.Logic.Material.MaterialDeactivateConfirmation;
 import com.example.demo.DTOS.Common.GraphDataDateValue;
 import com.example.demo.DTOS.Common.MiniStatHolder;
+import com.example.demo.DTOS.Material.MaterialConfirmationToRemove;
 import com.example.demo.Entity.Materials;
 import com.example.demo.DTOS.DashBoard.DashBoardMaterialStock;
 import com.example.demo.DTOS.DashBoard.DashBoardMaterialUsageInfo;
@@ -33,9 +35,11 @@ public class MaterialService {
 
     HttpCallLogic httpCallLogic;
     Consumer<Boolean> success;
+    MaterialDeactivateConfirmation materialConfirmationToRemove;
 
-    public MaterialService(HttpCallLogic httpCallLogic) {
+    public MaterialService(HttpCallLogic httpCallLogic, MaterialDeactivateConfirmation materialConfirmationToRemove) {
         this.httpCallLogic = httpCallLogic;
+        this.materialConfirmationToRemove = materialConfirmationToRemove;
     }
 
 
@@ -123,9 +127,20 @@ public class MaterialService {
     @SneakyThrows
     public void removeProduct(Long id) {
 
-        httpCallLogic.checkResponse(
-                httpCallLogic.HttpCall("material/deleteMaterial", HttpMethod.GET, id, ErrorResponse.class,true),null,success,true);
+        Object answer = null;
 
+        try {
+
+            answer = httpCallLogic.HttpCall("material/deleteMaterial", HttpMethod.GET, id, ErrorResponse.class, true);
+
+            httpCallLogic.checkResponse((ErrorResponse) answer, null, success, true);
+        }
+        catch (Exception e){
+
+            answer = httpCallLogic.HttpCall("material/deleteMaterial", HttpMethod.GET, id, MaterialConfirmationToRemove.class, true);
+
+            materialConfirmationToRemove.confirmMaterialDeactivation((MaterialConfirmationToRemove) answer);
+        }
     }
 
     @SneakyThrows

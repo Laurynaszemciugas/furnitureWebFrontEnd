@@ -210,7 +210,7 @@ public class ProductPageFilters {
         lilExplanation.setPadding(false);
         lilExplanation.setWidthFull();
         lilExplanation.add(
-                commonComponents.spanCrafterWordNoHide("Product feed","activityFeed-name"),
+                commonComponents.spanCrafterWordNoHide("Product feed","stat-value"),
                 stuff
         );
         lilExplanation.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
