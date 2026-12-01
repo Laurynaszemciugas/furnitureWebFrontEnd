@@ -352,6 +352,7 @@ public class MultipleProductChoices extends VerticalLayout  {
 
 
         VerticalLayout verticalLayout = new VerticalLayout();
+        verticalLayout.setPadding(false);
         verticalLayout.setMaxWidth("1650px");
 
         verticalLayout.getStyle().set("margin-top", "5px");

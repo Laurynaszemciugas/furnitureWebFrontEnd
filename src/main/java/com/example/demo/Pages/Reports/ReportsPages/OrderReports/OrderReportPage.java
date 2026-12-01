@@ -87,6 +87,8 @@ public class OrderReportPage extends VerticalLayout implements BeforeEnterObserv
 
     public HorizontalLayout mainLayout() {
 
+        layout.removeAll();
+
         biefExplanation.setFromToDateConsumer(e->{
             if(e.getFrom() == null && e.getTo() == null){
                 updateReports(new FromToDate(common.currentMonthStart(),common.nextMonthDate()));

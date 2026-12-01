@@ -432,6 +432,7 @@ public class EmployeeAddEditComponents {
 
     public VerticalLayout employeeInformation(Employee employee){
 
+        allInfo.removeAll();
         loadData(employee);
 
 

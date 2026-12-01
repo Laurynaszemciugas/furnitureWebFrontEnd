@@ -43,7 +43,8 @@ public class ProductPageBriefExplanation {
 
 
         HorizontalLayout right =new HorizontalLayout(
-                commonComponents.buttonThemeAndIcon("Add new product","ProductsAdd", ButtonVariant.PRIMARY, VaadinIcon.PLUS,"White")
+                commonComponents.buttonThemeAndIcon("Add new product","ProductsAdd", ButtonVariant.PRIMARY, VaadinIcon.PLUS,"White"),
+                commonComponents.buttonThemeAndIcon("Add multi variant product","ProductsAddMulti", ButtonVariant.PRIMARY, VaadinIcon.PLUS,"White")
         );
         right.addClassName("layout-flex");
 

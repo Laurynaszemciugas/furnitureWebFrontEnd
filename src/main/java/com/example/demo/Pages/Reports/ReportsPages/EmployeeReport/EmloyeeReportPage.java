@@ -92,6 +92,7 @@ public class EmloyeeReportPage extends VerticalLayout implements BeforeEnterObse
 
     public HorizontalLayout mainLayout() {
 
+        layout.removeAll();
 
         biefExplanation.setFromToDateConsumer(e->{
             if(e.getFrom() == null && e.getTo() == null){

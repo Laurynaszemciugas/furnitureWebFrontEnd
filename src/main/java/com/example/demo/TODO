@@ -1,7 +1,10 @@
-Make so if all items inside the product which is multi variant are invisible make the product entity visibility - unvisible
+Make so if all items inside the product which is multi variant are invisible make the product entity visibility - unvisible -> DONE
 
-fix the issue where on the product maker on multi and normal one the grid that calculates total is not calculating unless you add or subtract item
+fix the issue where on the product maker on multi and normal one the grid that calculates total is not calculating unless you add or subtract item -> DONE
 
 fix the issue where going multiple times at the same time in the like add new product page just copy paste copy past dublicates stuff just add remove i assume
+ And order -> DONE
+
+Fix the order review if cancelled order the span doesnt show it red -> DONE
 
 charts of stats of items

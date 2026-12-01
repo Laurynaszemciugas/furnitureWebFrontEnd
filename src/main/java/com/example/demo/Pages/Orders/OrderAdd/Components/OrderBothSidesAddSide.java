@@ -317,6 +317,8 @@ public class OrderBothSidesAddSide {
 
     public HorizontalLayout joinLeftRight(){
 
+        h.removeAll();
+
         h.setWidthFull();
         h.addClassName("layout-flex");
 

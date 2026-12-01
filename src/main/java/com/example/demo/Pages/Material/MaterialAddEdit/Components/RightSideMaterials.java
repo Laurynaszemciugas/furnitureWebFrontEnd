@@ -652,7 +652,8 @@ public class RightSideMaterials {
 
     public VerticalLayout rightSide(){
 
-
+        // stop the dublication
+        rightSide.removeAll();
 
         rightSide.setPadding(false);
         rightSide.setWidthFull();

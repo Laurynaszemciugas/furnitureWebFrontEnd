@@ -60,6 +60,7 @@ public class NewOrderFeed {
         this.paganation = new Paganation();
 
 
+
         reviewLeftRightSide.setVisible(false);
 
         newOrderHolder.setWidthFull();
@@ -78,8 +79,6 @@ public class NewOrderFeed {
 
 
     public VerticalLayout newOrders(){
-
-
 
 
         VerticalLayout main = new VerticalLayout();
@@ -223,13 +222,14 @@ public class NewOrderFeed {
     public HorizontalLayout reviewLeftRight(){
 
 
-
+        reviewLeftRightSide.removeAll();
         reviewLeftRightSide.setWidthFull();
         reviewLeftRightSide.addClassName("layout-flex");
 
         VerticalLayout left = newOrderLeftSide();
         left.setWidth("200px");
         VerticalLayout right = newOrderRightSide();
+        right.addClassName("layout-aslong");
         right.setWidth("1000px");
 
 
@@ -251,6 +251,7 @@ public class NewOrderFeed {
 
         VerticalLayout v = new VerticalLayout();
         v.setPadding(false);
+        newOrderHolder.setPadding(false);
 
 
         v.setWidthFull();
@@ -626,11 +627,19 @@ public class NewOrderFeed {
         reject.addThemeVariants(ButtonVariant.ERROR);
 
         reject.addClickListener(e->{
-           ordersService.rejectNewOrder(newSelectedOrder.getId());
-            hideRightSide();
-            reloadData();
-            reloadSS();
-            scrollToTop();
+
+            common.warningConfirmation("reject order (this action is reversible)");
+            common.setBooleanConsumer(ew->{
+                if(ew){
+                    ordersService.rejectNewOrder(newSelectedOrder.getId());
+                    hideRightSide();
+                    reloadData();
+                    reloadSS();
+                    scrollToTop();
+                }
+            });
+
+
         });
 
         Button accept = new Button("Accept order");

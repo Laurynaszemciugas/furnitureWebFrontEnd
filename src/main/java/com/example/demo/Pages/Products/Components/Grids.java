@@ -64,6 +64,8 @@ public class Grids {
         });
 
 
+
+
         productFeedModelGrid.addComponentColumn(row -> {
 
                     HorizontalLayout h = new HorizontalLayout();
@@ -148,6 +150,8 @@ public class Grids {
             return h;
 
         }).setHeader("Actions").setAutoWidth(true);
+
+        calculateTotal();
 
         productFeedModelGrid.setHeight("600px");
 

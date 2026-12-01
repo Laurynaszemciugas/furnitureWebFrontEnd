@@ -86,6 +86,8 @@ public class ProductReportPage extends VerticalLayout implements BeforeEnterObse
 
     public HorizontalLayout mainLayout() {
 
+        layout.removeAll();
+
         biefExplanation.setFromToDateConsumer(e->{
             if(e.getFrom() == null && e.getTo() == null){
                 updateReports(new FromToDate(common.currentMonthStart(),common.nextMonthDate()));

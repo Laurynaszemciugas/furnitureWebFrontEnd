@@ -343,6 +343,11 @@ vaadin-button {
     flex-wrap: wrap;
 }
 
+.layout-aslong {
+    align-self: flex-start;
+    height: fit-content;
+}
+
 /* Title */
 .stat-title {
     font-size: 14px;
@@ -1622,3 +1627,5 @@ vaadin-radio-group {
 .custom-layout-large {
     --vaadin-app-layout-drawer-background: #374A75;
 }
+
+

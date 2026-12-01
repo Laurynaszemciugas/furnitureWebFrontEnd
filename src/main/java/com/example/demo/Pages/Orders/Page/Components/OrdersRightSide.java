@@ -122,14 +122,13 @@ public class OrdersRightSide {
     public VerticalLayout rightSideOrderInfo(){
         rightSide = new VerticalLayout();
         rightSide.setVisible(false);
-        rightSide.getStyle().set("position","relative");
+
 
 
         status = commonComponents.spanCrafter("","stock-badge");
-        status.getStyle().set("position","absolute").set("top","20px").set("left","20px");
+        status.getStyle().set("position","absolute").set("top","15px").set("left","10px");
 
         HorizontalLayout secondLayer = new HorizontalLayout();
-        secondLayer.addClassName("island");
         secondLayer.setPadding(false);
         secondLayer.setWidthFull();
         secondLayer.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
@@ -155,10 +154,9 @@ public class OrdersRightSide {
             );
         });
 
-        HorizontalLayout userSmallInfo = new HorizontalLayout();
+        VerticalLayout userSmallInfo = new VerticalLayout();
         userSmallInfo.setPadding(false);
         userSmallInfo.setWidthFull();
-        userSmallInfo.setJustifyContentMode(FlexComponent.JustifyContentMode.AROUND);
         userSmallInfo.addClassName("layout-flex");
 
 
@@ -204,6 +202,7 @@ public class OrdersRightSide {
                     case In_Progress -> status.addClassName("status-in-progress");
                     case Pending -> status.addClassName("status-pending");
                     case Finished -> status.addClassName("status-finished");
+                    case CANCELLED -> status.addClassName("stock-out");
                 }
             }
             else{
@@ -390,6 +389,17 @@ public class OrdersRightSide {
                 save
         );
 
+        VerticalLayout first = new VerticalLayout();
+        first.addClassName("island");
+        first.getStyle().set("position","relative");
+        first.setPadding(false);
+        first.add(
+                status,
+                actions,
+                secondLayer,
+                thirdLayer
+        );
+
 
         VerticalLayout buttons = new VerticalLayout();
         buttons.setWidthFull();
@@ -404,11 +414,8 @@ public class OrdersRightSide {
 
 
         rightSide.add(
-                status,
-                actions,
-                secondLayer,
+                first,
                 userData,
-                thirdLayer,
                 orderItemsHolder,
                 timeLineHoder,
                 employeeAssigmentHolder,
