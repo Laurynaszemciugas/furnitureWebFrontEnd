@@ -188,10 +188,27 @@ public class OrderGridProductRemoveAdd {
                 List<OrderProducts> orderProducts = new ArrayList<>();
                 for(var s : selectedProducts){
                     Product product = new Product();
-                    product.setId(s.getId());
+                    ProductMultiple productMultiple = new ProductMultiple();
+
+
+                    if(s.getVariant() == true){
+                        productMultiple.setId(s.getId());
+                        productMultiple.setUuid(s.getUuid());
+                        product = null;
+                    }
+                    else{
+                        product.setId(s.getId());
+                        product.setUuid(s.getUuid());
+                        productMultiple = null;
+                    }
+
+
+
+
                     OrderProducts orderProducts1 = new OrderProducts();
                     orderProducts1.setAmountOfProduct(s.getAmountSelected());
                     orderProducts1.setProduct(product);
+                    orderProducts1.setProductMultiple(productMultiple);
                     orderProducts.add(orderProducts1);
                 }
                 orders.setProductsData(orderProducts);

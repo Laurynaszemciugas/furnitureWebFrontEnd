@@ -312,7 +312,7 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
 
 
 
-
+        filterHolder.addClassName("layout-aslong");
         filterHolder.add(
                 resetHolder,
                 commonComponents.lineCrafter("100%"),

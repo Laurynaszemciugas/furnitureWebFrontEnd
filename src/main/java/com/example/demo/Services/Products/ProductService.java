@@ -150,8 +150,8 @@ public class ProductService {
     }
 
     @SneakyThrows
-    public List<ProductsClients> getSimilarItems(Category category){
-        return Arrays.stream(httpCallLogic.HttpCall("product/getSimilarItems", HttpMethod.GET, category , ProductsClients[].class,true)).toList();
+    public List<ProductsClients> getSimilarItems(Category category, Long ignore){
+        return Arrays.stream(httpCallLogic.HttpCall("product/getSimilarItems", HttpMethod.GET, String.format("%s/%d",category,ignore) , ProductsClients[].class,true)).toList();
     }
 
     @SneakyThrows

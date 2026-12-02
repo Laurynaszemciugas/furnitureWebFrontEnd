@@ -69,7 +69,7 @@ public class ProductUI {
     }
 
 
-    public VerticalLayout similarProduct(Category category){
+    public VerticalLayout similarProduct(Category category, Long ignore){
 
         VerticalLayout h = new VerticalLayout();
         h.addClassName("island");
@@ -78,7 +78,7 @@ public class ProductUI {
 
         h.add(
                 commonComponents.spanCrafterWordNoHide("You may also like","activityFeed-name"),
-                productDisplay(productService.getSimilarItems(category), "500px","500px","250px",true)
+                productDisplay(productService.getSimilarItems(category, ignore), "500px","500px","250px",true)
         );
 
         return h;

@@ -154,6 +154,9 @@ public class ReviewCrafter {
                 total+=s.getReview();
             }
 
+            System.out.println("Total");
+            System.out.println(total);
+
 
 
             review = Math.ceil(total/comments.size());

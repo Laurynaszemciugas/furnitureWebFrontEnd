@@ -143,7 +143,7 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
                 commonComponents.breadCrums(new BreadCrumsDto("Home", "ClientFrontPage"),new BreadCrumsDto("Products", "ClientProducts"),new BreadCrumsDto(product.getCategory().getDisplayName(), "Product/smth"),new BreadCrumsDto(product.getProductName(), null)),
                 firstLayer(),
                 descriptionHolder,
-                productUI.similarProduct(product.getCategory())
+                productUI.similarProduct(product.getCategory(), productId)
         );
 
         specs();
@@ -711,8 +711,8 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
 
             productInfo.add(
                     stock,
-                    sku,
                     productName,
+                    sku,
                     reviewCrafter.starCrafter(avgStarts),
                     price,
                     productDescription,
@@ -768,12 +768,15 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
             stock.addClassName("stock-badge");
             stock.getStyle().set("width", "fit-content");
 
+            VerticalLayout skuName = new VerticalLayout(productName, sku);
+            skuName.setPadding(false);
+            skuName.setSpacing(false);
+
 
             productInfo.add(
                     stock,
-                    sku,
-                    productName,
-                    reviewCrafter.starCrafter(totalStars),
+                    skuName,
+                    reviewCrafter.starCrafter(avgStarts),
                     price,
                     productDescription,
                     addToCardWhiteList()
