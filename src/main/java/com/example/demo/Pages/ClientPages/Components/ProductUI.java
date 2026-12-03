@@ -505,7 +505,7 @@ public class ProductUI {
             VerticalLayout nameCategory = new VerticalLayout();
 
             Span name = commonComponents.spanCrafterWordNoHide(s.getProductName(),"stat-example");
-            Span category = commonComponents.spanCrafterWordNoHide(s.getCategory().getDisplayName(),"stat-description");
+            Span category = commonComponents.spanCrafterWordNoHide(product.getCategory().getDisplayName(),"stat-description");
 
 
             // Price
