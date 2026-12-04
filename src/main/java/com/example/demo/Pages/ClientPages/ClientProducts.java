@@ -492,13 +492,11 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
 
 
         for(var s : colors){
-            VerticalLayout v = new VerticalLayout();
+
+
+            VerticalLayout v = productUI.colorTemplates(s,"25px");
             v.setJustifyContentMode(JustifyContentMode.CENTER);
             v.setAlignItems(Alignment.CENTER);
-            v.setWidth("25px");
-            v.setHeight("25px");
-            v.getStyle().setBorderRadius("50%");
-
             v.getStyle().setBackground(s);
 
             v.addClassName("island-hover");
@@ -508,6 +506,8 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
                 v.add(
                         allColors
                 );
+
+                v.getStyle().setBorder("0px black solid");
 
                 Tooltip.forComponent(v)
                         .withText("All colors");

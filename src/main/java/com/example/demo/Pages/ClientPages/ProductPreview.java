@@ -569,14 +569,7 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
 
         Span productName = commonComponents.spanCrafterWordNoHide("","stat-value");
 
-        HorizontalLayout price = new HorizontalLayout();
-        price.setAlignItems(Alignment.CENTER);
-        price.setWidthFull();
 
-        Span productPrice = commonComponents.spanCrafterWordNoHide("","stat-value");
-        Span discountPrice = commonComponents.spanCrafterWordNoHide("","stat-value");
-        Span discount = commonComponents.spanCrafterWordNoHide("","stat-value");
-        discount.addClassNames("stock-badge","stock-out ");
 
 
         Span productDescription = commonComponents.spanCrafterWordNoHide("","stat-description");
@@ -587,6 +580,11 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
 
         // load first if id is null
         if(product.getMultipleItems()){
+
+            HorizontalLayout price = new HorizontalLayout();
+            price.setAlignItems(Alignment.CENTER);
+            price.setWidthFull();
+
 
 
             if(id == null) {
@@ -612,30 +610,10 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
 
                     sku.setText(String.format("SKU: %s", s.getSku()));
                     productName.setText(s.getProductName());
-                    productPrice.setText(s.getPrice() + "Eur");
                     productDescription.setText(s.getDescription());
 
-                      if(s.getDiscount() > 0){
 
-                          productPrice.getStyle()
-                                  .set("text-decoration", "line-through").setColor("Grey");
-
-                          discount.setText("Save " + (long)s.getDiscount() + "%" );
-                          discountPrice.setText(String.format("%.2f Eur",s.getPrice() - (s.getPrice() * s.getDiscount()/100)));
-
-
-                          price.add(
-                                  discountPrice,
-                                  productPrice,
-                                  discount
-                          );
-                      }
-                      else{
-                          price.add(
-                                  productPrice
-                          );
-                      }
-
+                    price.add(productUI.priceLayout((long) s.getDiscount(),s.getPrice(),"stat-value",false,true));
 
 
 
@@ -667,30 +645,10 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
 
                         sku.setText(String.format("SKU: %s", s.getSku()));
                         productName.setText(s.getProductName());
-                        productPrice.setText(s.getPrice() + "Eur");
                         productDescription.setText(s.getDescription());
 
 
-                        if(s.getDiscount() > 0){
-
-                            productPrice.getStyle()
-                                    .set("text-decoration", "line-through").setColor("Grey");
-
-                            discount.setText("Save " + (long)s.getDiscount() + "%" );
-                            discountPrice.setText(String.format("%.2f Eur",s.getPrice() - (s.getPrice() * s.getDiscount()/100)));
-
-
-                            price.add(
-                                    discountPrice,
-                                    productPrice,
-                                    discount
-                            );
-                        }
-                        else{
-                            price.add(
-                                    productPrice
-                            );
-                        }
+                        price.add(productUI.priceLayout((long) s.getDiscount(),s.getPrice(),"stat-value",false,true));
 
 
 
@@ -740,30 +698,10 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
 
             sku.setText(String.format("SKU: %s",product .getSku()));
             productName.setText(product.getProductName());
-            productPrice.setText(product.getPrice() + "Eur");
             productDescription.setText(product.getDescription());
 
 
-            if(product.getDiscount() > 0){
 
-                productPrice.getStyle()
-                        .set("text-decoration", "line-through").setColor("Grey");
-
-                discount.setText("Save " + (long)product.getDiscount() + "%" );
-                discountPrice.setText(String.format("%.2f Eur",product.getPrice() - (product.getPrice() * product.getDiscount()/100 )));
-
-
-                price.add(
-                        discountPrice,
-                        productPrice,
-                        discount
-                );
-            }
-            else{
-                price.add(
-                        productPrice
-                );
-            }
 
             stock.addClassName("stock-badge");
             stock.getStyle().set("width", "fit-content");
@@ -777,7 +715,7 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
                     stock,
                     skuName,
                     reviewCrafter.starCrafter(avgStarts),
-                    price,
+                    productUI.priceLayout((long)product.getDiscount(),product.getPrice(),"stat-value",false,true),
                     productDescription,
                     addToCardWhiteList()
             );
@@ -844,12 +782,8 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
 
 
 
-            VerticalLayout circle = new VerticalLayout();
-            circle.setWidth("50px");
-            circle.setHeight("50px");
-            circle.getStyle().setBorderRadius("50%");
+            VerticalLayout circle = productUI.colorTemplates(s.getColor(),"50px");
 
-            circle.getStyle().setBackgroundColor(s.getColor());
 
             HorizontalLayout button = new HorizontalLayout();
             button.addClassName("island-hover");

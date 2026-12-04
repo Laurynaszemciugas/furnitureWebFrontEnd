@@ -81,6 +81,12 @@ public class ClientMainLayout extends AppLayout {
 
 
         createHeader();
+
+
+        UI.getCurrent().addBeforeEnterListener(event -> {
+            searchPopoverMemory.close();
+        });
+
     }
 
 
@@ -91,6 +97,8 @@ public class ClientMainLayout extends AppLayout {
 
         // data storage
         VerticalLayout searchResults = new VerticalLayout();
+        searchResults.setMaxHeight("500px");
+        searchResults.setSpacing(false);
         searchResults.setSizeFull();
 
 
@@ -104,9 +112,14 @@ public class ClientMainLayout extends AppLayout {
             UI ui = UI.getCurrent();
             String jwt = sessionCrafter.extractSession("JWT", String.class);
 
+
+            VerticalLayout expander = new VerticalLayout();
+            expander.setHeight("200px");
+
             searchResults.removeAll();
             searchResults.add(
-                    commonComponents.shimmer(1)
+                    expander,
+                    common.loadingOverlay(String.format("Searching '%s'",prompt),ui)
             );
 
             CompletableFuture
@@ -121,7 +134,8 @@ public class ClientMainLayout extends AppLayout {
                             searchResults.removeAll();
 
                             searchResults.add(
-                                    productUI.searchFinder(e)
+                                    commonComponents.spanCrafter("Search results","stat-example"),
+                                    productUI.searchFinder(e, searchPopoverMemory)
 
                             );
                         });
@@ -144,7 +158,6 @@ public class ClientMainLayout extends AppLayout {
         searchPopoverMemory.setOpenOnClick(false);
         searchPopoverMemory.setTarget(search);
         searchPopoverMemory.setWidth("500px");
-        searchPopoverMemory.setHeight("500px");
         searchPopoverMemory.addThemeVariants(PopoverVariant.ARROW,
                 PopoverVariant.NO_PADDING);
         searchPopoverMemory.setPosition(PopoverPosition.BOTTOM);
