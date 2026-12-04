@@ -1130,8 +1130,7 @@ public class MultipleProductChoices extends VerticalLayout  {
 
             v.add(
                     image,
-                    commonComponents.spanCrafterWordNoHide(s.getProductName(),"stat-example"),
-                    commonComponents.spanCrafterWordNoHide(s.getPrice() + " Eur","stat-example"),
+                    commonComponents.spanCrafterWordNoHide(s.getProductName(),"activityFeed-name"),
                     priceHolder,
 
                     commonComponents.doubleValueRow(span,commonComponents.spanCrafterWordNoHide(s.getStockQuantity() + " units","stat-description"))

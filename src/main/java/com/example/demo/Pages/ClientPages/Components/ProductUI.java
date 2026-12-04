@@ -85,6 +85,138 @@ public class ProductUI {
     }
 
 
+    public VerticalLayout searchFinder(List<ProductsClients> productsClients) {
+
+
+        List<String> multiVariantImages2 = new ArrayList<>();
+        List<Double> multiVariantPrices2 = new ArrayList<>();
+        List<Long> multiVariantDiscounts2 = new ArrayList<>();
+
+
+        VerticalLayout v = new VerticalLayout();
+        v.setPadding(false);
+
+
+        // UNPACK ALL CONCAT VALUES
+        for (var s : productsClients) {
+
+            HorizontalLayout main = new HorizontalLayout();
+            main.getStyle().setPosition(Style.Position.RELATIVE);
+            main.setWidthFull();
+            main.addClassName("island");
+
+
+            if (s.isMultiVariants()) {
+
+
+                // Unpack images
+                String imagesUnSplit = (String) s.getMultiVariantImages();
+
+                if (imagesUnSplit != null) {
+                    multiVariantImages2 = Arrays.asList(imagesUnSplit.split(","));
+                }
+
+                // Unpack prices
+
+                String pricesUnSplit = (String) s.getMultiVariantPrices();
+
+                if (pricesUnSplit != null) {
+                    multiVariantPrices2 = Arrays.stream(pricesUnSplit.split(","))
+                            .map(Double::parseDouble)
+                            .collect(Collectors.toList());
+
+                    multiVariantPrices2.sort(Comparator.reverseOrder());
+                }
+
+                String discountUnSplit = (String) s.getMultiVariantDiscounts();
+
+                if (discountUnSplit != null) {
+
+                    multiVariantDiscounts2 = Arrays.stream(discountUnSplit.split(","))
+                            .map(Long::parseLong)
+                            .collect(Collectors.toList());
+
+                    multiVariantDiscounts2.sort(Comparator.reverseOrder());
+                }
+
+
+                main.addClickListener(e->{
+
+                        UI.getCurrent().navigate("ProductPreview/" + s.getId());
+
+                });
+
+
+                String url = "No_picture.png";
+                if(!multiVariantImages2.isEmpty()) {
+                    url = multiVariantImages2.get(0);
+                }
+                Image image = commonComponents.imageCrafter(url,"100%","120px","5px");
+                image.getStyle().setPaddingBottom("10px");
+
+
+
+                Span multiPrice = new Span();
+
+                if(multiVariantPrices.size() > 1){
+                    multiPrice = commonComponents.spanCrafterWordNoHide( String.format("from %.2f to %.2f Eur",multiVariantPrices.get(multiVariantPrices.size()-1),multiVariantPrices.get(0)) ,"stat-example");
+                }
+                else{
+                    multiPrice = commonComponents.spanCrafterWordNoHide(String.format("%.2f Eur",multiVariantPrices.get(0)) ,"stat-example");
+                }
+
+
+                Span span = commonComponents.spanCrafter(s.getProductName(),"activityFeed-name");
+
+                VerticalLayout collection = new VerticalLayout(span,
+                        commonComponents.spanCrafterWordNoHide(s.getCategory().getDisplayName(),"stat-description"),
+                        multiPrice);
+                collection.setMinWidth("0px");
+
+                main.add(
+                        discountBubble(multiVariantDiscounts.get(0),true, multiVariantDiscounts.size()),
+                        image,
+                        collection
+                );
+
+                v.add(main);
+            }
+
+            else{
+
+                System.out.println("non multi");
+
+                Image image = commonComponents.imageCrafter(s.getNonMultiVariantImage() == null ? "No_picture.png" : s.getNonMultiVariantImage(),"100%","120px","5px");
+                image.getStyle().setPaddingBottom("10px");
+
+                Span span = commonComponents.spanCrafter(s.getProductName(),"activityFeed-name");
+
+                VerticalLayout collection = new VerticalLayout(span,
+                        commonComponents.spanCrafterWordNoHide(s.getCategory().getDisplayName(),"stat-description"),
+                        commonComponents.spanCrafterWordNoHide( String.format("%.2f  Eur",s.getNormalProductPrice()) ,"stat-example"));
+                collection.setMinWidth("0px");
+
+                main.add(
+                        discountBubble(s.getNormalProductDiscount(),false, multiVariantDiscounts.size()),
+                        image,
+                        collection
+                );
+
+                v.add(main);
+
+            }
+
+
+
+
+
+
+        }
+
+        return v;
+
+    }
+
 
 
     public HorizontalLayout productDisplay(List<ProductsClients> productsClients, String first, String second, String third, boolean buttons){
@@ -181,7 +313,7 @@ public class ProductUI {
 
 
 
-                String url = "";
+                String url = "No_picture.png";
                 if(!multiVariantImages.isEmpty()) {
                      url = multiVariantImages.get(0);
                 }
@@ -366,16 +498,6 @@ public class ProductUI {
 
                 Image image = commonComponents.imageCrafter(s.getNonMultiVariantImage() == null ? "No_picture.png" : s.getNonMultiVariantImage(),"100%","120px","5px");
                 image.getStyle().setPaddingBottom("10px");
-
-
-
-                ScheduledExecutorService scheduler =
-                        Executors.newSingleThreadScheduledExecutor();
-
-                AtomicInteger show = new AtomicInteger(0);
-                AtomicReference<ScheduledFuture<?>> task = new AtomicReference<>();
-
-
 
 
                 HorizontalLayout colorHolder = new HorizontalLayout();
@@ -679,7 +801,6 @@ public class ProductUI {
         button.getStyle().setPosition(Style.Position.ABSOLUTE);
         button.getStyle().setTop("10px");
         button.getStyle().setRight("10px");
-        button.getStyle().set("z-index", "100");
         button.getStyle().set("width", "44px");
         button.getStyle().set("height", "44px");
         button.getStyle().set("padding", "0");
@@ -687,6 +808,7 @@ public class ProductUI {
         button.getStyle().set("border-radius", "50%");
         button.getStyle().set("align-items", "center");
         button.getStyle().set("justify-content", "center");
+
 
         boolean[] isSelected = {selected};
         button.addClickListener(e->{

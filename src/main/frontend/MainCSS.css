@@ -163,6 +163,19 @@ vaadin-button {
 
 }
 
+.island-z {
+    background: #ffffff;
+    border: 1px solid #eaeaea;
+    border-radius: 14px;
+    box-shadow:
+        0 1px 2px rgba(0,0,0,0.04),
+        0 6px 20px rgba(0,0,0,0.06);
+    padding: 16px;
+
+    z-index: 10;
+
+}
+
 .island-disabled {
     background: #f5f6f8;
     border: 1px solid #e2e4e8;
@@ -208,6 +221,8 @@ vaadin-button {
     background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
     border: 1px solid rgba(59, 130, 246, 0.16);
     border-radius: 18px;
+
+    z-index: 1;
 
     box-shadow:
         0 2px 6px rgba(15, 23, 42, 0.04),
@@ -333,7 +348,6 @@ vaadin-button {
     box-shadow: 0 4px 15px rgba(0,0,0,0.08);
     position: relative;
     overflow: hidden;
-    z-index: 10;
 }
 
 /*Layout settings*/
@@ -353,21 +367,18 @@ vaadin-button {
     font-size: 14px;
     color: #888;
     font-weight: 500;
-    z-index: 10;
 }
 
 .stat-example {
     font-size: 14px;
     color: black;
     font-weight: 500;
-    z-index: 10;
 }
 
 .stat-blue {
     font-size: 14px;
     color: blue;
     font-weight: 500;
-    z-index: 10;
 }
 
 /* Value */
@@ -375,20 +386,17 @@ vaadin-button {
     font-size: 28px;
     font-weight: bold;
     color: #111;
-    z-index: 10;
 }
 
 /* Units */
 .stat-units {
     font-size: 14px;
     color: #666;
-    z-index: 10;
 }
 
 /* Row */
 .stat-row {
     gap: 6px;
-    z-index: 10;
 }
 
 /* Image styling */
@@ -399,21 +407,18 @@ vaadin-button {
     width: 80px;
     opacity: 0.15;
     pointer-events: none;
-    z-index: 10;
 }
 
 .stat-description {
     font-size: 12px;
     color: #777;
     margin-top: 4px;
-    z-index: 10;
 }
 
 .activityFeed-name {
     font-size: 20px;
     font-weight: bold;
     color: #111;
-    z-index: 10;
 }
 
 .newColor{
@@ -1354,7 +1359,6 @@ vaadin-grid vaadin-button:hover {
 
 
    position: relative;
-   z-index: 1;
  }
 
 
@@ -1391,7 +1395,6 @@ vaadin-grid vaadin-button:hover {
     transform: translateY(-2px);
 
     position: relative;
-    z-index: 1;
   }
 
 

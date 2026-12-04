@@ -5,7 +5,10 @@ import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
 import com.example.demo.Common.Logic.SessionCrafter;
 import com.example.demo.DTOS.Client.Cart;
+import com.example.demo.DTOS.Client.ProductsClients;
+import com.example.demo.FilterDTO.Client.ClientProductsFilter;
 import com.example.demo.Pages.ClientPages.Components.ProductUI;
+import com.example.demo.Services.Products.ProductService;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
@@ -21,14 +24,19 @@ import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.popover.Popover;
+import com.vaadin.flow.component.popover.PopoverPosition;
+import com.vaadin.flow.component.popover.PopoverVariant;
 import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.dom.Style;
 import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 
@@ -50,14 +58,17 @@ public class ClientMainLayout extends AppLayout {
     List<Cart> selectedItems = new ArrayList<>();
     Span totalPrice = new Span();
 
+    ProductService productService;
 
+    Popover searchPopoverMemory = new Popover();
 
-    public ClientMainLayout(CommonComponents commonComponents, Common common,ClientUIUpdater clientUIUpdater,ProductUI productUI) {
+    public ClientMainLayout(CommonComponents commonComponents, Common common,ClientUIUpdater clientUIUpdater,ProductUI productUI,ProductService productService) {
         this.commonComponents = commonComponents;
         this.common = common;
         this.clientUIUpdater = clientUIUpdater;
         this.sessionCrafter = new SessionCrafter();
         this.productUI = productUI;
+        this.productService = productService;
 
 
         totalPrice = commonComponents.spanCrafterWordNoHide("","activityFeed-name");
@@ -70,6 +81,96 @@ public class ClientMainLayout extends AppLayout {
 
 
         createHeader();
+    }
+
+
+
+
+
+    public VerticalLayout getFoundItems(String prompt){
+
+        // data storage
+        VerticalLayout searchResults = new VerticalLayout();
+        searchResults.setSizeFull();
+
+
+        if(!prompt.isEmpty()){
+
+            ClientProductsFilter clientProductsFilter = new ClientProductsFilter();
+            clientProductsFilter.setPrompt(prompt);
+            clientProductsFilter.setPageCount(5);
+
+
+            UI ui = UI.getCurrent();
+            String jwt = sessionCrafter.extractSession("JWT", String.class);
+
+            searchResults.removeAll();
+            searchResults.add(
+                    commonComponents.shimmer(1)
+            );
+
+            CompletableFuture
+                    .supplyAsync(()->{
+
+                        List<ProductsClients> items = productService.getProductsAccordingToFilter(clientProductsFilter,jwt);
+                        common.timer(250);
+                        return items;
+                    })
+                    .thenAccept(e->{
+                        ui.access(() -> {
+                            searchResults.removeAll();
+
+                            searchResults.add(
+                                    productUI.searchFinder(e)
+
+                            );
+                        });
+                    });
+
+        }
+
+
+
+
+        return searchResults;
+    }
+
+
+    public void promptDeeper(TextField search){
+
+
+
+        searchPopoverMemory.setBackdropVisible(true);
+        searchPopoverMemory.setOpenOnClick(false);
+        searchPopoverMemory.setTarget(search);
+        searchPopoverMemory.setWidth("500px");
+        searchPopoverMemory.setHeight("500px");
+        searchPopoverMemory.addThemeVariants(PopoverVariant.ARROW,
+                PopoverVariant.NO_PADDING);
+        searchPopoverMemory.setPosition(PopoverPosition.BOTTOM);
+
+
+        search.addValueChangeListener(e->{
+
+            searchPopoverMemory.removeAll();
+            searchPopoverMemory.add(getFoundItems(e.getValue()));
+
+            String value = e.getValue();
+
+            if (value.isBlank()) {
+                searchPopoverMemory.setOpened(false);
+                searchPopoverMemory.setOpenOnClick(false);
+            }
+            else{
+                searchPopoverMemory.setOpened(true);
+                searchPopoverMemory.setOpenOnClick(true);
+
+
+            }
+
+        });
+
+
     }
 
     private void createHeader() {
@@ -90,12 +191,8 @@ public class ClientMainLayout extends AppLayout {
         // header stuff
 
         HorizontalLayout header = new HorizontalLayout();
-
-
         header.addClassName("header-island-simple");
-
         header.setSizeFull();
-
         header.setSpacing(false);
         header.setPadding(false);
 
@@ -123,10 +220,22 @@ public class ClientMainLayout extends AppLayout {
         );
 
 
+
+
+
+
+
+
+
         TextField search = new TextField();
         search.setPrefixComponent(VaadinIcon.SEARCH.create());
         search.setPlaceholder("Search for furniture, material or categories");
-        search.setWidth("20%");
+        search.setValueChangeMode(ValueChangeMode.EAGER);
+        search.setWidthFull();
+        promptDeeper(search);
+
+
+
 
 
         Icon cartIcon = commonComponents.iconCrafter(VaadinIcon.CART_O,"30px","ROYALBLUE");
@@ -171,6 +280,7 @@ public class ClientMainLayout extends AppLayout {
         header.add(
                 buttonHolder,
                 search,
+                searchPopoverMemory,
                 actionHolder
 
         );
