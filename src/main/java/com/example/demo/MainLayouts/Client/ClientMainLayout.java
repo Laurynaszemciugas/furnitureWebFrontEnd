@@ -9,10 +9,12 @@ import com.example.demo.DTOS.Client.ProductsClients;
 import com.example.demo.FilterDTO.Client.ClientProductsFilter;
 import com.example.demo.Pages.ClientPages.Components.ProductUI;
 import com.example.demo.Services.Products.ProductService;
+import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dependency.CssImport;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
@@ -134,10 +136,23 @@ public class ClientMainLayout extends AppLayout {
                             searchResults.removeAll();
 
                             searchResults.add(
-                                    commonComponents.spanCrafter("Search results","stat-example"),
-                                    productUI.searchFinder(e, searchPopoverMemory)
-
+                                    commonComponents.spanCrafter("Search results","stat-example")
                             );
+
+                            if(e.isEmpty()){
+                                searchResults.add(
+                                        new VerticalLayout(
+                                                commonComponents.spanCrafter("No items found matching your query","stat-example")
+                                        )
+                                );
+                            }
+                            else{
+                                searchResults.add(
+                                        productUI.searchFinder(e, searchPopoverMemory)
+                                );
+                            }
+
+
                         });
                     });
 
@@ -154,7 +169,6 @@ public class ClientMainLayout extends AppLayout {
 
 
 
-        searchPopoverMemory.setBackdropVisible(true);
         searchPopoverMemory.setOpenOnClick(false);
         searchPopoverMemory.setTarget(search);
         searchPopoverMemory.setWidth("500px");
@@ -239,16 +253,30 @@ public class ClientMainLayout extends AppLayout {
 
 
 
+        HorizontalLayout searchHolder = new HorizontalLayout();
+        searchHolder.setSpacing(false);
+
+        Button searchButton = new Button(VaadinIcon.SEARCH.create());
+        searchButton.addThemeVariants(ButtonVariant.PRIMARY);
 
         TextField search = new TextField();
-        search.setPrefixComponent(VaadinIcon.SEARCH.create());
+        search.setClearButtonVisible(true);
         search.setPlaceholder("Search for furniture, material or categories");
         search.setValueChangeMode(ValueChangeMode.EAGER);
-        search.setWidthFull();
+        search.setWidth("450px");
         promptDeeper(search);
 
+        searchHolder.add(
+                search,
+                searchButton
+        );
 
-
+        search.addKeyPressListener(Key.ENTER, event -> {
+            UI.getCurrent().navigate(String.format("ClientProducts/%s/%s",search.getValue().isEmpty() ? "All" : search.getValue(),"All"));
+        });
+        searchButton.addClickListener(event -> {
+            UI.getCurrent().navigate(String.format("ClientProducts/%s/%s",search.getValue().isEmpty() ? "All" : search.getValue(),"All"));
+        });
 
 
         Icon cartIcon = commonComponents.iconCrafter(VaadinIcon.CART_O,"30px","ROYALBLUE");
@@ -292,7 +320,7 @@ public class ClientMainLayout extends AppLayout {
 
         header.add(
                 buttonHolder,
-                search,
+                searchHolder,
                 searchPopoverMemory,
                 actionHolder
 

@@ -615,4 +615,9 @@ public class Common {
         return hours + "h " + minutes + "m";
     }
 
+
+    public String capitalize(String text) {
+        return text.substring(0, 1).toUpperCase() + text.substring(1).toLowerCase();
+    }
+
 }

@@ -1,22 +1,19 @@
 package com.example.demo.Pages.ClientPages;
 
 import com.example.demo.ClientUIUpdater;
-import com.example.demo.Common.AI.AiQuestion;
 import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
 import com.example.demo.Common.Logic.SessionCrafter;
 import com.example.demo.Common.Paganation;
-import com.example.demo.DTOS.ActionLogs.ActionLogFeed;
-import com.example.demo.DTOS.BreadCrums.BreadCrumsDto;
 import com.example.demo.DTOS.Client.ClientCategorys;
 import com.example.demo.DTOS.Client.ProductsClients;
 import com.example.demo.Enums.Category;
 import com.example.demo.Enums.Stock;
 import com.example.demo.FilterDTO.Client.ClientProductsFilter;
+import com.example.demo.FilterDTO.Material.MaterialFilterHolder;
 import com.example.demo.MainLayouts.Client.ClientMainLayout;
 import com.example.demo.Pages.ClientPages.Components.ProductUI;
 import com.example.demo.Services.Products.ProductService;
-import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.accordion.Accordion;
 import com.vaadin.flow.component.accordion.AccordionPanel;
@@ -24,6 +21,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.CheckboxGroup;
 import com.vaadin.flow.component.details.DetailsVariant;
+import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -35,23 +33,17 @@ import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.slider.IntegerRangeSlider;
 import com.vaadin.flow.component.slider.IntegerRangeSliderValue;
 import com.vaadin.flow.component.textfield.IntegerField;
-import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.data.value.ValueChangeMode;
-import com.vaadin.flow.dom.Style;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.Route;
-import org.jetbrains.kotlin.it.unimi.dsi.fastutil.ints.P;
 
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
-@Route(value = "ClientProducts" , layout = ClientMainLayout.class)
+@Route(value = "ClientProducts/:Prompt/:Category" , layout = ClientMainLayout.class)
 public class ClientProducts extends VerticalLayout implements BeforeEnterObserver {
 
 
@@ -78,6 +70,18 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
     VerticalLayout filterHolder = new VerticalLayout();
 
 
+    Button mobileFilterButton = new Button(
+            "Filters",
+            VaadinIcon.FILTER.create()
+    );
+
+    Dialog mobileFilterDialog = new Dialog();
+
+
+    String category = null;
+    String prompt = "";
+
+
     public ClientProducts(CommonComponents commonComponents, Common common, ProductUI productUI, ProductService productService,ClientUIUpdater clientUIUpdater) {
         this.commonComponents = commonComponents;
         this.common = common;
@@ -97,8 +101,32 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
         addClassName("animation-page");
 
 
+        filterHolder.removeAll();
+
+        filterHolder.setSpacing(false);
+        filterHolder.setPadding(false);
+
         // default settings
         productMemory.setPadding(false);
+
+        mobileFilterButton.addClassName("mobile");
+
+        mobileFilterDialog.setHeaderTitle("Filters");
+        mobileFilterDialog.setWidth("90vw");
+        mobileFilterDialog.setMaxWidth("450px");
+        mobileFilterDialog.setMaxHeight("90vh");
+
+        VerticalLayout dialogFilters = new VerticalLayout();
+        dialogFilters.setPadding(false);
+        dialogFilters.setWidthFull();
+
+// Build filters inside dialog
+
+
+// Open dialog when button is clicked
+        mobileFilterButton.addClickListener(e ->
+                mobileFilterDialog.open()
+        );
 
         clientUIUpdater.setUpdateProducts(e->{
             updateProducts();
@@ -112,10 +140,39 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
         removeAll();
 
 
+        //extract data from the url
+        prompt = beforeEnterEvent.getRouteParameters().get("Prompt").orElse("All");
+        category = beforeEnterEvent.getRouteParameters().get("Category").orElse("All");
+
+        boolean hasPreMadeFilters = !prompt.equals("All") ||  !category.equals("All");
+
+        if(hasPreMadeFilters) {
 
 
+            clientProductsFilter = new ClientProductsFilter();
+
+            prompt = common.capitalize(prompt);
+            category = common.capitalize(category);
 
 
+            clientProductsFilter.setPrompt(prompt);
+            List<String> cate = new ArrayList<>();
+            cate.add(
+                    category
+            );
+            clientProductsFilter.setCategories(cate);
+        }
+        else {
+
+            //extract filters
+            clientProductsFilter = sessionCrafter.extractSession("ClientProducts", ClientProductsFilter.class) == null ?
+                    new ClientProductsFilter() :
+                    sessionCrafter.extractSession("ClientProducts", ClientProductsFilter.class);
+        }
+
+        filterHolder.add(filteringLayout());
+
+        mobileFilterDialog.add(filteringLayout());
 
         add(mainLayout());
 
@@ -149,6 +206,10 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
 
     public HorizontalLayout leftRightHolder(){
 
+
+
+
+
         HorizontalLayout holder = new HorizontalLayout();
         holder.addClassName("layout-flex");
         holder.setWidthFull();
@@ -157,6 +218,7 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
         VerticalLayout left = new VerticalLayout();
         left.setPadding(false);
         left.addClassName("island");
+        left.addClassName("desktop");
         left.setWidth("350px");
 
 
@@ -171,10 +233,12 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
         right.setPadding(false);
         right.setWidth("1000px");
 
+
         // update products
         updateProducts();
 
         right.add(
+                mobileFilterButton, // mobile item
                 productMemory
         );
 
@@ -186,13 +250,12 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
 
     }
 
-    public void filteringLayout(){
+    public VerticalLayout filteringLayout(){
 
         // clear all to stop dublicates
-        filterHolder.removeAll();
 
-        filterHolder.setSpacing(false);
-        filterHolder.setPadding(false);
+
+        VerticalLayout main = new VerticalLayout();
 
 
 
@@ -305,6 +368,11 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
 
         applyFilters.addClickListener(e->{
 
+            UI.getCurrent().getPage().getHistory().replaceState(
+                    null,
+                    "/ClientProducts/All/All"
+            );
+
             updateProducts();
 
         });
@@ -312,8 +380,8 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
 
 
 
-        filterHolder.addClassName("layout-aslong");
-        filterHolder.add(
+        main.addClassName("layout-aslong");
+        main.add(
                 resetHolder,
                 commonComponents.lineCrafter("100%"),
                 accordion,
@@ -332,6 +400,7 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
 
         );
 
+        return main;
 
     }
 
@@ -355,7 +424,19 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
 
 
         // default choice
-        checkboxGroup.setValue(Collections.singleton("All"));
+
+        if(clientProductsFilter.getMaterials()
+                .stream()
+                .anyMatch(c -> c.equalsIgnoreCase("All"))) {
+
+            checkboxGroup.setValue(Collections.singleton("All"));
+        }
+        else{
+            Set<String> materialSet = new HashSet<>(clientProductsFilter.getMaterials());
+            checkboxGroup.setValue(materialSet);
+        }
+
+
 
         checkboxGroup.addValueChangeListener(e->{
 
@@ -369,7 +450,7 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
 
                 List<String> all = new ArrayList<>();
                 all.add(
-                        Category.ALL.getDisplayName()
+                        Category.All.getDisplayName()
                 );
                 clientProductsFilter.setMaterials(all);
 
@@ -405,7 +486,21 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
         checkboxGroup.setItemLabelGenerator(Stock::getDisplayName);
 
         // default choice
-        checkboxGroup.setValue(Stock.ALL);
+
+        if(clientProductsFilter.getStocks().equals(Stock.ALL.toString())) {
+            checkboxGroup.setValue(Stock.ALL);
+        }
+       if(clientProductsFilter.getStocks().equals(Stock.In_Stock.toString())){
+            checkboxGroup.setValue(Stock.In_Stock);
+        }
+        if(clientProductsFilter.getStocks().equals(Stock.No_Stock.toString())){
+            checkboxGroup.setValue(Stock.No_Stock);
+        }
+        if(clientProductsFilter.getStocks().equals(Stock.Low_Stock.toString())){
+            checkboxGroup.setValue(Stock.Low_Stock);
+        }
+
+
 
         checkboxGroup.addValueChangeListener(e->{
 
@@ -437,7 +532,20 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
         checkboxGroup.setItems("Discounted","No discount", "All");
 
         // default choice
-        checkboxGroup.setValue("All");
+
+        if(clientProductsFilter.getDiscount() == null) {
+            checkboxGroup.setValue("All");
+        }
+        else {
+            if (clientProductsFilter.getDiscount() == true) {
+                checkboxGroup.setValue("Discounted");
+            }
+            if (clientProductsFilter.getDiscount() == false) {
+                checkboxGroup.setValue("No discount");
+            }
+        }
+
+
 
         checkboxGroup.addValueChangeListener(e->{
 
@@ -565,7 +673,18 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
         checkboxGroup.setItems(categoryList);
 
         // default choice
-        checkboxGroup.setValue(Collections.singleton("All"));
+        if(clientProductsFilter.getCategories()
+                .stream()
+                .anyMatch(c -> c.equalsIgnoreCase("All"))) {
+
+            checkboxGroup.setValue(Collections.singleton("All"));
+        }
+        else{
+            Set<String> materialSet = new HashSet<>(clientProductsFilter.getCategories());
+            checkboxGroup.setValue(materialSet);
+        }
+
+
 
         checkboxGroup.setRenderer(new ComponentRenderer<>(category ->{
 
@@ -600,7 +719,7 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
 
                 List<String> all = new ArrayList<>();
                 all.add(
-                        Category.ALL.toString()
+                        Category.All.toString()
                 );
                 clientProductsFilter.setCategories(all);
 
@@ -625,8 +744,11 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
 
         public VerticalLayout RangeSliderBasic() {
 
-            int minValue = 0;
-            int maxValue = 10000;
+            Long minValue =  clientProductsFilter.getPriceFrom().longValue();
+            Long maxValue = clientProductsFilter.getPriceTo().longValue();
+
+            System.out.println(minValue);
+            System.out.println(maxValue);
 
             VerticalLayout v = new VerticalLayout();
             v.setSpacing(false);
@@ -634,10 +756,10 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
             v.setWidthFull();
 
             IntegerRangeSlider rangeSlider = new IntegerRangeSlider(
-                    minValue, maxValue);
+                    Math.toIntExact(0), Math.toIntExact(10000));
             rangeSlider.setWidth("100%");
             rangeSlider.setValueChangeMode(ValueChangeMode.EAGER);
-            rangeSlider.setValue(new IntegerRangeSliderValue(minValue, maxValue));
+            rangeSlider.setValue(new IntegerRangeSliderValue(Math.toIntExact(minValue), Math.toIntExact(maxValue)));
             rangeSlider.setAccessibleNameStart("Minimum price");
             rangeSlider.setAccessibleNameEnd("Maximum price");
             add(rangeSlider);
@@ -658,35 +780,32 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
             toPrice.setSuffixComponent(new Span("€"));
             toPrice.setWidth("100px");
 
+            fromPrice.setValue(rangeSlider.getValue().start());
+            toPrice.setValue(rangeSlider.getValue().end());
 
             // change the value from the fields
             fromPrice.addValueChangeListener(e->{
-                if(e.isFromClient()) {
                     try{
                         rangeSlider.setValue(new IntegerRangeSliderValue(e.getValue(), toPrice.getValue()));
                     } catch (IllegalArgumentException ex) {
-                        rangeSlider.setValue(new IntegerRangeSliderValue(minValue, toPrice.getValue()));
+                        rangeSlider.setValue(new IntegerRangeSliderValue(Math.toIntExact(minValue), toPrice.getValue()));
                     }
-                }
             });
 
             toPrice.addValueChangeListener(e->{
-                if(e.isFromClient()) {
 
                         rangeSlider.setValue(new IntegerRangeSliderValue(fromPrice.getValue(), e.getValue()));
                         if(e.getValue() > maxValue) {
-                            rangeSlider.setValue(new IntegerRangeSliderValue(fromPrice.getValue(), maxValue));
+                            rangeSlider.setValue(new IntegerRangeSliderValue(fromPrice.getValue(), Math.toIntExact(maxValue)));
                         }
 
-                }
             });
 
             fieldHolder.add(
                     fromPrice,toPrice
             );
 
-            fromPrice.setValue(rangeSlider.getValue().start());
-            toPrice.setValue(rangeSlider.getValue().end());
+
 
             rangeSlider.addValueChangeListener(e->{
 
@@ -740,6 +859,7 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
                     });
                 });
 
+                sessionCrafter.createSession("ClientProducts",clientProductsFilter);
 
 
     }

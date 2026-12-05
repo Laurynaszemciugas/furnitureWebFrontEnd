@@ -261,7 +261,7 @@ public class ProductPageFilters {
 
         currentFilterDisplay.setComponentValue("category",filterData,types);
         types.addValueChangeListener(e->{
-            currentFilterDisplay.filterSetter(e.getValue(), Category.ALL,null,filterData,"category",categoryConsumer);
+            currentFilterDisplay.filterSetter(e.getValue(), Category.All,null,filterData,"category",categoryConsumer);
         });
 
 

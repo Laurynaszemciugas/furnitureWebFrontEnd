@@ -14,6 +14,7 @@ import com.example.demo.Services.Orders.OrdersService;
 import com.example.demo.Services.Products.ProductService;
 import com.vaadin.copilot.shaded.checkerframework.checker.units.qual.C;
 import com.vaadin.flow.component.Text;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
@@ -138,9 +139,15 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
         verticalLayout.getStyle().set("margin-top", "5px");
 
 
-
         verticalLayout.add(
-                commonComponents.breadCrums(new BreadCrumsDto("Home", "ClientFrontPage"),new BreadCrumsDto("Products", "ClientProducts"),new BreadCrumsDto(product.getCategory().getDisplayName(), "Product/smth"),new BreadCrumsDto(product.getProductName(), null)),
+                commonComponents.breadCrums(new BreadCrumsDto("Home",
+                        "ClientFrontPage"),
+                        new BreadCrumsDto("Products",
+                                "ClientProducts/All/All"),
+                        new BreadCrumsDto(product.getCategory().getDisplayName(),
+                                String.format("ClientProducts/%s/%s","All",
+                                        product.getCategory().getDisplayName().isEmpty() ? "All" : product.getCategory().getDisplayName())),
+                        new BreadCrumsDto(product.getProductName(), null)),
                 firstLayer(),
                 descriptionHolder,
                 productUI.similarProduct(product.getCategory(), productId)

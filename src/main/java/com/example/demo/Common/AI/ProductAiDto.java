@@ -22,7 +22,7 @@ public class ProductAiDto {
 
     private Long stockQuantity = 0L;
     private Long lowThreshold = 0L;
-    private Category category = Category.ALL;
+    private Category category = Category.All;
 
     private List<ProductFinishSteps> productFinishStepsList = List.of(new ProductFinishSteps(null,0L,"auto_Fill","auto_Fill",null, ProductFinishStepStatus.NOT_STARTED,null,null,null) );
 

@@ -11,6 +11,7 @@ import com.example.demo.MainLayouts.Client.ClientMainLayout;
 import com.example.demo.MainLayouts.Employee.EmployeeMainLayout;
 import com.example.demo.Pages.ClientPages.Components.ProductUI;
 import com.example.demo.Services.Products.ProductService;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
@@ -161,6 +162,10 @@ public class Page extends VerticalLayout implements BeforeEnterObserver {
             v.getStyle().set("flex", "1 1 252px");
             v.getStyle().set("max-width", "320px");
             v.getStyle().set("min-width", "252px");
+
+            v.addClickListener(e->{
+                    UI.getCurrent().navigate(String.format("ClientProducts/%s/%s","All",s.getCategory().getDisplayName().isEmpty() ? "All" : s.getCategory().getDisplayName()));
+            });
 
 
             Image image = commonComponents.imageCrafter(s.getImageUrl() == null ? "No_picture.png" : s.getImageUrl(), "100%","100px","10px");
