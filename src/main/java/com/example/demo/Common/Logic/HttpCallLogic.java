@@ -29,7 +29,8 @@ public class HttpCallLogic {
         this.sessionCrafter = new SessionCrafter();
     }
 
-    String baseURL = "https://furniturewebbackend-0v27.onrender.com/";
+    private String baseURL =
+            "https://furniturewebbackend-0v27.onrender.com/api/";
 
 
     ObjectMapper mapper = new ObjectMapper();
