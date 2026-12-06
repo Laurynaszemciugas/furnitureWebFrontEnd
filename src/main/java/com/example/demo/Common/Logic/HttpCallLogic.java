@@ -29,7 +29,7 @@ public class HttpCallLogic {
         this.sessionCrafter = new SessionCrafter();
     }
 
-    String baseURL = "http://localhost:8080/api/";
+    String baseURL = "https://furniturewebbackend-0v27.onrender.com/";
 
 
     ObjectMapper mapper = new ObjectMapper();
