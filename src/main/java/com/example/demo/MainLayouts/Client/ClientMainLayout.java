@@ -210,7 +210,7 @@ public class ClientMainLayout extends AppLayout {
     }
 
 
-    public HorizontalLayout searchForItems(){
+    public HorizontalLayout searchForItems(VaadinIcon prefix){
 
         HorizontalLayout searchHolder = new HorizontalLayout();
         searchHolder.setSpacing(false);
@@ -222,6 +222,9 @@ public class ClientMainLayout extends AppLayout {
         searchButton.addClassName("desktop");
 
         TextField search = new TextField();
+        if(prefix != null) {
+            search.setPrefixComponent(prefix.create());
+        }
         search.addClassName("search-bar");
         search.setClearButtonVisible(true);
         search.setPlaceholder("Search for furniture, material or categories");
@@ -381,7 +384,7 @@ public class ClientMainLayout extends AppLayout {
         header.add(
                 logo(),
                 quickActions(),
-                searchForItems(),
+                searchForItems(null),
                 searchPopoverMemory,
                 actionHolder
 
@@ -547,7 +550,7 @@ public class ClientMainLayout extends AppLayout {
         holder.add(
                 header,
                 drawer,
-                searchForItems()
+                searchForItems(VaadinIcon.SEARCH)
 
         );
 
