@@ -5,10 +5,7 @@ import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
 import com.example.demo.Common.Logic.ImageViewer;
 import com.example.demo.DTOS.Client.CategoryDisplay;
-import com.example.demo.DTOS.Client.ProductsClients;
-import com.example.demo.FilterDTO.EmployeeActiveOrderFilter.EmployeeActiveOrderFilter;
 import com.example.demo.MainLayouts.Client.ClientMainLayout;
-import com.example.demo.MainLayouts.Employee.EmployeeMainLayout;
 import com.example.demo.Pages.ClientPages.Components.ProductUI;
 import com.example.demo.Services.Products.ProductService;
 import com.vaadin.flow.component.UI;
@@ -24,16 +21,13 @@ import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.Route;
 import lombok.Setter;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.function.Consumer;
 
 
 @Route(value = "ClientFrontPage" , layout = ClientMainLayout.class)
 @Setter
 //@Route(value = "EmployeesDashBoard", layout = EmployeeMainLayout.class)
-public class Page extends VerticalLayout implements BeforeEnterObserver {
+public class ClientHome extends VerticalLayout implements BeforeEnterObserver {
 
 
     CommonComponents commonComponents;
@@ -47,7 +41,7 @@ public class Page extends VerticalLayout implements BeforeEnterObserver {
     ProductUI productUI;
 
 
-    public Page(CommonComponents commonComponents, Common common, ProductService productService,ClientUIUpdater uiUpdater,ImageViewer imageViewer,ProductUI productUI) {
+    public ClientHome(CommonComponents commonComponents, Common common, ProductService productService, ClientUIUpdater uiUpdater, ImageViewer imageViewer, ProductUI productUI) {
         this.commonComponents = commonComponents;
         this.common = common;
         this.productService = productService;

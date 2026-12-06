@@ -170,8 +170,10 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
                     sessionCrafter.extractSession("ClientProducts", ClientProductsFilter.class);
         }
 
+        filterHolder.removeAll();
         filterHolder.add(filteringLayout());
 
+        mobileFilterDialog.removeAll();
         mobileFilterDialog.add(filteringLayout());
 
         add(mainLayout());
@@ -231,7 +233,7 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
 
         VerticalLayout right = new VerticalLayout();
         right.setPadding(false);
-        right.setWidth("1000px");
+        right.setWidth("100px");
 
 
         // update products
@@ -853,7 +855,7 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
                         productMemory.removeAll();
 
                         productMemory.add(
-                                productUI.productDisplay(e, "250px","250px","250px",true),
+                                productUI.productDisplay(e, "250px","450px","250px",true),
                                 paganation.buttonHolder(10)
                         );
                     });

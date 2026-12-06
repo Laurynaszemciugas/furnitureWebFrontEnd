@@ -7,7 +7,10 @@ import com.example.demo.Common.Logic.SessionCrafter;
 import com.example.demo.DTOS.Client.Cart;
 import com.example.demo.DTOS.Client.ProductsClients;
 import com.example.demo.FilterDTO.Client.ClientProductsFilter;
+import com.example.demo.Pages.ClientPages.ClientHome;
+import com.example.demo.Pages.ClientPages.ClientProducts;
 import com.example.demo.Pages.ClientPages.Components.ProductUI;
+import com.example.demo.Pages.Material.Page.MaterialPage;
 import com.example.demo.Services.Products.ProductService;
 import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.UI;
@@ -18,6 +21,7 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dependency.CssImport;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -30,10 +34,15 @@ import com.vaadin.flow.component.popover.Popover;
 import com.vaadin.flow.component.popover.PopoverPosition;
 import com.vaadin.flow.component.popover.PopoverVariant;
 import com.vaadin.flow.component.shared.Tooltip;
+import com.vaadin.flow.component.sidenav.SideNav;
+import com.vaadin.flow.component.sidenav.SideNavItem;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.dom.Style;
+import com.vaadin.flow.router.RouteParam;
+import com.vaadin.flow.router.RouteParameters;
+import com.vaadin.flow.router.RouterLink;
 import lombok.Setter;
 
 import java.util.ArrayList;
@@ -200,70 +209,23 @@ public class ClientMainLayout extends AppLayout {
 
     }
 
-    private void createHeader() {
 
-
-
-
-//        DrawerToggle toggle = new DrawerToggle();
-//        toggle.getStyle().set("background", "transparent")
-//                .set("border", "none")
-//                .set("box-shadow", "none")
-//                .set("padding", "0")
-//                .set("margin", "0")
-//                .set("cursor", "pointer");
-
-
-
-        // header stuff
-
-        HorizontalLayout header = new HorizontalLayout();
-        header.addClassName("header-island-simple");
-        header.setSizeFull();
-        header.setSpacing(false);
-        header.setPadding(false);
-
-
-        HorizontalLayout buttonHolder = new HorizontalLayout();
-
-        Button home = new Button("Home");
-        home.addClassName("color-button");
-        home.addClickListener(e->{
-            UI.getCurrent().navigate("ClientFrontPage");
-        });
-
-        Button products = new Button("Products",e-> UI.getCurrent().navigate("ClientProducts"));
-        products.addClassName("color-button");
-        Button categories = new Button("Categories");
-        categories.addClassName("color-button");
-        Button about = new Button("About");
-        about.addClassName("color-button");
-
-        buttonHolder.add(
-                home,
-                products,
-                categories,
-                about
-        );
-
-
-
-
-
-
-
+    public HorizontalLayout searchForItems(){
 
         HorizontalLayout searchHolder = new HorizontalLayout();
         searchHolder.setSpacing(false);
+        searchHolder.addClassName("search-bar");
+
 
         Button searchButton = new Button(VaadinIcon.SEARCH.create());
         searchButton.addThemeVariants(ButtonVariant.PRIMARY);
+        searchButton.addClassName("desktop");
 
         TextField search = new TextField();
+        search.addClassName("search-bar");
         search.setClearButtonVisible(true);
         search.setPlaceholder("Search for furniture, material or categories");
         search.setValueChangeMode(ValueChangeMode.EAGER);
-        search.setWidth("450px");
         promptDeeper(search);
 
         searchHolder.add(
@@ -277,6 +239,103 @@ public class ClientMainLayout extends AppLayout {
         searchButton.addClickListener(event -> {
             UI.getCurrent().navigate(String.format("ClientProducts/%s/%s",search.getValue().isEmpty() ? "All" : search.getValue(),"All"));
         });
+
+
+        return searchHolder;
+
+    }
+
+    public SideNav quickActions(){
+
+//        HorizontalLayout buttonHolder = new HorizontalLayout();
+//
+//        Button home = new Button("Home");
+//        home.addClassName("desktop");
+//        home.addClassName("color-button");
+//        home.addClickListener(e->{
+//            UI.getCurrent().navigate("ClientFrontPage");
+//        });
+//
+//        Button products = new Button("Products",e-> UI.getCurrent().navigate("ClientProducts"));
+//        products.addClassName("color-button");
+//        products.addClassName("desktop");
+//        Button categories = new Button("Categories");
+//        categories.addClassName("color-button");
+//        categories.addClassName("desktop");
+//        Button about = new Button("About");
+//        about.addClassName("desktop");
+//        about.addClassName("color-button");
+//
+//        buttonHolder.add(
+//                home,
+//                products,
+//                categories,
+//                about
+//        );
+
+
+
+
+        SideNav sideNav = new SideNav();
+        sideNav.addClassName("horizontal-nav");
+
+        sideNav.addItem(
+                new SideNavItem("Home", ClientHome.class, VaadinIcon.HOME.create())
+        );
+
+        sideNav.addItem(
+                new SideNavItem(
+                        "Products",
+                        "ClientProducts/All/All",
+                        VaadinIcon.CART.create()
+                )
+        );
+
+        sideNav.addItem(
+                new SideNavItem("Categories", MaterialPage.class, VaadinIcon.TAGS.create())
+        );
+
+        sideNav.addItem(
+                new SideNavItem("About", MaterialPage.class, VaadinIcon.INFO_CIRCLE.create())
+        );
+
+
+
+
+        return sideNav;
+    }
+
+    public Image logo(){
+
+        Image image = commonComponents.imageCrafter("No_picture.png","50px","50px","5px");
+
+        return image;
+
+    }
+
+
+    public HorizontalLayout desktopHeader(){
+
+
+        HorizontalLayout header = new HorizontalLayout();
+        header.setAlignItems(FlexComponent.Alignment.CENTER);
+        header.addClassName("desktop");
+        header.addClassName("header-island-simple");
+        header.setSizeFull();
+        header.setSpacing(false);
+        header.setPadding(false);
+
+
+
+
+
+
+
+
+
+
+
+
 
 
         Icon cartIcon = commonComponents.iconCrafter(VaadinIcon.CART_O,"30px","ROYALBLUE");
@@ -312,6 +371,7 @@ public class ClientMainLayout extends AppLayout {
 
 
 
+
         HorizontalLayout actionHolder = new HorizontalLayout();
         actionHolder.add(
                 whiteListed,
@@ -319,8 +379,9 @@ public class ClientMainLayout extends AppLayout {
         );
 
         header.add(
-                buttonHolder,
-                searchHolder,
+                logo(),
+                quickActions(),
+                searchForItems(),
                 searchPopoverMemory,
                 actionHolder
 
@@ -329,7 +390,193 @@ public class ClientMainLayout extends AppLayout {
         header.setJustifyContentMode(FlexComponent.JustifyContentMode.EVENLY);
 
 
-        addToNavbar(header);
+        return header;
+    }
+
+
+    public VerticalLayout mobileHeader(){
+
+
+        VerticalLayout holder = new VerticalLayout();
+        holder.addClassName("header-island-simple");
+        holder.addClassName("mobile");
+
+        holder.setPadding(false);
+
+        HorizontalLayout header = new HorizontalLayout();
+        header.setSizeFull();
+        header.setSpacing(false);
+        header.setPadding(false);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        Icon cartIcon = commonComponents.iconCrafter(VaadinIcon.CART_O,"30px","ROYALBLUE");
+        Icon heartIcon = commonComponents.iconCrafter(VaadinIcon.HEART,"30px","RED");
+
+
+
+
+        VerticalLayout whiteListed = new VerticalLayout(heartIcon);
+        whiteListed.addClassName("island-hover");
+        whiteListed.setPadding(false);
+        whiteListed.getStyle().setAlignItems(Style.AlignItems.CENTER);
+        whiteListed.getStyle().setJustifyContent(Style.JustifyContent.CENTER);
+        whiteListed.setWidth("50px");
+        whiteListed.setHeight("50px");
+        whiteListed.getStyle().setBorderRadius("50%");
+
+
+        VerticalLayout cart = new VerticalLayout(cartIcon);
+        cart.addClassName("island-hover");
+        cart.setPadding(false);
+        cart.getStyle().setAlignItems(Style.AlignItems.CENTER);
+        cart.getStyle().setJustifyContent(Style.JustifyContent.CENTER);
+        cart.setWidth("50px");
+        cart.setHeight("50px");
+        cart.getStyle().setBorderRadius("50%");
+
+        cart.addClickListener(e->{
+
+            openCart();
+
+        });
+
+
+
+
+        HorizontalLayout actionHolder = new HorizontalLayout();
+        actionHolder.add(
+                whiteListed,
+                cart
+        );
+
+        HorizontalLayout allHolder = new HorizontalLayout();
+        allHolder.setWidthFull();
+        allHolder.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
+
+        VerticalLayout drawer = new VerticalLayout();
+        drawer.setPadding(true);
+        drawer.setSpacing(false);
+        drawer.setWidth("260px");
+
+        SideNav sideNav = new SideNav();
+
+        sideNav.addItem(
+                new SideNavItem("Home", ClientHome.class, VaadinIcon.HOME.create())
+        );
+
+        sideNav.addItem(
+                new SideNavItem(
+                        "Products",
+                        "ClientProducts/All/All",
+                        VaadinIcon.CART.create()
+                )
+        );
+
+        sideNav.addItem(
+                new SideNavItem("Categories", MaterialPage.class, VaadinIcon.TAGS.create())
+        );
+
+        sideNav.addItem(
+                new SideNavItem("About", MaterialPage.class, VaadinIcon.INFO_CIRCLE.create())
+        );
+
+        drawer.add(sideNav);
+
+        drawer.setVisible(false);
+
+
+
+        Button expandOptions = new Button(VaadinIcon.MENU.create());
+        expandOptions.addThemeVariants(ButtonVariant.TERTIARY);
+
+        expandOptions.addClickListener(e -> {
+            if(drawer.isVisible()){
+                drawer.setVisible(false);
+                expandOptions.setIcon(VaadinIcon.MENU.create());
+            }
+            else{
+                drawer.setVisible(true);
+                expandOptions.setIcon(VaadinIcon.CLOSE.create());
+            }
+        });
+
+
+
+
+
+
+
+
+
+        HorizontalLayout navIcon = new HorizontalLayout();
+        navIcon.add(
+                expandOptions,
+                logo()
+        );
+
+
+
+
+
+        allHolder.add(
+                navIcon,
+                actionHolder
+        );
+
+        header.add(
+                allHolder,
+                searchPopoverMemory
+
+
+        );
+
+
+
+        holder.add(
+                header,
+                drawer,
+                searchForItems()
+
+        );
+
+
+        return holder;
+    }
+
+    private void createHeader() {
+
+
+
+
+//        DrawerToggle toggle = new DrawerToggle();
+//        toggle.getStyle().set("background", "transparent")
+//                .set("border", "none")
+//                .set("box-shadow", "none")
+//                .set("padding", "0")
+//                .set("margin", "0")
+//                .set("cursor", "pointer");
+
+
+
+        // header stuff
+
+
+
+        addToNavbar(
+                desktopHeader(),
+                mobileHeader());
     }
 
 

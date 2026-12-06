@@ -235,6 +235,7 @@ public class ProductUI {
 
 
         HorizontalLayout v = new HorizontalLayout();
+        v.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
         v.addClassName("layout-flex");
         v.setWidthFull();
 

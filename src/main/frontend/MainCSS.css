@@ -1647,3 +1647,50 @@ vaadin-radio-group {
         display: flex;
     }
 }
+
+
+ .search-bar {
+        width: 450px;
+    }
+
+@media (max-width: 768px) {
+    .search-bar {
+        width: 550px !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+.horizontal-nav {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+.horizontal-nav vaadin-side-nav-item {
+    display: inline-flex;
+    white-space: nowrap;
+}
+
+.horizontal-nav vaadin-side-nav-item::part(link) {
+    border-radius: 8px;
+    padding: 10px 14px;
+}
+
+.horizontal-nav vaadin-side-nav-item[current]::part(link) {
+    background: #eaf1ff;
+    color: royalblue;
+    font-weight: 600;
+}
