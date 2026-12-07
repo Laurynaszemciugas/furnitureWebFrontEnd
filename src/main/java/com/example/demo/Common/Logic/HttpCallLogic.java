@@ -29,9 +29,8 @@ public class HttpCallLogic {
         this.sessionCrafter = new SessionCrafter();
     }
 
-    private String baseURL =
-            "https://furniturewebbackend-0v27.onrender.com/api/";
-
+    // dont forget to add freaking API
+    String baseURL = System.getenv("BACK_END_URL");
 
     ObjectMapper mapper = new ObjectMapper();
     HttpClient client = HttpClient.newHttpClient();

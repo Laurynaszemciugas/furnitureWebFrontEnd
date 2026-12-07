@@ -29,6 +29,7 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.popover.Popover;
+import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.dom.Style;
 import org.springframework.stereotype.Service;
@@ -621,6 +622,7 @@ public class ProductUI {
 
         for(var s : product.getProductMultiples()){
             HorizontalLayout layout = new HorizontalLayout();
+            layout.addClassName("layout-flex");
             layout.setAlignItems(FlexComponent.Alignment.CENTER);
             layout.addClassName("island");
             layout.setWidthFull();
@@ -629,16 +631,12 @@ public class ProductUI {
 
             Image image = commonComponents.imageCrafter(mainImage,"100px","100px","5px");
 
-            VerticalLayout circle = new VerticalLayout();
-            circle.getStyle().setBorder("1px solid black");
-            circle.setWidth("25px");
-            circle.setHeight("25px");
-            circle.getStyle().setBorderRadius("50%");
-            circle.getStyle().setBackgroundColor(s.getColor());
 
             VerticalLayout nameCategory = new VerticalLayout();
+            nameCategory.setWidth("200px");
+            nameCategory.addClassName("layout-aslong");
 
-            Span name = commonComponents.spanCrafterWordNoHide(s.getProductName(),"stat-example");
+            Span name = commonComponents.spanCrafter(s.getProductName(),"stat-example");
             Span category = commonComponents.spanCrafterWordNoHide(product.getCategory().getDisplayName(),"stat-description");
 
 
@@ -668,7 +666,7 @@ public class ProductUI {
 
             layout.add(
                     image,
-                    circle,
+                    colorTemplates(s.getColor(),"25px"),
                     nameCategory,
                     priceLayout((long) s.getDiscount(),s.getPrice(),"stat-example",true,true),
                     addToCart
@@ -847,6 +845,9 @@ public class ProductUI {
         v.getStyle().setHeight(size);
         v.getStyle().setBorderRadius("50%");
 
+        Tooltip.forComponent(v)
+                .withText("Color hex: " + color);
+
 
         if(color != null) {
             v.getStyle().setBackgroundColor(color);
@@ -971,7 +972,10 @@ public class ProductUI {
 
 
         HorizontalLayout layout = new HorizontalLayout();
+        layout.setWidth("500px");
+        layout.addClassName("layout-flex");
         layout.addToEnd(closeButton);
+        layout.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
         layout.setAlignItems(FlexComponent.Alignment.CENTER);
 
         layout.add(
@@ -994,6 +998,7 @@ public class ProductUI {
 
         if(vertical){
             VerticalLayout verticalPrice = new VerticalLayout();
+            verticalPrice.setWidth("120px");
             verticalPrice.setPadding(false);
             verticalPrice.setSpacing(false);
             price = verticalPrice;
@@ -1041,6 +1046,23 @@ public class ProductUI {
         }
 
         return (Component) price;
+
+    }
+
+
+    public VerticalLayout nameCategoryLayout(String productName, String category, String layoutSize){
+
+        VerticalLayout nameCategory = new VerticalLayout();
+        nameCategory.setWidth(layoutSize);
+        nameCategory.setSpacing(false);
+        nameCategory.setPadding(false);
+        nameCategory.add(
+                commonComponents.spanCrafter(productName,"activityFeed-name"),
+                commonComponents.spanCrafter(category,"stat-description")
+        );
+
+
+        return nameCategory;
 
     }
 

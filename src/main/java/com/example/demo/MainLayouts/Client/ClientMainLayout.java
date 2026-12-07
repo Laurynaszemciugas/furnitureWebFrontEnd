@@ -501,7 +501,7 @@ public class ClientMainLayout extends AppLayout {
 
 
 
-        Button expandOptions = new Button(VaadinIcon.MENU.create());
+        Button expandOptions = new Button(commonComponents.iconCrafter(VaadinIcon.MENU,"40px","RoyalBlue"));
         expandOptions.addThemeVariants(ButtonVariant.TERTIARY);
 
         expandOptions.addClickListener(e -> {
@@ -646,34 +646,18 @@ public class ClientMainLayout extends AppLayout {
         h.setMinHeight("200px");
         h.getStyle().setPosition(Style.Position.RELATIVE);
         h.setAlignItems(FlexComponent.Alignment.CENTER);
-        h.addClassName("island");
+        h.addClassNames("island","layout-flex");
         h.setWidthFull();
 
-
-        VerticalLayout nameCategory = new VerticalLayout();
-
-        nameCategory.setSpacing(false);
-        nameCategory.setPadding(false);
-        nameCategory.add(
-                commonComponents.spanCrafter(cart.getProductName(),"activityFeed-name"),
-                commonComponents.spanCrafter(cart.getCategory().getDisplayName(),"stat-description")
-        );
 
         HorizontalLayout imageHolder = new HorizontalLayout();
         imageHolder.setAlignItems(FlexComponent.Alignment.CENTER);
         imageHolder.add(
                 commonComponents.imageCrafter(cart.getImageUrl() == null ? "No_picture.png" : cart.getImageUrl(), "100px","100px","10px"),
-                nameCategory
+                productUI.nameCategoryLayout(cart.getProductName(),cart.getCategory().getDisplayName(),"240px")
         );
 
-        VerticalLayout colorCircle = new VerticalLayout();
-        colorCircle.setWidth("25px");
-        colorCircle.setHeight("25px");
-        colorCircle.getStyle().setBorderRadius("50%");
-        colorCircle.getStyle().setBackgroundColor(cart.getColor());
 
-        Tooltip.forComponent(colorCircle)
-                .withText("Color hex: " + cart.getColor());
 
 
         VerticalLayout price = new VerticalLayout();
@@ -745,6 +729,7 @@ public class ClientMainLayout extends AppLayout {
 
 
         Button removeItem = new Button(commonComponents.iconCrafter(VaadinIcon.TRASH,"25px","red"));
+        removeItem.addThemeVariants(ButtonVariant.TERTIARY);
         removeItem.getStyle().setPosition(Style.Position.ABSOLUTE).setLeft("10px").setBottom("10px");
         removeItem.addClickListener(e->{
            selectedItems.remove(cart);
@@ -763,10 +748,9 @@ public class ClientMainLayout extends AppLayout {
         h.add(
                 removeItem,
                 totalPriceOfTheProduct,
-                productUI.addToWhiteList(false,true),
                 imageHolder,
-                colorCircle,
-                price,
+                productUI.colorTemplates(cart.getColor(),"25px"),
+                productUI.priceLayout(cart.getDiscount(),cart.getPrice(),"activityFeed-name",true,true),
                 amountOfItems
         );
 
