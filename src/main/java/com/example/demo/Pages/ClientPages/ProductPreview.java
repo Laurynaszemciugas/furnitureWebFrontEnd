@@ -6,6 +6,7 @@ import com.example.demo.Common.ReviewCrafter;
 import com.example.demo.DTOS.BreadCrums.BreadCrumsDto;
 import com.example.demo.DTOS.Client.AddNewReviewProduct;
 import com.example.demo.Entity.*;
+import com.example.demo.Entity.ProductJoin.ProductMaterials;
 import com.example.demo.Enums.ImageLogic;
 import com.example.demo.Enums.SpecTypes;
 import com.example.demo.MainLayouts.Client.ClientMainLayout;
@@ -92,11 +93,7 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
 
 
 
-        mainImage.setWidthFull();
-        mainImage.setHeight("400px");
 
-
-        mainImage.getStyle().setBorderRadius("5px");
 
         descriptionHolder.setWidthFull();
         descriptionHolder.setPadding(false);
@@ -366,9 +363,10 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
         String mainImage = "No_picture.png";
 
         HorizontalLayout materialHolder = new HorizontalLayout();
-        materialHolder.setWidthFull();
 
         if(product.getMultipleItems()){
+
+
             for(var s : product.getProductMultiples()){
                 if(s.getId().equals(multiVariantId)){
                 description.setText(s.getDescription());
@@ -382,26 +380,15 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
                 }
 
                 // show materials
-                for(var material : s.getMaterials()){
 
-                    String main = common.extractMainImage(null, material.getMaterials().getImages());
 
-                    VerticalLayout st = new VerticalLayout();
-                    st.setWidth("150px");
-                    st.setAlignItems(Alignment.CENTER);
-                    st.addClassName("island");
-                    st.add(
-                            commonComponents.imageCrafter(main, "50px", "50px", "50%"),
-                            commonComponents.spanCrafterWordNoHide(material.getMaterials().getMaterialName(), "stat-example")
-                    );
 
                     materialHolder.add(
-                            st
+                            displayMaterials(s.getMaterials())
                     );
 
 
 
-                }
 
 
                 }
@@ -419,40 +406,11 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
             }
 
             // show materials
-            for(var material : product.getMaterials()){
-
-                String main = "No_picture.png";
-
-                for(var imgs : material.getMaterials().getImages()) {
-
-
-
-                    if(imgs.getImageLogic().equals(ImageLogic.Main)) {
-
-
-                        main = imgs.getImageUrl();
-
-
-                    }
-
-                }
-                VerticalLayout st = new VerticalLayout();
-                Tooltip tooltip = Tooltip.forComponent(st);
-                tooltip.setText(material.getMaterials().getDescription());
-                st.setWidth("150px");
-                st.setAlignItems(Alignment.CENTER);
-                st.addClassName("island");
-                st.add(
-                        commonComponents.imageCrafter(main, "50px", "50px", "50%"),
-                        commonComponents.spanCrafterWordNoHide(material.getMaterials().getMaterialName(), "stat-example")
-                );
 
                 materialHolder.add(
-                        st
+                        displayMaterials(product.getMaterials())
                 );
 
-
-            }
 
 
         }
@@ -473,6 +431,7 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
         left.add(
                 commonComponents.spanCrafterWordNoHide("Description","stat-value"),
                 description,
+                commonComponents.lineCrafter("100%"),
                 commonComponents.spanCrafterWordNoHide("Materials","stat-value"),
                 materialHolder
 
@@ -503,6 +462,53 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
 
 
         return h;
+
+    }
+
+
+    public HorizontalLayout displayMaterials(List<ProductMaterials> materials){
+
+
+        HorizontalLayout materialHolder = new HorizontalLayout();
+        materialHolder.setWidthFull();
+
+        // show materials
+        for(var material : materials){
+
+            String main = "No_picture.png";
+
+            for(var imgs : material.getMaterials().getImages()) {
+
+
+
+                if(imgs.getImageLogic().equals(ImageLogic.Main)) {
+
+
+                    main = imgs.getImageUrl();
+
+
+                }
+
+            }
+            VerticalLayout st = new VerticalLayout();
+            Tooltip tooltip = Tooltip.forComponent(st);
+            tooltip.setText(material.getMaterials().getDescription());
+            st.setWidth("150px");
+            st.setAlignItems(Alignment.CENTER);
+            st.addClassName("island");
+            st.add(
+                    commonComponents.imageCrafter(main, "50px", "50px", "50%"),
+                    commonComponents.spanCrafterWordNoHide(material.getMaterials().getMaterialName(), "stat-example")
+            );
+
+            materialHolder.add(
+                    st
+            );
+
+
+        }
+
+        return materialHolder;
 
     }
 
@@ -680,7 +686,6 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
                     sku,
                     reviewCrafter.starCrafter(avgStarts),
                     price,
-                    productDescription,
                     loadVariant(),
                     addToCardWhiteList()
 
@@ -723,7 +728,7 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
                     skuName,
                     reviewCrafter.starCrafter(avgStarts),
                     productUI.priceLayout((long)product.getDiscount(),product.getPrice(),"stat-value",false,true),
-                    productDescription,
+                    loadVariant(),
                     addToCardWhiteList()
             );
 
@@ -785,55 +790,73 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
         HorizontalLayout h = new HorizontalLayout();
         h.setWidthFull();
 
-        for(var s : product.getProductMultiples()){
 
 
-
-            VerticalLayout circle = productUI.colorTemplates(s.getColor(),"50px");
+        if(product.getProductMultiples().isEmpty()) {
 
 
             HorizontalLayout button = new HorizontalLayout();
             button.addClassName("island-hover");
+            button.addClassName("island-hover-active");
             button.add(
-                    circle
+                    productUI.colorTemplates(product.getColor(), "50px")
             );
 
-
-            if (s.getId().equals(multiVariantId)) {
-                selected = button;
-                button.addClassName("island-hover-active");
-            }
-
-
-            button.addClickListener(e->{
-
-                if (selected != null) {
-                    selected.removeClassName("island-hover-active");
-                }
-
-                selected = button;
-                button.addClassName("island-hover-active");
-
-
-                Long id = s.getId();
-
-                loadImages(id);
-                loadInfo(id);
-
-                specs();
-
-
-
-
-            });
 
             h.add(
                     button
 
             );
+
+
         }
+        else {
 
 
+            for (var s : product.getProductMultiples()) {
+
+
+
+
+                HorizontalLayout button = new HorizontalLayout();
+                button.addClassName("island-hover");
+                button.add(
+                        productUI.colorTemplates(s.getColor(), "50px")
+                );
+
+
+                if (s.getId().equals(multiVariantId)) {
+                    selected = button;
+                    button.addClassName("island-hover-active");
+                }
+
+
+                button.addClickListener(e -> {
+
+                    if (selected != null) {
+                        selected.removeClassName("island-hover-active");
+                    }
+
+                    selected = button;
+                    button.addClassName("island-hover-active");
+
+
+                    Long id = s.getId();
+
+                    loadImages(id);
+                    loadInfo(id);
+
+                    specs();
+
+
+                });
+
+                h.add(
+                        button
+
+                );
+            }
+        }
 
 
         v.add(
@@ -860,9 +883,10 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
 
         String defaultImage = "No_picture.png";
 
-
+        mainImage.setWidthFull();
+        mainImage.setHeight("420px");
+        mainImage.getStyle().setBorderRadius("5px");
         mainImage.setSrc(defaultImage);
-
 
         Scroller scroller = new Scroller(extraImages);
         scroller.setWidthFull();
@@ -962,7 +986,6 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
         else{
             // get single product images non multi
 
-            System.out.println("Single");
 
             if(product.getImages() != null){
 
@@ -993,8 +1016,7 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
             url = "No_picture.png";
         }
 
-        Image nonMainImage = commonComponents.imageCrafter(url, "200px", "75px", "5px");
-        nonMainImage.addClassName("island");
+        Image nonMainImage = commonComponents.imageCrafter(url, "200px", "150px", "5px");
 
         String finalUrl = url;
         nonMainImage.addClickListener(e->{

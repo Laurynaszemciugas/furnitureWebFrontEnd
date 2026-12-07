@@ -206,7 +206,6 @@ public class ProductsPage extends VerticalLayout implements BeforeEnterObserver 
 
 
         paganation.setOnPageChange(page -> {
-            setNewPage();
             page = page -1;
             filterData.setPage(page);
             loadGridValues();
@@ -288,7 +287,6 @@ public class ProductsPage extends VerticalLayout implements BeforeEnterObserver 
 
     public void loadGridValues(){
 
-        System.out.println(filterData);
 
         UI ui = UI.getCurrent();
         String jwt = sessionCrafter.extractSession("JWT", String.class);
@@ -322,6 +320,7 @@ public class ProductsPage extends VerticalLayout implements BeforeEnterObserver 
         v.getStyle().set("position","relative");
         v.setPadding(false);
         v.setWidthFull();
+
 
         v.add(
                 productPageProductFeed.productsMain(filterStuff),

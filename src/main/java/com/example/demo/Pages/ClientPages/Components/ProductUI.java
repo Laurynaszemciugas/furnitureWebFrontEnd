@@ -961,6 +961,7 @@ public class ProductUI {
 
 
         Button closeButton = new Button(new Icon("lumo", "cross"));
+        closeButton.getStyle().setPosition(Style.Position.ABSOLUTE).setRight("-25px").setTop("-10px");
         closeButton.addThemeVariants(ButtonVariant.TERTIARY);
         closeButton.setAriaLabel("Close");
         closeButton.addClickListener(event -> {
@@ -972,15 +973,14 @@ public class ProductUI {
 
 
         HorizontalLayout layout = new HorizontalLayout();
-        layout.setWidth("500px");
-        layout.addClassName("layout-flex");
-        layout.addToEnd(closeButton);
+        layout.getStyle().setPosition(Style.Position.RELATIVE);
         layout.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
         layout.setAlignItems(FlexComponent.Alignment.CENTER);
+        layout.addClassName("layout-flex");
 
         layout.add(
                 image,
-                actionLayout,
+                nameCategoryLayout(cart.getProductName(), cart.getCategory().getDisplayName(),"150px"),
                 actionButton,
                 closeButton
 

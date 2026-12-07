@@ -75,6 +75,7 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
             VaadinIcon.FILTER.create()
     );
 
+
     Dialog mobileFilterDialog = new Dialog();
 
 
@@ -110,6 +111,7 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
         productMemory.setPadding(false);
 
         mobileFilterButton.addClassName("mobile");
+        mobileFilterButton.addThemeVariants(ButtonVariant.PRIMARY);
 
         mobileFilterDialog.setHeaderTitle("Filters");
         mobileFilterDialog.setWidth("90vw");
@@ -272,6 +274,13 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
 
         Button resetFilters = new Button("Reset all");
         resetFilters.addClickListener(e->{
+
+            UI.getCurrent().getPage().getHistory().replaceState(
+                    null,
+                    "/ClientProducts/All/All"
+            );
+
+
             // reset filter layout
             filteringLayout();
 
@@ -280,6 +289,12 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
 
             // reload data
             updateProducts();
+
+            filterHolder.removeAll();
+            filterHolder.add(filteringLayout());
+
+            mobileFilterDialog.removeAll();
+            mobileFilterDialog.add(filteringLayout());
 
         });
 
@@ -358,6 +373,17 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
         availabilityPanel.addThemeVariants(DetailsVariant.REVERSE);
 
 
+        // =====================================================
+        // review selection
+        // =====================================================
+
+        Accordion accordion7 = new Accordion();
+        accordion7.setWidthFull();
+
+        AccordionPanel reviewPanel = accordion7.add("Review (stars)", reviewFilterBuilder());
+        reviewPanel.addThemeVariants(DetailsVariant.REVERSE);
+
+
 
 
 
@@ -398,6 +424,8 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
                 commonComponents.lineCrafter("100%"),
                 accordion5,
                 commonComponents.lineCrafter("100%"),
+                accordion7,
+                commonComponents.lineCrafter("100%"),
                 applyFilters
 
         );
@@ -405,6 +433,45 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
         return main;
 
     }
+
+
+
+    public VerticalLayout reviewFilterBuilder(){
+
+        VerticalLayout reviewHolder =  new VerticalLayout();
+        reviewHolder.setPadding(false);
+
+        RadioButtonGroup<String> checkboxGroup = new RadioButtonGroup<>();
+
+        checkboxGroup.setItems("1","2","3","4","5","All");
+
+
+        // default choice
+
+        if(clientProductsFilter.getStars().equals("All")) {
+            checkboxGroup.setValue("All");
+        }
+        else{
+            checkboxGroup.setValue(clientProductsFilter.getStars());
+        }
+
+
+        checkboxGroup.addValueChangeListener(e->{
+
+            clientProductsFilter.setStars(e.getValue());
+
+        });
+
+
+        reviewHolder.add(
+                checkboxGroup
+        );
+
+
+        return reviewHolder;
+
+    }
+
 
 
 
@@ -748,9 +815,6 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
 
             Long minValue =  clientProductsFilter.getPriceFrom().longValue();
             Long maxValue = clientProductsFilter.getPriceTo().longValue();
-
-            System.out.println(minValue);
-            System.out.println(maxValue);
 
             VerticalLayout v = new VerticalLayout();
             v.setSpacing(false);

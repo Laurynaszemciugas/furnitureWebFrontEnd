@@ -175,6 +175,18 @@ public class ProductService {
     public List<ProductsClients> getProductsAccordingToFilter(ClientProductsFilter filter, String jwt){
         return Arrays.stream(httpCallLogic.HttpCallWithJwt("product/getProductsAccordingToFilter", HttpMethod.POST, filter , ProductsClients[].class,false,jwt)).toList();
     }
+    @SneakyThrows
+    public List<ProductsClients> getProductsAccordingToFilterNonJWT(ClientProductsFilter filter){
+        return Arrays.stream(httpCallLogic.HttpCall("product/getProductsAccordingToFilter", HttpMethod.POST, filter , ProductsClients[].class,false)).toList();
+    }
+
+    @SneakyThrows
+    public List<ProductsClients> getProductsAccordingToFilterNonJWTRandom(ClientProductsFilter filter){
+        return Arrays.stream(httpCallLogic.HttpCall("product/getProductsAccordingToFilterRandom", HttpMethod.POST, filter , ProductsClients[].class,false)).toList();
+    }
+
+
+
 
     @SneakyThrows
     public void addNewReview(AddNewReviewProduct productComments){

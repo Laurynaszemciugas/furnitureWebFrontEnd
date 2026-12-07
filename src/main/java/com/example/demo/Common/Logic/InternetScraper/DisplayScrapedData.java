@@ -394,7 +394,7 @@ public class DisplayScrapedData {
                     image.setWidth("80px");
                     image.setHeight("40px");
 
-                    image.setSrc(e.getVendorImageUrl());
+                    image.setSrc(e.getVendorImageUrl() == null ? "No_picture.png" : e.getVendorImageUrl());
 
 
                     Button button = new Button("Go to source");

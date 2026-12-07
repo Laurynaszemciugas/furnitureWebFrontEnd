@@ -8,19 +8,16 @@ import com.example.demo.DTOS.Client.Cart;
 import com.example.demo.DTOS.Client.ProductsClients;
 import com.example.demo.FilterDTO.Client.ClientProductsFilter;
 import com.example.demo.Pages.ClientPages.ClientHome;
-import com.example.demo.Pages.ClientPages.ClientProducts;
 import com.example.demo.Pages.ClientPages.Components.ProductUI;
 import com.example.demo.Pages.Material.Page.MaterialPage;
 import com.example.demo.Services.Products.ProductService;
 import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.AppLayout;
-import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dependency.CssImport;
 import com.vaadin.flow.component.dialog.Dialog;
-import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
@@ -33,22 +30,17 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.popover.Popover;
 import com.vaadin.flow.component.popover.PopoverPosition;
 import com.vaadin.flow.component.popover.PopoverVariant;
-import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.sidenav.SideNav;
 import com.vaadin.flow.component.sidenav.SideNavItem;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.dom.Style;
-import com.vaadin.flow.router.RouteParam;
-import com.vaadin.flow.router.RouteParameters;
-import com.vaadin.flow.router.RouterLink;
 import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
 
 
 @CssImport("./MainCSS.css")
@@ -71,7 +63,7 @@ public class ClientMainLayout extends AppLayout {
 
     ProductService productService;
 
-    Popover searchPopoverMemory = new Popover();
+
 
     public ClientMainLayout(CommonComponents commonComponents, Common common,ClientUIUpdater clientUIUpdater,ProductUI productUI,ProductService productService) {
         this.commonComponents = commonComponents;
@@ -94,9 +86,7 @@ public class ClientMainLayout extends AppLayout {
         createHeader();
 
 
-        UI.getCurrent().addBeforeEnterListener(event -> {
-            searchPopoverMemory.close();
-        });
+
 
     }
 
@@ -104,7 +94,7 @@ public class ClientMainLayout extends AppLayout {
 
 
 
-    public VerticalLayout getFoundItems(String prompt){
+    public VerticalLayout getFoundItems(String prompt, Popover popover){
 
         // data storage
         VerticalLayout searchResults = new VerticalLayout();
@@ -157,7 +147,7 @@ public class ClientMainLayout extends AppLayout {
                             }
                             else{
                                 searchResults.add(
-                                        productUI.searchFinder(e, searchPopoverMemory)
+                                        productUI.searchFinder(e, popover)
                                 );
                             }
 
@@ -174,9 +164,14 @@ public class ClientMainLayout extends AppLayout {
     }
 
 
-    public void promptDeeper(TextField search){
+    public Popover promptDeeper(TextField search){
 
 
+        Popover searchPopoverMemory = new Popover();
+
+        UI.getCurrent().addBeforeEnterListener(event -> {
+            searchPopoverMemory.close();
+        });
 
         searchPopoverMemory.setOpenOnClick(false);
         searchPopoverMemory.setTarget(search);
@@ -189,7 +184,7 @@ public class ClientMainLayout extends AppLayout {
         search.addValueChangeListener(e->{
 
             searchPopoverMemory.removeAll();
-            searchPopoverMemory.add(getFoundItems(e.getValue()));
+            searchPopoverMemory.add(getFoundItems(e.getValue(),searchPopoverMemory));
 
             String value = e.getValue();
 
@@ -206,15 +201,12 @@ public class ClientMainLayout extends AppLayout {
 
         });
 
+        return searchPopoverMemory;
 
     }
 
 
-    public HorizontalLayout searchForItems(VaadinIcon prefix){
-
-        HorizontalLayout searchHolder = new HorizontalLayout();
-        searchHolder.setSpacing(false);
-        searchHolder.addClassName("search-bar");
+    public TextField searchField(VaadinIcon prefix){
 
 
         Button searchButton = new Button(VaadinIcon.SEARCH.create());
@@ -229,19 +221,36 @@ public class ClientMainLayout extends AppLayout {
         search.setClearButtonVisible(true);
         search.setPlaceholder("Search for furniture, material or categories");
         search.setValueChangeMode(ValueChangeMode.EAGER);
-        promptDeeper(search);
+
+        search.addKeyPressListener(Key.ENTER, event -> {
+            UI.getCurrent().navigate(String.format("ClientProducts/%s/%s",search.getValue().isEmpty() ? "All" : search.getValue(),"All"));
+        });
+
+
+
+        return search;
+
+    }
+
+    public HorizontalLayout searchFieldButton(TextField search){
+
+        HorizontalLayout searchHolder = new HorizontalLayout();
+        searchHolder.setSpacing(false);
+        searchHolder.addClassName("search-bar");
+
+
+        Button searchButton = new Button(VaadinIcon.SEARCH.create());
+        searchButton.addThemeVariants(ButtonVariant.PRIMARY);
+        searchButton.addClickListener(event -> {
+            UI.getCurrent().navigate(String.format("ClientProducts/%s/%s",search.getValue().isEmpty() ? "All" : search.getValue(),"All"));
+        });
 
         searchHolder.add(
                 search,
                 searchButton
         );
 
-        search.addKeyPressListener(Key.ENTER, event -> {
-            UI.getCurrent().navigate(String.format("ClientProducts/%s/%s",search.getValue().isEmpty() ? "All" : search.getValue(),"All"));
-        });
-        searchButton.addClickListener(event -> {
-            UI.getCurrent().navigate(String.format("ClientProducts/%s/%s",search.getValue().isEmpty() ? "All" : search.getValue(),"All"));
-        });
+
 
 
         return searchHolder;
@@ -321,11 +330,12 @@ public class ClientMainLayout extends AppLayout {
 
 
         HorizontalLayout header = new HorizontalLayout();
+        header.getStyle().setGap("40px");
         header.setAlignItems(FlexComponent.Alignment.CENTER);
+        header.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
         header.addClassName("desktop");
         header.addClassName("header-island-simple");
         header.setSizeFull();
-        header.setSpacing(false);
         header.setPadding(false);
 
 
@@ -381,16 +391,18 @@ public class ClientMainLayout extends AppLayout {
                 cart
         );
 
+        TextField search = searchField(null);
+
+
         header.add(
                 logo(),
                 quickActions(),
-                searchForItems(null),
-                searchPopoverMemory,
+                searchFieldButton(search),
+                promptDeeper(search),
                 actionHolder
 
         );
 
-        header.setJustifyContentMode(FlexComponent.JustifyContentMode.EVENLY);
 
 
         return header;
@@ -538,9 +550,11 @@ public class ClientMainLayout extends AppLayout {
                 actionHolder
         );
 
+        TextField search = searchField(VaadinIcon.SEARCH);
+
         header.add(
                 allHolder,
-                searchPopoverMemory
+                promptDeeper(search)
 
 
         );
@@ -550,7 +564,7 @@ public class ClientMainLayout extends AppLayout {
         holder.add(
                 header,
                 drawer,
-                searchForItems(VaadinIcon.SEARCH)
+                searchFieldButton(search)
 
         );
 
@@ -654,7 +668,7 @@ public class ClientMainLayout extends AppLayout {
         imageHolder.setAlignItems(FlexComponent.Alignment.CENTER);
         imageHolder.add(
                 commonComponents.imageCrafter(cart.getImageUrl() == null ? "No_picture.png" : cart.getImageUrl(), "100px","100px","10px"),
-                productUI.nameCategoryLayout(cart.getProductName(),cart.getCategory().getDisplayName(),"240px")
+                productUI.nameCategoryLayout(cart.getProductName(),cart.getCategory().getDisplayName(),"200px")
         );
 
 
@@ -730,7 +744,7 @@ public class ClientMainLayout extends AppLayout {
 
         Button removeItem = new Button(commonComponents.iconCrafter(VaadinIcon.TRASH,"25px","red"));
         removeItem.addThemeVariants(ButtonVariant.TERTIARY);
-        removeItem.getStyle().setPosition(Style.Position.ABSOLUTE).setLeft("10px").setBottom("10px");
+        removeItem.getStyle().setPosition(Style.Position.ABSOLUTE).setRight("-5px").setTop("-5px");
         removeItem.addClickListener(e->{
            selectedItems.remove(cart);
            h.setVisible(false);
