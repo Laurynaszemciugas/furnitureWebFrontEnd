@@ -2,6 +2,7 @@ package com.example.demo.Entity;
 
 
 
+import com.example.demo.Entity.ProductJoin.MeasurementOfProducts;
 import com.example.demo.Entity.ProductJoin.ProductFinishSteps;
 import com.example.demo.Entity.ProductJoin.ProductMaterials;
 import com.example.demo.Enums.Category;
@@ -54,6 +55,8 @@ public class Product {
     private List<ProductComments> comments= new ArrayList<>();
 
     private List<ProductFinishSteps> steps = new ArrayList<>();
+
+    private List<MeasurementOfProducts> measurementOfProducts = new ArrayList<>();
 
     private Boolean multipleItems;
 

@@ -1,5 +1,6 @@
 package com.example.demo.Entity;
 
+import com.example.demo.Entity.ProductJoin.MeasurementOfProducts;
 import com.example.demo.Entity.ProductJoin.ProductFinishSteps;
 import com.example.demo.Entity.ProductJoin.ProductMaterials;
 import com.example.demo.Enums.Category;
@@ -48,6 +49,7 @@ public class ProductMultiple {
 
     private List<ExtraDetails> extraDetails = new ArrayList<>();
 
+    private List<MeasurementOfProducts> measurementOfProducts = new ArrayList<>();
 
 
     private User user;

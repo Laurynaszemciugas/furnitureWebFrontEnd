@@ -6,6 +6,7 @@ import com.example.demo.Services.Products.ProductService;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -78,7 +79,7 @@ public class ReviewCrafter {
         // spin normal loop for 5 times
         for(int i = 0; i < 5; i++){
 
-            Icon star =  commonComponents.iconCrafter(VaadinIcon.STAR,"25px","grey");
+            Icon star =  commonComponents.iconCrafter(VaadinIcon.STAR,"25px","#D1D5DB");
             star.addClassName("icon-hover");
 
             starHolder.add(star);
@@ -92,10 +93,10 @@ public class ReviewCrafter {
             star.addClickListener(e->{
 
                 // reset all
-                stars.forEach(ee-> ee.setColor("grey"));
+                stars.forEach(ee-> ee.setColor("#D1D5DB"));
 
                 for(int j = 0; j < finalI; j++){
-                    stars.get(j).setColor("Yellow");
+                    stars.get(j).setColor("#F5B301");
                 }
 
                 starsSelected = finalI;
@@ -163,7 +164,7 @@ public class ReviewCrafter {
             System.out.println(review);
 
         }
-        h.add(commonComponents.spanCrafterWordNoHide("Reviews of the product","activityFeed-name"), starCrafter(review));
+        h.add(commonComponents.spanCrafterWordNoHide("Reviews of the product","activityFeed-name"), starCrafter(review,"20px"));
 
         for(var s : comments){
 
@@ -203,7 +204,7 @@ public class ReviewCrafter {
                         reportReview,
                         commonComponents.spanCrafter(common.dateFormatterLocalDateTime(created,"dd MMM yyyy, HH:mm"), "stat-example"),
                         commonComponents.doubleValueRow(
-                        commonComponents.spanCrafterWordNoHide(comenter, "activityFeed-name"),starCrafter(review)),
+                        commonComponents.spanCrafterWordNoHide(comenter, "activityFeed-name"),starCrafter(review,"20px")),
                         commonComponents.spanCrafterWordNoHide(comment,"stat-example")
                 );
             }
@@ -222,7 +223,7 @@ public class ReviewCrafter {
         return h;
     }
 
-    public HorizontalLayout starCrafter(double star){
+    public HorizontalLayout starCrafter(double star, String size){
         HorizontalLayout starHolder = new HorizontalLayout();
         double stars = Math.ceil(star);
 
@@ -230,14 +231,15 @@ public class ReviewCrafter {
         if(stars != 0) {
             for (int i = 1; i <= stars; i++) {
                 Icon starr = VaadinIcon.STAR.create();
-                starr.getStyle().set("color", "yellow");
+                starr.setSize(size);
+                starr.getStyle().set("color", "#F5B301");
                 starHolder.add(starr);
             }
             double remaining = Math.abs(star-5);
-            System.out.println("Remainer" +  star % 2);
             for (int i = 1; i <= remaining; i++) {
                 Icon starr = VaadinIcon.STAR.create();
-                starr.getStyle().set("color", "black");
+                starr.setSize(size);
+                starr.getStyle().set("color", "#D1D5DB");
                 starHolder.add(starr);
             }
 
@@ -245,11 +247,32 @@ public class ReviewCrafter {
         else{
             for (int i = 1; i <= 5; i++) {
                 Icon starr = VaadinIcon.STAR.create();
-                starr.getStyle().set("color", "black");
-                starHolder.add(VaadinIcon.STAR.create());
+                starr.setSize(size);
+                starr.getStyle().set("color", "#D1D5DB");
+                starHolder.add(starr);
             }
         }
         return starHolder;
+    }
+
+    public HorizontalLayout fullStarShowCase(HorizontalLayout stars, Double review, Long amountOfReviews){
+
+        HorizontalLayout h = new HorizontalLayout();
+        h.setAlignItems(FlexComponent.Alignment.BASELINE);
+        h.setWidthFull();
+
+
+        h.add(
+                stars,
+                new HorizontalLayout(commonComponents.spanCrafter(
+                        review.toString(),"stat-example-bold"),
+                        new Div("-"),
+                        commonComponents.spanCrafter(String.format("(%d)",
+                                amountOfReviews),"stat-description")
+                )
+        );
+
+        return h;
     }
 
 

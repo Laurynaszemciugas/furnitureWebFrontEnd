@@ -684,7 +684,7 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
                     stock,
                     productName,
                     sku,
-                    reviewCrafter.starCrafter(avgStarts),
+                    reviewCrafter.starCrafter(avgStarts,"20px"),
                     price,
                     loadVariant(),
                     addToCardWhiteList()
@@ -726,7 +726,7 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
             productInfo.add(
                     stock,
                     skuName,
-                    reviewCrafter.starCrafter(avgStarts),
+                    reviewCrafter.starCrafter(avgStarts,"20px"),
                     productUI.priceLayout((long)product.getDiscount(),product.getPrice(),"stat-value",false,true),
                     loadVariant(),
                     addToCardWhiteList()

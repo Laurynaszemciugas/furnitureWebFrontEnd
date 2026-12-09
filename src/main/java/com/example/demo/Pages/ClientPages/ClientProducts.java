@@ -919,7 +919,7 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
                         productMemory.removeAll();
 
                         productMemory.add(
-                                productUI.productDisplay(e, "250px","450px","250px",true),
+                                productUI.productDisplay(e, "350px","450px","350px",true),
                                 paganation.buttonHolder(10)
                         );
                     });

@@ -70,7 +70,7 @@ public class ProductPageProductFeed {
         }
         else{
             for(var s : productFeedModelList){
-                verticalLayout.add(productFeed(s.getId(),s.getImageUrl(),s.getProductName(),s.getCategory(),s.getPrice(),s.getStockQuantity(),s.getLowStockThreshold(),s.getDiscount(),s.getDiscountedPrice(),s.getVisibility(),s.getMultipleProducts(),s.getPrices(),s.getDiscounts(),s.getStocks()));
+                verticalLayout.add(productFeed(s.getId(),s.getImageUrl(),s.getProductName(),s.getCategory(),s.getPrice(),s.getStockQuantity(),s.getLowStockThreshold(),s.getDiscount(),s.getDiscountedPrice(),s.getVisibility(),s.getMultipleProducts(),s.getPrices(),s.getDiscounts(),s.getStocks(),false));
             }
         }
 
@@ -87,7 +87,7 @@ public class ProductPageProductFeed {
 
 
 
-    public VerticalLayout productFeed(long id, String mainImageUrl, String productName, Category productCategory, double price, long unitsLeft, long minTreshold, double discount, double discountedPrice, Visibility visibility, Boolean with,Object prices,Object discounts,Object stocks){
+    public VerticalLayout productFeed(long id, String mainImageUrl, String productName, Category productCategory, double price, long unitsLeft, long minTreshold, double discount, double discountedPrice, Visibility visibility, Boolean with,Object prices,Object discounts,Object stocks, Boolean isNew){
 
         VerticalLayout product = new VerticalLayout();
         product.addClassName("island");
@@ -209,7 +209,7 @@ public class ProductPageProductFeed {
                     commonComponents.spanCrafterWordNoHide(productName, "activityFeed-name"),
                     commonComponents.spanCrafter(productCategory.getDisplayName(), "stat-title"),
                     multiPrice,
-                    productUI.discountBubble(multiVariantDiscounts.get(0),true, multiVariantDiscounts.size()),
+                    productUI.discountBubble(multiVariantDiscounts.get(0),true, multiVariantDiscounts.size(),false),
                     stocksHolder
 
             );
@@ -233,7 +233,7 @@ public class ProductPageProductFeed {
 
             if (discount > 0) {
 
-                priceHolder.add(productUI.discountBubble((long) discount,false,1));
+                priceHolder.add(productUI.discountBubble((long) discount,false,1,false));
                 productPrice.getStyle()
                         .set("text-decoration", "line-through");
 
