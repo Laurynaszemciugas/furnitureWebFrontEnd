@@ -18,6 +18,7 @@ import com.vaadin.flow.component.badge.Badge;
 import com.vaadin.flow.component.badge.BadgeVariant;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Image;
@@ -85,7 +86,7 @@ public class ProductUI {
 
         h.add(
                 commonComponents.spanCrafterWordNoHide("You may also like","activityFeed-name"),
-                productDisplay(productService.getSimilarItems(category, ignore), "500px","500px","250px",true)
+                productDisplay(productService.getSimilarItems(category, ignore), "500px","500px","250px")
         );
 
         return h;
@@ -169,10 +170,10 @@ public class ProductUI {
                 Span multiPrice = new Span();
 
                 if(multiVariantPrices.size() > 1){
-                    multiPrice = commonComponents.spanCrafterWordNoHide( String.format("from %.2f to %.2f Eur",multiVariantPrices.get(multiVariantPrices.size()-1),multiVariantPrices.get(0)) ,"stat-example");
+                    multiPrice = commonComponents.spanCrafterWordNoHide( String.format("from %.2f€ to %.2f€",multiVariantPrices.get(multiVariantPrices.size()-1),multiVariantPrices.get(0)) ,"stat-example");
                 }
                 else{
-                    multiPrice = commonComponents.spanCrafterWordNoHide(String.format("%.2f Eur",multiVariantPrices.get(0)) ,"stat-example");
+                    multiPrice = commonComponents.spanCrafterWordNoHide(String.format("%.2f€",multiVariantPrices.get(0)) ,"stat-example");
                 }
 
 
@@ -297,7 +298,8 @@ public class ProductUI {
 
 
 
-    public HorizontalLayout productDisplay(List<ProductsClients> productsClients, String first, String second, String third, boolean buttons){
+
+    public HorizontalLayout productDisplay(List<ProductsClients> productsClients, String first, String second, String third){
 
         unPackMultiProductVariantConcat(productsClients);
 
@@ -334,8 +336,6 @@ public class ProductUI {
                      url = multiVariantImages.get(0);
                 }
                 Image image = commonComponents.imageCrafter(url,"100%","200px","18px");
-                image.getStyle().setPaddingBottom("10px");
-
 
 
                 if(multiVariantImages.isEmpty()){
@@ -354,10 +354,10 @@ public class ProductUI {
                 Span multiPrice;
 
                 if(multiVariantPrices.size() > 1){
-                    multiPrice = commonComponents.spanCrafterWordNoHide( String.format("%.2f - %.2f Eur",multiVariantPrices.get(multiVariantPrices.size()-1),multiVariantPrices.get(0)) ,"product-price");
+                    multiPrice = commonComponents.spanCrafterWordNoHide( String.format("%.2f€ - %.2f€",multiVariantPrices.get(multiVariantPrices.size()-1),multiVariantPrices.get(0)) ,"product-price");
                 }
                 else{
-                    multiPrice = commonComponents.spanCrafterWordNoHide(String.format("%.2f Eur",multiVariantPrices.get(0)) ,"product-price");
+                    multiPrice = commonComponents.spanCrafterWordNoHide(String.format("%.2f€",multiVariantPrices.get(0)) ,"product-price");
                 }
 
 
@@ -374,7 +374,7 @@ public class ProductUI {
 
 
                 // change the add to the cart button according to the item
-                if(multiVariantPrices.size() > 1 && buttons) {
+                if(multiVariantPrices.size() > 1) {
                     addToCart = expandMultiVariantOption(s);
                 }
                 // if multi variant is alone so add it to cart insta
@@ -403,11 +403,6 @@ public class ProductUI {
 
 
                 }
-
-
-
-
-
 
 
                 priceAndButton.add(
@@ -458,10 +453,6 @@ public class ProductUI {
 
 
 
-
-
-
-
             else{
 
 
@@ -470,21 +461,23 @@ public class ProductUI {
 
                 VerticalLayout multiVariant = new VerticalLayout();
                 multiVariant.getStyle().setPosition(Style.Position.RELATIVE);
-
+                multiVariant.setSpacing(false);
+                multiVariant.setPadding(false);
+                multiVariant.addClassName("island-product");
                 multiVariant.addClickListener(e->{
 
                     UI.getCurrent().navigate("ProductPreview/" + s.getId());
 
                 });
 
-                multiVariant.setSpacing(false);
-                multiVariant.addClassName("island-product");
 
 
 
 
-                Image image = commonComponents.imageCrafter(s.getNonMultiVariantImage() == null ? "No_picture.png" : s.getNonMultiVariantImage(),"100%","120px","5px");
-                image.getStyle().setPaddingBottom("10px");
+                Image image = commonComponents.imageCrafter(s.getNonMultiVariantImage() == null ? "No_picture.png" : s.getNonMultiVariantImage(),"100%","200px","18px");
+
+
+
 
 
                 HorizontalLayout colorHolder = new HorizontalLayout();
@@ -494,17 +487,32 @@ public class ProductUI {
                     );
 
 
+                VerticalLayout allData = new VerticalLayout();
+
+
+                HorizontalLayout priceAndButton = new HorizontalLayout();
+                priceAndButton.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
+                priceAndButton.setWidthFull();
+
+                priceAndButton.add(
+                        priceLayout(s.getNormalProductDiscount(),s.getNormalProductPrice(),"product-price",false,false)
+                );
+
+
+
+                allData.add(
+                        nameCategoryLayout(s.getProductName(),s.getCategory().getDisplayName(),"100%"),
+                        reviewCrafter.fullStarShowCase(reviewCrafter.starCrafter(s.getStars(),"20px"),s.getStars(),s.getAmountOfReviews()),
+                        priceAndButton
+                );
+
+
 
                 multiVariant.add(
 
                         discountBubble(s.getNormalProductDiscount(),false, multiVariantDiscounts.size(),s.getIsNew()),
                         image,
-                        commonComponents.spanCrafter(s.getProductName(),"activityFeed-name"),
-                        commonComponents.spanCrafterWordNoHide(s.getCategory().getDisplayName(),"stat-description"),
-                        priceLayout(s.getNormalProductDiscount(),s.getNormalProductPrice(),"stat-example",false,false),
-                        reviewCrafter.starCrafter(s.getStars(),"20px"),
-                        colorHolder,
-                        s.getIsNew() == true ? new VerticalLayout(new Button("13414")) : new VerticalLayout()
+                        allData
                         );
 
 
@@ -534,11 +542,11 @@ public class ProductUI {
                     addItemToTheCart(cart);
                 });
 
-                if(buttons) {
+
                     h.add(
                             addToCart
                     );
-                }
+
 
                 wrapper.add(
 
@@ -992,7 +1000,7 @@ public class ProductUI {
         Span discount = commonComponents.spanCrafterWordNoHide("",classNameCss);
         discount.addClassNames("stock-badge","stock-out ");
 
-        productPrice.setText(prices + "Eur");
+        productPrice.setText(prices + "€");
 
         if(discounts > 0){
 
@@ -1000,7 +1008,7 @@ public class ProductUI {
                     .set("text-decoration", "line-through").setColor("Grey");
 
             discount.setText("Save " + (long)discounts + "%" );
-            discountPrice.setText(String.format("%.2f Eur",prices - (prices * discounts/100)));
+            discountPrice.setText(String.format("%.2f€",prices - (prices * discounts/100)));
 
 
             price.add(
