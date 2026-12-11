@@ -548,7 +548,7 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
 
             }
 
-            Set<String> set = e.getValue();
+            Set<String> set = checkboxGroup.getValue();
 
             clientProductsFilter.setMaterials(set.stream().toList());
 
@@ -845,9 +845,7 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
             }
 
 
-            Set<String> set = e.getValue();
-
-
+            Set<String> set = checkboxGroup.getValue();
             clientProductsFilter.setCategories(set.stream().toList());
 
 
@@ -1045,7 +1043,7 @@ public class ClientProducts extends VerticalLayout implements BeforeEnterObserve
 
                         productMemory.add(
                                 topLayerMemory,
-                                productUI.productDisplay(e, "350px","450px","350px"),
+                                productUI.productDisplay(e, "350px","450px","350px",false),
                                 paganation.buttonHolder(10)
                         );
                     });

@@ -106,7 +106,7 @@ public class ClientHome extends VerticalLayout implements BeforeEnterObserver {
                 productUI.categoryList("150px","450px","150px"),
                 commonComponents.lineCrafter("100%"),
                 commonComponents.spanCrafterWordNoHide("Current products recommendations","activityFeed-name"),
-                productUI.productDisplay(productService.getProductsAccordingToFilterNonJWTRandom(filter), "500px","550px","250px"),
+                productUI.productDisplay(productService.getProductsAccordingToFilterNonJWTRandom(filter), "500px","550px","250px",false),
                 commonComponents.lineCrafter("100%")
 
         );

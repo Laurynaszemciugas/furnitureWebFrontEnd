@@ -3,7 +3,6 @@ package com.example.demo.Pages.ClientPages.Components;
 import com.example.demo.ClientUIUpdater;
 import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
-import com.example.demo.Common.Logic.CommonStuff;
 import com.example.demo.Common.Logic.SessionCrafter;
 import com.example.demo.Common.ReviewCrafter;
 import com.example.demo.DTOS.Client.Cart;
@@ -52,12 +51,11 @@ public class ProductUI {
     ClientUIUpdater clientUIUpdater;
     ReviewCrafter reviewCrafter;
     DataLogic dataLogic;
-    CommonStuff commonStuff;
 
 
 
 
-    public ProductUI(ProductService productService, CommonComponents commonComponents, Common common,ClientUIUpdater clientUIUpdater, DataLogic dataLogic,CommonStuff commonStuff) {
+    public ProductUI(ProductService productService, CommonComponents commonComponents, Common common,ClientUIUpdater clientUIUpdater, DataLogic dataLogic) {
         this.productService = productService;
         this.commonComponents = commonComponents;
         this.common = common;
@@ -65,7 +63,6 @@ public class ProductUI {
         this.clientUIUpdater =  clientUIUpdater;
         this.reviewCrafter = new ReviewCrafter(commonComponents,common,productService);
         this.dataLogic = dataLogic;
-        this.commonStuff = commonStuff;
     }
 
 
@@ -78,7 +75,7 @@ public class ProductUI {
 
         h.add(
                 commonComponents.spanCrafterWordNoHide("You may also like","activityFeed-name"),
-                productDisplay(productService.getSimilarItems(category, ignore), "500px","500px","250px")
+                productDisplay(productService.getSimilarItems(category, ignore), "500px","500px","250px",false)
         );
 
         return h;
@@ -196,8 +193,10 @@ public class ProductUI {
     }
 
 
-    public HorizontalLayout productDisplay(List<ProductsClients> productsClients, String first, String second, String third){
+    public HorizontalLayout productDisplay(List<ProductsClients> productsClients, String first, String second, String third, boolean reloadHeartWhenItsUnListed){
 
+            List<UserFavoriteProducts> userFavoriteProducts = productService.getUserFavoriteProducts();
+            sessionCrafter.createSession("likedProducts",userFavoriteProducts);
 
         List<Long> multiVariantIds = new ArrayList<>();
         List<String> multiVariantImages = new ArrayList<>();
@@ -333,7 +332,7 @@ public class ProductUI {
 
 
                 wrapper.add(
-                        addToWhiteList(false,false,s.getId()),
+                        addToWhiteList(false,false,s.getId(),reloadHeartWhenItsUnListed),
                         multiVariant,
                         addToCart
                 );
@@ -430,7 +429,7 @@ public class ProductUI {
 
                 wrapper.add(
 
-                        addToWhiteList(false,false,s.getId()),
+                        addToWhiteList(false,false,s.getId(),reloadHeartWhenItsUnListed),
                         multiVariant,
                         h
                 );
@@ -585,7 +584,7 @@ public class ProductUI {
 
     }
 
-    public VerticalLayout addToWhiteList(boolean selected, boolean resetProducts, Long productId) {
+    public VerticalLayout addToWhiteList(boolean selected, boolean resetProducts, Long productId, boolean reloadAfterPressingHeartOut) {
 
         List<UserFavoriteProducts> userFavoriteProducts =
                 sessionCrafter.extractSession(
@@ -631,7 +630,7 @@ public class ProductUI {
         boolean[] isSelected = {selected};
         button.addClickListener(e->{
 
-            if(commonStuff.isUserLoggedIn()) {
+            if(common.isUserLoggedIn()) {
                 isSelected[0] = !isSelected[0];
 
                 if(isSelected[0]){
@@ -643,7 +642,11 @@ public class ProductUI {
                 else{
                     icon.setIcon(VaadinIcon.HEART_O);
                     icon.setColor("royalblue");
+                    if(reloadAfterPressingHeartOut){
+                        common.reloadPage();
+                    }
                     productService.removeProductToFavorites(productId);
+
                 }
 
                 if (resetProducts) {

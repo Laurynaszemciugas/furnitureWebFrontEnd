@@ -3,7 +3,6 @@ package com.example.demo.MainLayouts.Client;
 import com.example.demo.ClientUIUpdater;
 import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
-import com.example.demo.Common.Logic.CommonStuff;
 import com.example.demo.Common.Logic.SessionCrafter;
 import com.example.demo.DTOS.Client.Cart;
 import com.example.demo.DTOS.Client.ProductsClients;
@@ -12,6 +11,7 @@ import com.example.demo.FilterDTO.Client.ClientProductsFilter;
 import com.example.demo.Pages.ClientPages.ClientCategory;
 import com.example.demo.Pages.ClientPages.ClientHome;
 import com.example.demo.Pages.ClientPages.Components.ProductUI;
+import com.example.demo.Pages.ClientPages.FavoriteProductsPage;
 import com.example.demo.Pages.Material.Page.MaterialPage;
 import com.example.demo.Services.Products.ProductService;
 import com.vaadin.flow.component.Key;
@@ -65,17 +65,15 @@ public class ClientMainLayout extends AppLayout {
     Span totalPrice = new Span();
 
     ProductService productService;
-    CommonStuff commonStuff;
 
 
-    public ClientMainLayout(CommonComponents commonComponents, Common common,ClientUIUpdater clientUIUpdater,ProductUI productUI,ProductService productService,CommonStuff commonStuff) {
+    public ClientMainLayout(CommonComponents commonComponents, Common common,ClientUIUpdater clientUIUpdater,ProductUI productUI,ProductService productService) {
         this.commonComponents = commonComponents;
         this.common = common;
         this.clientUIUpdater = clientUIUpdater;
         this.sessionCrafter = new SessionCrafter();
         this.productUI = productUI;
         this.productService = productService;
-        this.commonStuff = commonStuff;
 
 
         totalPrice = commonComponents.spanCrafterWordNoHide("","activityFeed-name");
@@ -264,7 +262,7 @@ public class ClientMainLayout extends AppLayout {
     public void preLoadUserLikedProducts(){
 
 
-        if(commonStuff.isUserLoggedIn()){
+        if(common.isUserLoggedIn()){
             List<UserFavoriteProducts> userFavoriteProducts = productService.getUserFavoriteProducts();
 
             sessionCrafter.createSession("likedProducts",userFavoriteProducts);
@@ -382,6 +380,11 @@ public class ClientMainLayout extends AppLayout {
         whiteListed.setWidth("50px");
         whiteListed.setHeight("50px");
         whiteListed.getStyle().setBorderRadius("50%");
+
+        whiteListed.addClickListener(e->{
+           UI.getCurrent().navigate(FavoriteProductsPage.class);
+        });
+
 
 
         VerticalLayout cart = new VerticalLayout(cartIcon);

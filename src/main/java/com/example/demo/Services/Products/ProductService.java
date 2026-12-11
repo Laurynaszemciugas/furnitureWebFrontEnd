@@ -185,6 +185,11 @@ public class ProductService {
         return Arrays.stream(httpCallLogic.HttpCall("product/getProductsAccordingToFilterRandom", HttpMethod.POST, filter , ProductsClients[].class,false)).toList();
     }
 
+    @SneakyThrows
+    public List<ProductsClients> getWhiteListedProducts(ClientProductsFilter filter){
+        return Arrays.stream(httpCallLogic.HttpCall("product/getWhiteListedProducts", HttpMethod.POST, filter , ProductsClients[].class,false)).toList();
+    }
+
 
 
 
@@ -210,6 +215,13 @@ public class ProductService {
         httpCallLogic.checkResponse(
                 httpCallLogic.HttpCall("product/removeProductToFavorites", HttpMethod.GET, id , ErrorResponse.class,true),null,success,true);
     }
+
+    @SneakyThrows
+    public void removeAllHeart(){
+        httpCallLogic.checkResponse(
+                httpCallLogic.HttpCall("product/removeAllHeart", HttpMethod.GET, null , ErrorResponse.class,false),null,success,true);
+    }
+
 
 
 

@@ -332,6 +332,17 @@ public class Common {
         }
     }
 
+    public boolean isUserLoggedIn(){
+
+        String JWT = sessionCrafter.extractSession("JWT",String.class);
+
+        if(JWT == null || JWT.isEmpty()){
+            return false;
+        }
+
+        return true;
+    }
+
     public void reNavigateUsingSession(){
         UI.getCurrent().navigate(sessionCrafter.extractSession("lastSeen",String.class));
     }

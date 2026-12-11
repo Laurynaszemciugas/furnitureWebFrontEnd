@@ -2,7 +2,9 @@ package com.example.demo.Common;
 
 import com.example.demo.Common.Logic.SessionCrafter;
 import com.example.demo.DTOS.BreadCrums.BreadCrumsDto;
+import com.example.demo.Pages.ClientPages.ClientProducts;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -316,6 +318,27 @@ public class CommonComponents {
         notification.setDuration(duration);
         notification.setPosition(position);
         notification.addThemeVariants(variant);
+
+    }
+
+    public void noAccountFound(){
+        Notification notification = new Notification();
+        notification.setDuration(5000);
+        notification.setPosition(Notification.Position.TOP_CENTER);
+
+        Button returnToProducts = new Button("Browse products instead");
+        returnToProducts.addThemeVariants(ButtonVariant.PRIMARY);
+        returnToProducts.addClickListener(e->{
+           UI.getCurrent().navigate("ClientProducts/All/All");
+        });
+
+        HorizontalLayout layout = new HorizontalLayout(
+                new Text("This page cannot be accessed without signing in (Please sign in to continue)"), returnToProducts);
+        layout.setAlignItems(FlexComponent.Alignment.CENTER);
+        layout.setMinWidth("300px");
+        notification.add(layout);
+
+        notification.open();
 
     }
 
