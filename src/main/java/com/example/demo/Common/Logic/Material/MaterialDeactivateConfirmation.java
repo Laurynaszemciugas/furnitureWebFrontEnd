@@ -5,8 +5,6 @@ import com.example.demo.Common.CommonComponents;
 import com.example.demo.Common.Logic.HttpCallLogic;
 import com.example.demo.DTOS.Error.ErrorResponse;
 import com.example.demo.DTOS.Material.MaterialConfirmationToRemove;
-import com.example.demo.Services.Material.MaterialService;
-import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -15,8 +13,6 @@ import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.dom.Style;
-import org.jetbrains.kotlin.it.unimi.dsi.fastutil.objects.ba;
 import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 

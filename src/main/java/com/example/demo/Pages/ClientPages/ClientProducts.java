@@ -7,11 +7,9 @@ import com.example.demo.Common.Logic.SessionCrafter;
 import com.example.demo.Common.Paganation;
 import com.example.demo.DTOS.Client.ClientCategorys;
 import com.example.demo.DTOS.Client.ProductsClients;
-import com.example.demo.Enums.Category;
 import com.example.demo.Enums.FilterItemsRules;
 import com.example.demo.Enums.Stock;
 import com.example.demo.FilterDTO.Client.ClientProductsFilter;
-import com.example.demo.FilterDTO.Material.MaterialFilterHolder;
 import com.example.demo.MainLayouts.Client.ClientMainLayout;
 import com.example.demo.Pages.ClientPages.Components.ProductUI;
 import com.example.demo.Services.Products.ProductService;
@@ -41,7 +39,6 @@ import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.Route;
-import org.jetbrains.kotlin.it.unimi.dsi.fastutil.doubles.A;
 
 
 import java.util.*;

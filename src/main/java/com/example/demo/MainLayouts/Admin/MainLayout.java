@@ -13,7 +13,6 @@ import com.example.demo.Pages.Material.Page.MaterialPage;
 import com.example.demo.Pages.Orders.OrderAdd.OrderAdd;
 import com.example.demo.Pages.Orders.Page.OrdersPage;
 import com.example.demo.Pages.Products.AddNewMultiProducts;
-import com.example.demo.Pages.Products.MultipleProductChoices;
 import com.example.demo.Pages.Products.Page.ProductsPage;
 import com.example.demo.Pages.Products.ProductAdd.Page.ProductsAdd;
 import com.example.demo.Pages.Reports.Page.ReportPage;
@@ -28,7 +27,6 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.dependency.CssImport;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
@@ -40,7 +38,6 @@ import com.vaadin.flow.component.sidenav.SideNav;
 import com.vaadin.flow.component.sidenav.SideNavItem;
 import com.vaadin.flow.dom.Style;
 import com.vaadin.flow.server.VaadinSession;
-import com.vaadin.flow.theme.lumo.Lumo;
 
 public class MainLayout extends AppLayout {
 

@@ -3,10 +3,13 @@ package com.example.demo.MainLayouts.Client;
 import com.example.demo.ClientUIUpdater;
 import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
+import com.example.demo.Common.Logic.CommonStuff;
 import com.example.demo.Common.Logic.SessionCrafter;
 import com.example.demo.DTOS.Client.Cart;
 import com.example.demo.DTOS.Client.ProductsClients;
+import com.example.demo.Entity.ProductJoin.UserFavoriteProducts;
 import com.example.demo.FilterDTO.Client.ClientProductsFilter;
+import com.example.demo.Pages.ClientPages.ClientCategory;
 import com.example.demo.Pages.ClientPages.ClientHome;
 import com.example.demo.Pages.ClientPages.Components.ProductUI;
 import com.example.demo.Pages.Material.Page.MaterialPage;
@@ -62,16 +65,17 @@ public class ClientMainLayout extends AppLayout {
     Span totalPrice = new Span();
 
     ProductService productService;
+    CommonStuff commonStuff;
 
 
-
-    public ClientMainLayout(CommonComponents commonComponents, Common common,ClientUIUpdater clientUIUpdater,ProductUI productUI,ProductService productService) {
+    public ClientMainLayout(CommonComponents commonComponents, Common common,ClientUIUpdater clientUIUpdater,ProductUI productUI,ProductService productService,CommonStuff commonStuff) {
         this.commonComponents = commonComponents;
         this.common = common;
         this.clientUIUpdater = clientUIUpdater;
         this.sessionCrafter = new SessionCrafter();
         this.productUI = productUI;
         this.productService = productService;
+        this.commonStuff = commonStuff;
 
 
         totalPrice = commonComponents.spanCrafterWordNoHide("","activityFeed-name");
@@ -85,7 +89,7 @@ public class ClientMainLayout extends AppLayout {
 
         createHeader();
 
-
+        preLoadUserLikedProducts();
 
 
     }
@@ -257,6 +261,19 @@ public class ClientMainLayout extends AppLayout {
 
     }
 
+    public void preLoadUserLikedProducts(){
+
+
+        if(commonStuff.isUserLoggedIn()){
+            List<UserFavoriteProducts> userFavoriteProducts = productService.getUserFavoriteProducts();
+
+            sessionCrafter.createSession("likedProducts",userFavoriteProducts);
+        }
+
+
+
+    }
+
     public SideNav quickActions(){
 
 //        HorizontalLayout buttonHolder = new HorizontalLayout();
@@ -304,7 +321,7 @@ public class ClientMainLayout extends AppLayout {
         );
 
         sideNav.addItem(
-                new SideNavItem("Categories", MaterialPage.class, VaadinIcon.TAGS.create())
+                new SideNavItem("Categories", ClientCategory.class, VaadinIcon.TAGS.create())
         );
 
         sideNav.addItem(

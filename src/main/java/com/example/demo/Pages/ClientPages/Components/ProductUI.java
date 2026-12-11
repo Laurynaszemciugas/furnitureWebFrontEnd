@@ -3,13 +3,15 @@ package com.example.demo.Pages.ClientPages.Components;
 import com.example.demo.ClientUIUpdater;
 import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
+import com.example.demo.Common.Logic.CommonStuff;
 import com.example.demo.Common.Logic.SessionCrafter;
 import com.example.demo.Common.ReviewCrafter;
 import com.example.demo.DTOS.Client.Cart;
+import com.example.demo.DTOS.Client.CategoryDisplay;
 import com.example.demo.DTOS.Client.ProductsClients;
 import com.example.demo.Entity.Product;
+import com.example.demo.Entity.ProductJoin.UserFavoriteProducts;
 import com.example.demo.Enums.Category;
-import com.example.demo.Enums.ImageLogic;
 import com.example.demo.Services.Products.ProductService;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasComponents;
@@ -18,7 +20,6 @@ import com.vaadin.flow.component.badge.Badge;
 import com.vaadin.flow.component.badge.BadgeVariant;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Image;
@@ -38,16 +39,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 @Service
 public class ProductUI {
@@ -59,21 +51,21 @@ public class ProductUI {
     SessionCrafter sessionCrafter;
     ClientUIUpdater clientUIUpdater;
     ReviewCrafter reviewCrafter;
-
-    List<Long> multiVariantIds = new ArrayList<>();
-    List<String> multiVariantImages = new ArrayList<>();
-    List<Double> multiVariantPrices = new ArrayList<>();
-    List<Long> multiVariantDiscounts = new ArrayList<>();
-    List<String> multiVariantColor = new ArrayList<>();
+    DataLogic dataLogic;
+    CommonStuff commonStuff;
 
 
-    public ProductUI(ProductService productService, CommonComponents commonComponents, Common common,ClientUIUpdater clientUIUpdater) {
+
+
+    public ProductUI(ProductService productService, CommonComponents commonComponents, Common common,ClientUIUpdater clientUIUpdater, DataLogic dataLogic,CommonStuff commonStuff) {
         this.productService = productService;
         this.commonComponents = commonComponents;
         this.common = common;
         this.sessionCrafter = new SessionCrafter();
         this.clientUIUpdater =  clientUIUpdater;
         this.reviewCrafter = new ReviewCrafter(commonComponents,common,productService);
+        this.dataLogic = dataLogic;
+        this.commonStuff = commonStuff;
     }
 
 
@@ -93,22 +85,26 @@ public class ProductUI {
     }
 
 
+    // Logic for search text field search shower
     public VerticalLayout searchFinder(List<ProductsClients> productsClients, Popover popover) {
-
 
         List<String> multiVariantImages2 = new ArrayList<>();
         List<Double> multiVariantPrices2 = new ArrayList<>();
         List<Long> multiVariantDiscounts2 = new ArrayList<>();
 
+        // UNPACK ALL CONCAT VALUES
+        dataLogic.unPackMultiProductVariantSearchFinder(
+                productsClients,
+                multiVariantImages2,
+                multiVariantPrices2,
+                multiVariantDiscounts2
+        );
 
         VerticalLayout v = new VerticalLayout();
         v.setPadding(false);
 
 
-        // UNPACK ALL CONCAT VALUES
         for (var s : productsClients) {
-
-
 
             HorizontalLayout main = new HorizontalLayout();
             main.getStyle().setPosition(Style.Position.RELATIVE);
@@ -117,38 +113,6 @@ public class ProductUI {
 
 
             if (s.isMultiVariants()) {
-
-
-                // Unpack images
-                String imagesUnSplit = (String) s.getMultiVariantImages();
-
-                if (imagesUnSplit != null) {
-                    multiVariantImages2 = Arrays.asList(imagesUnSplit.split(","));
-                }
-
-                // Unpack prices
-
-                String pricesUnSplit = (String) s.getMultiVariantPrices();
-
-                if (pricesUnSplit != null) {
-                    multiVariantPrices2 = Arrays.stream(pricesUnSplit.split(","))
-                            .map(Double::parseDouble)
-                            .collect(Collectors.toList());
-
-                    multiVariantPrices2.sort(Comparator.reverseOrder());
-                }
-
-                String discountUnSplit = (String) s.getMultiVariantDiscounts();
-
-                if (discountUnSplit != null) {
-
-                    multiVariantDiscounts2 = Arrays.stream(discountUnSplit.split(","))
-                            .map(Long::parseLong)
-                            .collect(Collectors.toList());
-
-                    multiVariantDiscounts2.sort(Comparator.reverseOrder());
-                }
-
 
                 main.addClickListener(e->{
 
@@ -169,11 +133,11 @@ public class ProductUI {
 
                 Span multiPrice = new Span();
 
-                if(multiVariantPrices.size() > 1){
-                    multiPrice = commonComponents.spanCrafterWordNoHide( String.format("from %.2f€ to %.2f€",multiVariantPrices.get(multiVariantPrices.size()-1),multiVariantPrices.get(0)) ,"stat-example");
+                if(multiVariantPrices2.size() > 1){
+                    multiPrice = commonComponents.spanCrafterWordNoHide( String.format("from %.2f€ to %.2f€",multiVariantPrices2.get(multiVariantPrices2.size()-1),multiVariantPrices2.get(0)) ,"stat-example");
                 }
                 else{
-                    multiPrice = commonComponents.spanCrafterWordNoHide(String.format("%.2f€",multiVariantPrices.get(0)) ,"stat-example");
+                    multiPrice = commonComponents.spanCrafterWordNoHide(String.format("%.2f€",multiVariantPrices2.get(0)) ,"stat-example");
                 }
 
 
@@ -186,7 +150,7 @@ public class ProductUI {
                 collection.setMinWidth("0px");
 
                 main.add(
-                        discountBubble(multiVariantDiscounts.get(0),true, multiVariantDiscounts.size(),false),
+                        discountBubble(multiVariantDiscounts2.get(0),true, multiVariantDiscounts2.size(),false),
                         image,
                         collection
                 );
@@ -209,7 +173,7 @@ public class ProductUI {
                 collection.setMinWidth("0px");
 
                 main.add(
-                        discountBubble(s.getNormalProductDiscount(),false, multiVariantDiscounts.size(),false),
+                        discountBubble(s.getNormalProductDiscount(),false, multiVariantDiscounts2.size(),false),
                         image,
                         collection
                 );
@@ -225,11 +189,6 @@ public class ProductUI {
 
             }
 
-
-
-
-
-
         }
 
         return v;
@@ -237,71 +196,23 @@ public class ProductUI {
     }
 
 
-    public void unPackMultiProductVariantConcat(List<ProductsClients> productsClients){
-
-        for(var s : productsClients){
-
-            // Unpack ids
-            String multiVariantMultiIds = (String) s.getMultiVariantIds();
-
-            if(multiVariantMultiIds != null) {
-                multiVariantIds = Arrays.stream(multiVariantMultiIds.split(","))
-                        .map(Long::parseLong)
-                        .collect(Collectors.toList());;
-            }
-
-            // Unpack images
-            String imagesUnSplit = (String) s.getMultiVariantImages();
-
-            if(imagesUnSplit != null) {
-                multiVariantImages = Arrays.asList(imagesUnSplit.split(","));
-            }
-
-            // Unpack prices
-
-            String pricesUnSplit = (String) s.getMultiVariantPrices();
-
-            if(pricesUnSplit != null){
-                multiVariantPrices =  Arrays.stream(pricesUnSplit.split(","))
-                        .map(Double::parseDouble)
-                        .collect(Collectors.toList());
-
-                multiVariantPrices.sort(Comparator.reverseOrder());
-            }
-
-            String discountUnSplit = (String) s.getMultiVariantDiscounts();
-
-            if(discountUnSplit != null){
-
-                multiVariantDiscounts = Arrays.stream(discountUnSplit.split(","))
-                        .map(Long::parseLong)
-                        .collect(Collectors.toList());
-
-                multiVariantDiscounts.sort(Comparator.reverseOrder());
-            }
-
-            // Unpack color
-
-            String colorUnSplit = (String) s.getMultiVariantColors();
-
-            if(colorUnSplit != null){
-
-                multiVariantColor = Arrays.asList(colorUnSplit.split(","));
-
-            }
-
-        }
-
-    }
-
-
-
-
-
-
     public HorizontalLayout productDisplay(List<ProductsClients> productsClients, String first, String second, String third){
 
-        unPackMultiProductVariantConcat(productsClients);
+
+        List<Long> multiVariantIds = new ArrayList<>();
+        List<String> multiVariantImages = new ArrayList<>();
+        List<Double> multiVariantPrices = new ArrayList<>();
+        List<Long> multiVariantDiscounts = new ArrayList<>();
+        List<String> multiVariantColor = new ArrayList<>();
+
+        // unpack data and append to the lists
+        dataLogic.unPackMultiProductVariantConcat(
+                productsClients,
+                multiVariantIds,
+                multiVariantImages,
+                multiVariantPrices,
+                multiVariantDiscounts,
+                multiVariantColor);
 
 
         HorizontalLayout productHolder = new HorizontalLayout();
@@ -399,9 +310,6 @@ public class ProductUI {
 
                         addItemToTheCart(cart);
                     });
-
-
-
                 }
 
 
@@ -425,7 +333,7 @@ public class ProductUI {
 
 
                 wrapper.add(
-                        addToWhiteList(false,false),
+                        addToWhiteList(false,false,s.getId()),
                         multiVariant,
                         addToCart
                 );
@@ -436,28 +344,9 @@ public class ProductUI {
                         wrapper
                 );
 
-
-
-
-
-
             }
 
-
-
-
-
-
-
-
-
-
-
             else{
-
-
-
-
 
                 VerticalLayout multiVariant = new VerticalLayout();
                 multiVariant.getStyle().setPosition(Style.Position.RELATIVE);
@@ -470,14 +359,7 @@ public class ProductUI {
 
                 });
 
-
-
-
-
                 Image image = commonComponents.imageCrafter(s.getNonMultiVariantImage() == null ? "No_picture.png" : s.getNonMultiVariantImage(),"100%","200px","18px");
-
-
-
 
 
                 HorizontalLayout colorHolder = new HorizontalLayout();
@@ -516,8 +398,6 @@ public class ProductUI {
                         );
 
 
-
-
                 // add to the cart normal product
                 HorizontalLayout h = new HorizontalLayout();
                 h.setWidthFull();
@@ -550,7 +430,7 @@ public class ProductUI {
 
                 wrapper.add(
 
-                        addToWhiteList(false,false),
+                        addToWhiteList(false,false,s.getId()),
                         multiVariant,
                         h
                 );
@@ -560,29 +440,11 @@ public class ProductUI {
                 );
 
 
-
-
-
-
-
             }
-
-
-
-
-
-
-
-
 
         }
 
-
-
-
         return productHolder;
-
-
     }
 
     public void expandMultiVariantProducts(ProductsClients productsClients){
@@ -707,12 +569,6 @@ public class ProductUI {
 
     public Button expandMultiVariantOption(ProductsClients productsClients){
 
-
-
-
-
-
-
         Button button = new Button("Options", VaadinIcon.LIST.create());
         button.getStyle().setBottom("10px");
         button.getStyle().setRight("10px");
@@ -729,7 +585,26 @@ public class ProductUI {
 
     }
 
-    public VerticalLayout addToWhiteList(boolean selected, boolean resetProducts) {
+    public VerticalLayout addToWhiteList(boolean selected, boolean resetProducts, Long productId) {
+
+        List<UserFavoriteProducts> userFavoriteProducts =
+                sessionCrafter.extractSession(
+                        "likedProducts",
+                        List.class
+                );
+
+        if(userFavoriteProducts != null) {
+            for (var s : userFavoriteProducts) {
+                if (s.getProduct().equals(productId)) {
+                    selected = true;
+                }
+            }
+        }
+
+
+
+
+
 
         Icon icon = selected
                 ? commonComponents.iconCrafter(VaadinIcon.HEART,"35px","white")
@@ -755,13 +630,30 @@ public class ProductUI {
 
         boolean[] isSelected = {selected};
         button.addClickListener(e->{
-            isSelected[0] = !isSelected[0];
 
-            icon.setIcon(isSelected[0] ? VaadinIcon.HEART : VaadinIcon.HEART_O);
-            icon.setColor(isSelected[0] ? "red" : "royalblue");
+            if(commonStuff.isUserLoggedIn()) {
+                isSelected[0] = !isSelected[0];
 
-            if(resetProducts) {
-                clientUIUpdater.updateProducts(true);
+                if(isSelected[0]){
+                    icon.setIcon(VaadinIcon.HEART);
+                    icon.setColor("Red");
+                    productService.addProductToFavorites(productId);
+
+                }
+                else{
+                    icon.setIcon(VaadinIcon.HEART_O);
+                    icon.setColor("royalblue");
+                    productService.removeProductToFavorites(productId);
+                }
+
+                if (resetProducts) {
+                    clientUIUpdater.updateProducts(true);
+                }
+
+
+            }
+            else{
+                commonComponents.showNotification("Sign in first",3000, Notification.Position.BOTTOM_CENTER,NotificationVariant.ERROR);
             }
         });
 
@@ -1046,6 +938,83 @@ public class ProductUI {
 
         return nameCategory;
 
+    }
+
+
+    public VerticalLayout categoryList(String first, String second, String third){
+
+        List<CategoryDisplay> categoryDisplays = productService.getClientProductCategorys(5);
+
+        VerticalLayout main = new VerticalLayout();
+        main.setPadding(false);
+
+        HorizontalLayout h = new HorizontalLayout();
+        h.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
+        h.addClassName("layout-flex");
+        h.setWidthFull();
+
+        for(var s : categoryDisplays){
+
+            VerticalLayout v = new VerticalLayout();
+            v.addClassName("island-hover");
+
+
+            v.getStyle().set("flex", "1 1 " + first);
+            v.getStyle().set("max-width", second);
+            v.getStyle().set("min-width", third);
+
+            v.addClickListener(e->{
+                UI.getCurrent().navigate(String.format("ClientProducts/%s/%s","All",s.getCategory().getDisplayName().isEmpty() ? "All" : s.getCategory().getDisplayName()));
+            });
+
+
+            Image image = commonComponents.imageCrafter(s.getImageUrl() == null ? "No_picture.png" : s.getImageUrl(), "100%","100px","10px");
+
+
+            Icon icon = commonComponents.iconCrafter(VaadinIcon.ANGLE_RIGHT,"25px","RoyalBlue");
+            icon.getStyle().setPosition(Style.Position.ABSOLUTE).setRight("5px").setBottom("-2px");
+
+            HorizontalLayout nameCount = new HorizontalLayout();
+            nameCount.getStyle().setPosition(Style.Position.RELATIVE);
+            nameCount.setAlignItems(FlexComponent.Alignment.CENTER);
+            nameCount.setWidthFull();
+            nameCount.add(
+                    commonComponents.spanCrafterWordNoHide(s.getCategory().getDisplayName(),"stat-example"),
+                    commonComponents.spanCrafterWordNoHide(String.format("(%d)",s.getAmount()),"stat-description"),
+                    icon
+            );
+
+            v.add(
+                    image,
+                    nameCount
+            );
+
+            h.add(
+                    v
+            );
+
+
+        }
+
+
+        HorizontalLayout holder = new HorizontalLayout();
+        holder.setWidthFull();
+        holder.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
+        // Button viewAllCategory = new Button("View all");
+        holder.add(
+                //   viewAllCategory
+        );
+        main.add(
+                holder,
+                h
+        );
+
+
+
+
+
+
+        return main;
     }
 
 

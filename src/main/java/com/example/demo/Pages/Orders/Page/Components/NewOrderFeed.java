@@ -8,7 +8,6 @@ import com.example.demo.Entity.OrderJoin.OrderProducts;
 import com.example.demo.Entity.Orders;
 import com.example.demo.Enums.ImageLogic;
 import com.example.demo.FilterDTO.Order.OrderFilterHolder;
-import com.example.demo.DTOS.Orders.NewOrderFeedData;
 import com.example.demo.Enums.OrderStatus;
 import com.example.demo.Services.Orders.OrdersService;
 import com.vaadin.flow.component.button.Button;
@@ -29,7 +28,6 @@ import com.vaadin.flow.component.textfield.TextArea;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Setter
 public class NewOrderFeed {

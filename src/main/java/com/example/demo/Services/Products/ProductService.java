@@ -9,7 +9,7 @@ import com.example.demo.DTOS.Common.GraphDataLongValue;
 import com.example.demo.DTOS.Common.MiniStatHolder;
 import com.example.demo.DTOS.Error.ErrorResponse;
 import com.example.demo.Entity.Product;
-import com.example.demo.Entity.ProductComments;
+import com.example.demo.Entity.ProductJoin.UserFavoriteProducts;
 import com.example.demo.Enums.Category;
 import com.example.demo.FilterDTO.Client.ClientProductsFilter;
 import com.example.demo.FilterDTO.Prodcut.ProductFilterHolder;
@@ -192,6 +192,23 @@ public class ProductService {
     public void addNewReview(AddNewReviewProduct productComments){
         httpCallLogic.checkResponse(
                 httpCallLogic.HttpCall("product/addNewReview", HttpMethod.POST, productComments, ErrorResponse.class,false),null,success,true);
+    }
+
+    @SneakyThrows
+    public List<UserFavoriteProducts> getUserFavoriteProducts(){
+        return Arrays.stream(httpCallLogic.HttpCall("product/getUserFavoriteProducts", HttpMethod.GET, null , UserFavoriteProducts[].class,false)).toList();
+    }
+
+    @SneakyThrows
+    public void addProductToFavorites(Long id){
+         httpCallLogic.checkResponse(
+                httpCallLogic.HttpCall("product/addProductToFavorites", HttpMethod.GET, id , ErrorResponse.class,true),null,success,true);
+    }
+
+    @SneakyThrows
+    public void removeProductToFavorites(Long id){
+        httpCallLogic.checkResponse(
+                httpCallLogic.HttpCall("product/removeProductToFavorites", HttpMethod.GET, id , ErrorResponse.class,true),null,success,true);
     }
 
 

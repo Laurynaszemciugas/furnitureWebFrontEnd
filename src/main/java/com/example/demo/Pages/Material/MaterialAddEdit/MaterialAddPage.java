@@ -4,7 +4,6 @@ import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
 import com.example.demo.Common.Logic.InternetScraper.Scraper;
 import com.example.demo.Common.Logic.ObjectConverter;
-import com.example.demo.Common.Logic.SessionCrafter;
 import com.example.demo.DTOS.BreadCrums.BreadCrumsDto;
 import com.example.demo.MainLayouts.Admin.MainLayout;
 import com.example.demo.Common.Logic.ProductEditImage;

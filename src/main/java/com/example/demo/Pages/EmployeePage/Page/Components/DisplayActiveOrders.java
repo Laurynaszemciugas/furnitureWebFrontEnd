@@ -3,8 +3,6 @@ package com.example.demo.Pages.EmployeePage.Page.Components;
 import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
 import com.example.demo.Common.Logic.SessionCrafter;
-import com.example.demo.Entity.OrderJoin.OrderStepsToComplete;
-import com.example.demo.Entity.ProductJoin.ProductMaterials;
 import com.example.demo.Enums.ImageLogic;
 import com.example.demo.Enums.Priority;
 import com.example.demo.Enums.Role;
