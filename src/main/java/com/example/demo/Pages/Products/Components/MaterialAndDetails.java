@@ -5,6 +5,7 @@ import com.example.demo.Common.CommonComponents;
 import com.example.demo.DTOS.ComboBoxMaterial;
 import com.example.demo.Enums.SpecTypes;
 import com.example.demo.Services.CommonService.CommonService;
+import com.example.demo.Services.Material.MaterialService;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
@@ -18,19 +19,19 @@ public class MaterialAndDetails {
 
     CommonComponents commonComponents;
     Common common;
-    CommonService commonService;
+    MaterialService materialService;
     Grids grids;
 
     List<ComboBoxMaterial> materialNames = new ArrayList<>();
 
 
     @SneakyThrows
-    public MaterialAndDetails(CommonComponents commonComponents, Common common,CommonService commonService,Grids grids) {
+    public MaterialAndDetails(CommonComponents commonComponents, Common common,MaterialService materialService,Grids grids) {
         this.commonComponents = commonComponents;
         this.common = common;
-        this.commonService = commonService;
+        this.materialService = materialService;
         this.grids = grids;
-        materialNames.addAll(commonService.getMaterialNames());
+        materialNames.addAll(materialService.getMaterialNames());
     }
 
 

@@ -183,7 +183,7 @@ public class MultipleProductChoices extends VerticalLayout  {
         this.objectConverter = objectConverter;
         this.materialService = materialService;
         this.grids = new Grids(commonComponents,common,materialService);
-        this.materialAndDetails = new MaterialAndDetails(commonComponents,common,commonService,grids);
+        this.materialAndDetails = new MaterialAndDetails(commonComponents,common,materialService,grids);
         this.aiService = aiService;
         this.productService = productService;
         this.colorSelector = new ColorSelector();
@@ -646,7 +646,6 @@ public class MultipleProductChoices extends VerticalLayout  {
     }
 
     public void loadData(ProductMultiple products){
-
 
 
 

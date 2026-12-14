@@ -1,5 +1,6 @@
 package com.example.demo.Entity.ProductJoin;
 
+import com.example.demo.Entity.CustomProduct;
 import com.example.demo.Entity.Materials;
 import com.example.demo.Entity.Product;
 import com.example.demo.Entity.ProductMultiple;
@@ -26,6 +27,8 @@ public class ProductMaterials {
     private Product product;
     @JsonIgnore
     private ProductMultiple productMultiple;
+    @JsonIgnore
+    private CustomProduct customProduct;
 
     @JsonIgnore
     private User user;

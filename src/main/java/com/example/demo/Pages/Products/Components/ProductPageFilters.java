@@ -9,6 +9,7 @@ import com.example.demo.Enums.Category;
 import com.example.demo.Enums.Stock;
 import com.example.demo.Enums.Visibility;
 import com.example.demo.Services.CommonService.CommonService;
+import com.example.demo.Services.Material.MaterialService;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.datepicker.DatePicker;
@@ -55,7 +56,7 @@ public class ProductPageFilters {
 
     CurrentFilterDisplay currentFilterDisplay;
 
-    CommonService commonService;
+    MaterialService materialService;
 
     Consumer<String> clearFilters;
 
@@ -67,12 +68,12 @@ public class ProductPageFilters {
     boolean firstLoad = true;
 
     @SneakyThrows
-    public ProductPageFilters(CommonComponents commonComponents, Common common, CommonService commonService) {
+    public ProductPageFilters(CommonComponents commonComponents, Common common, MaterialService materialService) {
         this.commonComponents = commonComponents;
         this.common = common;
-        this.commonService = commonService;
+        this.materialService = materialService;
 
-        materialList.addAll(commonService.getMaterialNames());
+        materialList.addAll(materialService.getMaterialNames());
 
     }
 

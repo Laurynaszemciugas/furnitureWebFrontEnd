@@ -151,6 +151,7 @@ public class Grids {
 
         }).setHeader("Actions").setAutoWidth(true);
 
+
         calculateTotal();
 
         productFeedModelGrid.setHeight("600px");

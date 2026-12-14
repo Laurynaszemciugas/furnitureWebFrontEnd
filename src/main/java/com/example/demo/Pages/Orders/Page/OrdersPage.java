@@ -3,6 +3,7 @@ package com.example.demo.Pages.Orders.Page;
 import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
 import com.example.demo.Common.CurrentFilterDisplay;
+import com.example.demo.Common.Logic.ObjectConverter;
 import com.example.demo.Common.Logic.SessionCrafter;
 import com.example.demo.Common.Paganation;
 import com.example.demo.FilterDTO.Order.OrderFilterHolder;
@@ -10,6 +11,7 @@ import com.example.demo.DTOS.Orders.OrdersFeedData;
 import com.example.demo.MainLayouts.Admin.MainLayout;
 import com.example.demo.Pages.Orders.Page.Components.*;
 import com.example.demo.Services.EmployeeService.EmployeeService;
+import com.example.demo.Services.Material.MaterialService;
 import com.example.demo.Services.Orders.OrdersService;
 import com.example.demo.Services.Products.ProductService;
 import com.vaadin.flow.component.UI;
@@ -37,6 +39,9 @@ public class OrdersPage extends VerticalLayout implements BeforeEnterObserver {
     OrderFilters orderFilters;
     BriefOrderPageExplanation briefOrderPageExplanation;
     OrderMiniStats orderMiniStats;
+    MaterialService materialService;
+    ObjectConverter objectConverter;
+
 
     NewOrderFeed newOrderFeed;
 
@@ -61,13 +66,16 @@ public class OrdersPage extends VerticalLayout implements BeforeEnterObserver {
 
 
 
-    public OrdersPage(CommonComponents commonComponents, Common common, EmployeeService employeeService, OrdersService ordersService, ProductService productService) {
+
+    public OrdersPage(CommonComponents commonComponents, Common common, EmployeeService employeeService, OrdersService ordersService, ProductService productService,MaterialService materialService,ObjectConverter objectConverter) {
         this.commonComponents = commonComponents;
         this.common = common;
         this.ordersService = ordersService;
 
         this.productService = productService;
-        this.ordersRightSide = new OrdersRightSide(commonComponents,common,employeeService,productService,ordersService);
+        this.materialService = materialService;
+        this.objectConverter = objectConverter;
+        this.ordersRightSide = new OrdersRightSide(commonComponents,common,employeeService,productService,ordersService, materialService,objectConverter);
         this.ordersLeftSide = new OrdersLeftSide(commonComponents,common, ordersService);
         this.orderFilters = new OrderFilters(commonComponents, common,employeeService,productService);
         this.briefOrderPageExplanation = new BriefOrderPageExplanation(commonComponents,common);

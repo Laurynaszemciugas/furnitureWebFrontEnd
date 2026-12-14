@@ -162,7 +162,7 @@ public class ProductEditRightSideFields {
         this.objectConverter = objectConverter;
         this.materialService = materialService;
         this.grids = new Grids(commonComponents,common,materialService);
-        this.materialAndDetails = new MaterialAndDetails(commonComponents,common,commonService,grids);
+        this.materialAndDetails = new MaterialAndDetails(commonComponents,common,materialService,grids);
         this.aiService = aiService;
         this.productAiDto = new ProductAiDto();
         this.productService = productService;

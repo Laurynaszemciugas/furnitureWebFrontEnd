@@ -15,11 +15,14 @@ add the multi product delete button and if deleteted make it slightly grey but s
 
 btw tags are hella useless remove ?
 
-
-update the date selector from to with popover
-
 add border on the colors balls ->
 
-add the discounted price to the client products normal products ->
+add the discounted price to the client products normal products -> DONE
 
-update how the deep search looks ->
+update how the deep search looks -> TF
+
+IMPORTANT add finally the material grapth and products price graph btw the material price is not being tracked ->
+
+IMPORTANT fix all  the session create and update stsuff and just add them as methods to be able to reuse ->
+
+

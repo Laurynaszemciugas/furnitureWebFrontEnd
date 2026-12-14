@@ -2,6 +2,7 @@ package com.example.demo.Pages.Orders.Page.Components;
 
 import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
+import com.example.demo.Common.Logic.ObjectConverter;
 import com.example.demo.Entity.OrderJoin.OrderProducts;
 import com.example.demo.Entity.Orders;
 import com.example.demo.DTOS.ComboBoxEmployees;
@@ -10,6 +11,7 @@ import com.example.demo.Enums.PayMethod;
 import com.example.demo.Enums.PayStatus;
 import com.example.demo.Pages.Orders.OrderAdd.Components.OrderAddProductListAddRemove;
 import com.example.demo.Services.EmployeeService.EmployeeService;
+import com.example.demo.Services.Material.MaterialService;
 import com.example.demo.Services.Orders.OrdersService;
 import com.example.demo.Services.Products.ProductService;
 import com.vaadin.flow.component.HasComponents;
@@ -44,6 +46,8 @@ public class OrdersRightSide {
     AssignEmployees assignEmployees;
     ProductService productService;
     OrdersService ordersService;
+    MaterialService materialService;
+    ObjectConverter objectConverter;
 
     // refrence to the leftside component
     OrdersLeftSide ordersLeftSide;
@@ -94,13 +98,18 @@ public class OrdersRightSide {
             Common common,
             EmployeeService employeeService,
             ProductService productService,
-            OrdersService ordersService
+            OrdersService ordersService,
+            MaterialService materialService,
+            ObjectConverter objectConverter
+
     ) {
         this.commonComponents = commonComponents;
         this.common = common;
         this.employeeService = employeeService;
         this.assignEmployees = new AssignEmployees(commonComponents,common,employeeService);
-        this.orderAddProductListAddRemove = new OrderAddProductListAddRemove(commonComponents,common,productService);
+        this.materialService = materialService;
+        this.objectConverter = objectConverter;
+        this.orderAddProductListAddRemove = new OrderAddProductListAddRemove(commonComponents,common,productService,materialService,objectConverter);
         this.productService = productService;
         this.ordersService = ordersService;
 

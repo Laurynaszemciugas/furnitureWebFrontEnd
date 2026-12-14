@@ -27,6 +27,8 @@ public class ProductImageData {
 
     private ProductMultiple productMultiple;
 
+    private CustomProduct customProduct;
+
     private User user;
 
     private LocalDateTime created;

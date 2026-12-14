@@ -3,6 +3,7 @@ package com.example.demo.Pages.Orders.OrderAdd.Components;
 import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
 import com.example.demo.Common.AI.OrderAiDto;
+import com.example.demo.Common.Logic.ObjectConverter;
 import com.example.demo.Entity.Orders;
 import com.example.demo.Entity.User;
 import com.example.demo.Enums.OrderStatus;
@@ -11,6 +12,7 @@ import com.example.demo.Enums.PayStatus;
 import com.example.demo.Pages.Orders.Page.Components.AssignEmployees;
 import com.example.demo.Services.AI.AIService;
 import com.example.demo.Services.EmployeeService.EmployeeService;
+import com.example.demo.Services.Material.MaterialService;
 import com.example.demo.Services.Products.ProductService;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -42,6 +44,8 @@ public class OrderBothSidesAddSide {
     OrderAddProductListAddRemove orderAddProductListAddRemove;
     ProductService productService;
     AIService aiService;
+    MaterialService materialService;
+    ObjectConverter objectConverter;
 
     Binder<Void> binder = new Binder<>();
     // Data fields
@@ -65,13 +69,16 @@ public class OrderBothSidesAddSide {
 
     HorizontalLayout h = new HorizontalLayout();
 
-    public OrderBothSidesAddSide(CommonComponents commonComponents, Common common, EmployeeService employeeService,ProductService productService,AIService aiService) {
+    public OrderBothSidesAddSide(CommonComponents commonComponents, Common common, EmployeeService employeeService,ProductService productService,AIService aiService,MaterialService materialService,ObjectConverter objectConverter) {
         this.commonComponents = commonComponents;
         this.common = common;
         this.employeeService = employeeService;
         this.productService = productService;
         this.assignEmployees = new AssignEmployees(commonComponents,common,employeeService);
-        this.orderAddProductListAddRemove = new OrderAddProductListAddRemove(commonComponents,common,productService);
+        this.materialService = materialService;
+        this.objectConverter = objectConverter;
+
+        this.orderAddProductListAddRemove = new OrderAddProductListAddRemove(commonComponents,common,productService,materialService,objectConverter);
         this.aiService = aiService;
 
 

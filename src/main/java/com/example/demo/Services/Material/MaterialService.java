@@ -2,6 +2,7 @@ package com.example.demo.Services.Material;
 
 import com.example.demo.Common.Logic.HttpCallLogic;
 import com.example.demo.Common.Logic.Material.MaterialDeactivateConfirmation;
+import com.example.demo.DTOS.ComboBoxMaterial;
 import com.example.demo.DTOS.Common.GraphDataDateValue;
 import com.example.demo.DTOS.Common.MiniStatHolder;
 import com.example.demo.DTOS.Material.MaterialConfirmationToRemove;
@@ -42,6 +43,12 @@ public class MaterialService {
         this.materialConfirmationToRemove = materialConfirmationToRemove;
     }
 
+    @SneakyThrows
+    public List<ComboBoxMaterial> getMaterialNames() {
+
+        return Arrays.stream(httpCallLogic.HttpCall("material/getMaterialNames", HttpMethod.GET,null, ComboBoxMaterial[].class,false)).toList();
+
+    }
 
 
     public List<MaterialBriefDto> getUserMaterialsList(MaterialFilterHolder materialFilterHolder,String jwt) {

@@ -19,12 +19,7 @@ public class CommonService {
         this.httpCallLogic = httpCallLogic;
     }
 
-    @SneakyThrows
-    public List<ComboBoxMaterial> getMaterialNames() {
 
-        return Arrays.stream(httpCallLogic.HttpCall("material/getMaterialNames", HttpMethod.GET,null, ComboBoxMaterial[].class,false)).toList();
-
-    }
 
     @SneakyThrows
     public Materials getMaterialDataAccordingToId(Long id) {

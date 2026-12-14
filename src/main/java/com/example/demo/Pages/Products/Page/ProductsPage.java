@@ -14,6 +14,7 @@ import com.example.demo.Pages.Products.Components.ProductPageFilters;
 import com.example.demo.Pages.Products.Components.ProductPageMiniStats;
 import com.example.demo.Pages.Products.Components.ProductPageProductFeed;
 import com.example.demo.Services.CommonService.CommonService;
+import com.example.demo.Services.Material.MaterialService;
 import com.example.demo.Services.Products.ProductService;
 
 import com.vaadin.flow.component.UI;
@@ -39,6 +40,7 @@ public class ProductsPage extends VerticalLayout implements BeforeEnterObserver 
     CommonService commonService;
     ProductUI productUI;
 
+    MaterialService materialService;
 
     // all stuff that make this page
     ProductPageBriefExplanation productPageBriefExplanation;
@@ -72,7 +74,8 @@ public class ProductsPage extends VerticalLayout implements BeforeEnterObserver 
                         Common common,
                         ProductService productService,
                         CommonService commonService,
-                        ProductUI productUI) {
+                        ProductUI productUI,
+                        MaterialService materialService) {
 
         this.sessionCrafter = new SessionCrafter();
 
@@ -83,8 +86,9 @@ public class ProductsPage extends VerticalLayout implements BeforeEnterObserver 
         this.common = common;
         this.productService = productService;
         this.commonService = commonService;
+        this.materialService = materialService;
         this.productPageBriefExplanation = new ProductPageBriefExplanation(commonComponents,common);
-        this.productPageFilters = new ProductPageFilters(commonComponents,common,commonService);
+        this.productPageFilters = new ProductPageFilters(commonComponents,common,materialService);
         this.productPageProductFeed = new ProductPageProductFeed(commonComponents,common,productService,productUI);
         this.productPageMiniStat = new ProductPageMiniStats(commonComponents,common);
         this.currentFilterDisplay = new CurrentFilterDisplay(commonComponents,common);

@@ -26,6 +26,9 @@ public class ExtraDetails {
     private ProductMultiple productMultiple;
 
     @JsonIgnore
+    CustomProduct customProduct;
+
+    @JsonIgnore
     private User user;
 
     private LocalDateTime created;

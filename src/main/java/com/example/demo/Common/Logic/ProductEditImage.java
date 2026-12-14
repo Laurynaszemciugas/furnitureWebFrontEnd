@@ -196,6 +196,9 @@ public class ProductEditImage {
     public void addExistingImages(){
         for(var s : imagesDataList){
             if(s.getImageLogic() == ImageLogic.Main){
+                if(s.getImageUrl() == null){
+                    continue;
+                }
                 mainImage.setSrc(s.getImageUrl());
                 feedLayout.add(createImage(s.getImageData(), s.getImageType(), s.getUuId(),s.getImageUrl()));
             }

@@ -2,6 +2,7 @@ package com.example.demo.Pages.Orders.OrderAdd;
 
 import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
+import com.example.demo.Common.Logic.ObjectConverter;
 import com.example.demo.DTOS.BreadCrums.BreadCrumsDto;
 import com.example.demo.DTOS.Orders.OrderAddProducts;
 import com.example.demo.MainLayouts.Admin.MainLayout;
@@ -9,6 +10,7 @@ import com.example.demo.Pages.Orders.Page.Components.AssignEmployees;
 import com.example.demo.Pages.Orders.OrderAdd.Components.OrderBothSidesAddSide;
 import com.example.demo.Services.AI.AIService;
 import com.example.demo.Services.EmployeeService.EmployeeService;
+import com.example.demo.Services.Material.MaterialService;
 import com.example.demo.Services.Orders.OrdersService;
 import com.example.demo.Services.Products.ProductService;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
@@ -32,6 +34,8 @@ public class OrderAdd extends VerticalLayout implements BeforeEnterObserver {
     EmployeeService employeeService;
     OrdersService ordersService;
     AIService aiService;
+    MaterialService materialService;
+    ObjectConverter objectConverter;
 
     OrderBothSidesAddSide orderBothSidesAddSide;
     List<OrderAddProducts> listOfProducts = new ArrayList<>();
@@ -42,7 +46,9 @@ public class OrderAdd extends VerticalLayout implements BeforeEnterObserver {
             ProductService productService,
             EmployeeService employeeService,
             OrdersService ordersService,
-            AIService aiService
+            AIService aiService,
+            MaterialService materialService,
+            ObjectConverter objectConverter
             ) {
 
         this.commonComponents = commonComponents;
@@ -52,7 +58,9 @@ public class OrderAdd extends VerticalLayout implements BeforeEnterObserver {
         this.assignEmployees = new AssignEmployees(commonComponents,common,employeeService);
         this.ordersService = ordersService;
         this.aiService = aiService;
-        this.orderBothSidesAddSide = new OrderBothSidesAddSide(commonComponents,common,employeeService,productService,aiService);
+        this.materialService = materialService;
+        this.objectConverter = objectConverter;
+        this.orderBothSidesAddSide = new OrderBothSidesAddSide(commonComponents,common,employeeService,productService,aiService,materialService,objectConverter);
 
         setPadding(false);
         setSpacing(false);
@@ -96,6 +104,7 @@ public class OrderAdd extends VerticalLayout implements BeforeEnterObserver {
 
     public void saveData(){
         orderBothSidesAddSide.setConsumer(e->{
+
                 ordersService.saveNewOrder(e);
 
 
