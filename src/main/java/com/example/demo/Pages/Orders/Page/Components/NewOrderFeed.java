@@ -468,9 +468,11 @@ public class NewOrderFeed {
 
 
             String main = "No_picture.png";
-            for(var s : e.getProduct().getImages()){
-                if(s.getImageLogic().equals(ImageLogic.Main)){
-                    main = s.getImageUrl();
+            if(e.getCustomProduct() == null) {
+                for (var s : e.getProduct().getImages()) {
+                    if (s.getImageLogic().equals(ImageLogic.Main)) {
+                        main = s.getImageUrl();
+                    }
                 }
             }
 
@@ -478,8 +480,15 @@ public class NewOrderFeed {
             h.setAlignItems(FlexComponent.Alignment.CENTER);
 
             Image image = commonComponents.imageCrafter(main,"70px","70px","10px");
-            Span span = commonComponents.spanCrafter(e.getProductMultiple() == null ? e.getProduct().getProductName() : e.getProductMultiple().getProductName() , "stat-example");
+            Span span =new Span();
+            if(e.getCustomProduct() == null) {
+                 span = commonComponents.spanCrafter(e.getProductMultiple() == null ? e.getProduct().getProductName() : e.getProductMultiple().getProductName(), "stat-example");
+            }
+            else{
 
+                span = commonComponents.spanCrafter(e.getCustomProduct().getProductName(), "stat-example");
+
+            }
 
 
 
@@ -489,12 +498,24 @@ public class NewOrderFeed {
             );
 
 
-            if(e.getProductMultiple() != null && e.getProductMultiple().getColor() != null){
+            if(e.getProductMultiple() != null && e.getProduct() != null && e.getProductMultiple().getColor() != null){
                 VerticalLayout circle = new VerticalLayout();
                 circle.setWidth("25px");
                 circle.setHeight("25px");
                 circle.getStyle().setBorderRadius("50%");
                 circle.getStyle().setBackgroundColor(e.getProductMultiple().getColor());
+
+                h.add(
+                        circle
+                );
+            }
+
+            if(e.getProductMultiple() == null && e.getProduct() == null){
+                VerticalLayout circle = new VerticalLayout();
+                circle.setWidth("25px");
+                circle.setHeight("25px");
+                circle.getStyle().setBorderRadius("50%");
+                circle.getStyle().setBackgroundColor(e.getCustomProduct().getColor());
 
                 h.add(
                         circle
@@ -508,7 +529,14 @@ public class NewOrderFeed {
 
         ordersGrid.addComponentColumn(e->{
 
-            Span span = commonComponents.spanCrafter(e.getProductMultiple() == null ? e.getProduct().getSku() : e.getProductMultiple().getSku(),"stat-example");
+            Span span = new Span();
+
+            if(e.getProduct() != null) {
+                span =  commonComponents.spanCrafter(e.getProductMultiple() == null ? e.getProduct().getSku() : e.getProductMultiple().getSku(), "stat-example");
+            }
+            else{
+                span = commonComponents.spanCrafter("Custom product", "stat-example");
+            }
 
 
             return span;
@@ -521,13 +549,21 @@ public class NewOrderFeed {
 
 
 
-            Span span = commonComponents.spanCrafter( "Ordered: " +  e.getAmountOfProduct().toString(),"stat-example");
-            Span span2 = commonComponents.spanCrafter( e.getProductMultiple() == null ?  "Remaining: " + e.getProduct().getStockQuantity().toString() :  "Remaining: " + e.getProductMultiple().getStockQuantity().toString(),"stat-example");
+            if(e.getProduct() != null) {
+                Span span = commonComponents.spanCrafter("Ordered: " + e.getAmountOfProduct().toString(), "stat-example");
+                Span span2 = commonComponents.spanCrafter(e.getProductMultiple() == null ? "Remaining: " + e.getProduct().getStockQuantity().toString() : "Remaining: " + e.getProductMultiple().getStockQuantity().toString(), "stat-example");
 
-            vv.add(
-                    span,
-                    span2
-            );
+                vv.add(
+                        span,
+                        span2
+                );
+            }
+            else{
+                Span span = commonComponents.spanCrafter("Ordered: " + e.getAmountOfProduct().toString(), "stat-example");
+                vv.add(
+                        span
+                );
+            }
 
 
             return vv;
@@ -537,8 +573,13 @@ public class NewOrderFeed {
 
         ordersGrid.addComponentColumn(e->{
 
-            Span span = commonComponents.spanCrafter(e.getProductMultiple() == null ? e.getProduct().getPrice() + " Eur" : e.getProductMultiple().getPrice() + " Eur","stat-example");
-
+            Span span = new Span();
+            if(e.getProduct() != null) {
+                 span = commonComponents.spanCrafter(e.getProductMultiple() == null ? e.getProduct().getPrice() + " Eur" : e.getProductMultiple().getPrice() + " Eur", "stat-example");
+            }
+            else{
+                span = commonComponents.spanCrafter(e.getCustomProduct().getPrice() + " Eur", "stat-example");
+            }
 
             return span;
 
@@ -548,11 +589,14 @@ public class NewOrderFeed {
 
             Double total = 0.0;
 
-            if(e.getProductMultiple() != null){
-                total = (double)e.getAmountOfProduct() * (double)e.getProductMultiple().getStockQuantity();
+            if(e.getProductMultiple() != null && e.getProduct() != null){
+                total = (double)e.getAmountOfProduct() * e.getProductMultiple().getPrice();
             }
-            else {
-                total = (double)e.getAmountOfProduct() * (double)e.getProduct().getStockQuantity();
+            if(e.getProductMultiple() == null && e.getProduct() != null) {
+                total = (double)e.getAmountOfProduct() * e.getProduct().getPrice();
+            }
+            if(e.getProductMultiple() == null && e.getProduct() == null){
+                total = (double)e.getAmountOfProduct() * e.getCustomProduct().getPrice();
             }
 
             Span span = commonComponents.spanCrafter(total + " Eur","stat-example");

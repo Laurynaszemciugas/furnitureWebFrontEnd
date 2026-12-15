@@ -42,6 +42,7 @@ import com.vaadin.flow.component.textfield.TextField;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -100,6 +101,11 @@ public class OrderAddProductListAddRemove {
 
         loadNewData();
 
+
+        grids.setPrice(e->{
+            totalMaterialCost.setText("Total material cost - " + e + " Eur");
+        });
+
     }
 
 
@@ -128,7 +134,41 @@ public class OrderAddProductListAddRemove {
 
             for(var s : orders.getProductsData()){
 
-                if(s.getProduct().getMultipleItems()){
+                if(s.getCustomProduct() != null){
+                    String mainImage = "No_picture.png";
+
+                    OrderAddProducts orderAddProducts = new OrderAddProducts();
+                    orderAddProducts.setId(s.getCustomProduct().getId());
+                    orderAddProducts.setMainImage(mainImage);
+                    orderAddProducts.setUuid(s.getCustomProduct().getUuid());
+                    orderAddProducts.setProductName(s.getCustomProduct().getProductName());
+                    orderAddProducts.setSku("Custom product");
+                    orderAddProducts.setCategory(null);
+                    orderAddProducts.setStockQuantity(0L);
+                    orderAddProducts.setLowStockThreshold(0L);
+                    orderAddProducts.setStock(null);
+                    orderAddProducts.setPrice(s.getCustomProduct().getPrice());
+                    orderAddProducts.setAmountSelected(s.getAmountOfProduct());
+                    orderAddProducts.setColor(s.getCustomProduct().getColor());
+                    orderAddProducts.setVariant(false);
+
+                    orderAddProducts.setCustomProduct(true);
+                    orderAddProducts.setNotes(s.getCustomProduct().getNotes());
+                    orderAddProducts.setMaterialType(s.getCustomProduct().getMaterialType());
+                    orderAddProducts.setHeight(s.getCustomProduct().getHeight());
+                    orderAddProducts.setWidth(s.getCustomProduct().getWidth());
+                    orderAddProducts.setDepth(s.getCustomProduct().getDepth());
+                    orderAddProducts.setProductDescription(s.getCustomProduct().getProductDescription());
+                    orderAddProducts.setImages(s.getCustomProduct().getImages());
+                    orderAddProducts.setMaterials(s.getCustomProduct().getMaterials());
+                    orderAddProducts.setProductFinishSteps(s.getCustomProduct().getProductFinishSteps());
+
+
+
+                    selectedProducts.add(orderAddProducts);
+                }
+
+                if(s.getProduct() != null  && s.getProduct().getMultipleItems()){
 
                     String mainImage = "No_picture.png";
                     for(var images : s.getProductMultiple().getImages()){
@@ -155,7 +195,7 @@ public class OrderAddProductListAddRemove {
 
                     selectedProducts.add(orderAddProducts);
                 }
-                else {
+                if(s.getProduct() != null  && !s.getProduct().getMultipleItems()) {
 
                     String mainImage = "No_picture.png";
                     for(var images : s.getProduct().getImages()){
@@ -278,7 +318,6 @@ public class OrderAddProductListAddRemove {
         Button createCustomProduct = new Button("Create Custom product");
 
         // new image setter
-        customProductExamples.clear();
         productEditImage.setListConsumer(e->{
             customProductExamples.clear();
             customProductExamples = e;
@@ -289,7 +328,6 @@ public class OrderAddProductListAddRemove {
             OrderAddProducts orderAddProducts = new OrderAddProducts();
             orderAddProducts.setId(null);
             orderAddProducts.setMainImage(null);
-            orderAddProducts.setUuid(UUID.randomUUID().toString());
             orderAddProducts.setProductName(productName.getValue());
             orderAddProducts.setSku("Custom product");
             orderAddProducts.setCategory(null);
@@ -382,6 +420,7 @@ public class OrderAddProductListAddRemove {
 
 
                 CustomProduct customProduct = new CustomProduct();
+                customProduct.setId(s.getId());
                 customProduct.setUuid(s.getUuid());
                 customProduct.setColor(s.getColor());
                 customProduct.setMaterialType(s.getMaterialType());
@@ -419,7 +458,6 @@ public class OrderAddProductListAddRemove {
                 orderProducts.add(orderProducts1);
             }
             orders.setProductsData(orderProducts);
-
 
 
 
@@ -495,7 +533,17 @@ public class OrderAddProductListAddRemove {
         });
     }
 
-    public void updateCustomProductDialog(OrderAddProducts orderAddProducts){
+    public void updateCustomProductDialog(OrderAddProducts orderAddProducts, Orders order){
+
+
+        customProductExamples = objectConverter.convert(
+                orderAddProducts.getImages(),
+                CommonImagesData.class
+        );
+
+        System.out.println(orderAddProducts.getImages().size());
+
+
         Dialog dialog = new Dialog("Custom product");
         dialog.setWidth("1000px");
         dialog.setHeight("600px");
@@ -541,7 +589,9 @@ public class OrderAddProductListAddRemove {
         quantity.setValue(Math.toIntExact(orderAddProducts.getAmountSelected()));
         price.setValue(orderAddProducts.getPrice());
 
-        productEditImage.loadData(objectConverter.convert(orderAddProducts.getImages(), CommonImagesData.class));
+
+
+
 
 
 
@@ -589,18 +639,15 @@ public class OrderAddProductListAddRemove {
         grids.upgradeMaterialGrid(productFeedModelGrid,materialInfoList);
         grids.calculateTotal();
 
-        customProductExamples.clear();
-        productEditImage.setListConsumer(e->{
-            customProductExamples.clear();
-            customProductExamples = e;
+        productEditImage.setListConsumer(e -> {
+            customProductExamples = new ArrayList<>(e);
         });
 
 
         createCustomProduct.addClickListener(e->{
 
-            orderAddProducts.setId(null);
+            orderAddProducts.setId(orderAddProducts.getId());
             orderAddProducts.setMainImage(null);
-            orderAddProducts.setUuid(UUID.randomUUID().toString());
             orderAddProducts.setProductName(productName.getValue());
             orderAddProducts.setSku("Custom product");
             orderAddProducts.setCategory(null);
@@ -670,6 +717,51 @@ public class OrderAddProductListAddRemove {
             calculateTotal(selectedProducts);
 
 
+
+
+            // UPDATE THE CUSTOM PRODUCT
+            OrderProducts existingOrderProduct = order.getProductsData()
+                    .stream()
+                    .filter(p -> p.getCustomProduct() != null &&
+                            Objects.equals(
+                                    p.getCustomProduct().getUuid(),
+                                    orderAddProducts.getUuid()
+                            ))
+                    .findFirst()
+                    .orElse(null);
+
+            if (existingOrderProduct == null) {
+                existingOrderProduct = new OrderProducts();
+                existingOrderProduct.setOrder(order);
+                order.getProductsData().add(existingOrderProduct);
+            }
+
+            CustomProduct customProduct = existingOrderProduct.getCustomProduct();
+
+            if (customProduct == null) {
+                customProduct = new CustomProduct();
+            }
+
+            customProduct.setId(orderAddProducts.getId());
+            customProduct.setUuid(orderAddProducts.getUuid());
+            customProduct.setProductName(orderAddProducts.getProductName());
+            customProduct.setPrice(orderAddProducts.getPrice());
+            customProduct.setColor(orderAddProducts.getColor());
+            customProduct.setWidth(orderAddProducts.getWidth());
+            customProduct.setHeight(orderAddProducts.getHeight());
+            customProduct.setDepth(orderAddProducts.getDepth());
+            customProduct.setProductDescription(orderAddProducts.getProductDescription());
+            customProduct.setMaterialType(orderAddProducts.getMaterialType());
+
+            customProduct.setImages(orderAddProducts.getImages());
+            customProduct.setMaterials(orderAddProducts.getMaterials());
+            customProduct.setProductFinishSteps(orderAddProducts.getProductFinishSteps());
+
+            existingOrderProduct.setCustomProduct(customProduct);
+            existingOrderProduct.setAmountOfProduct(orderAddProducts.getAmountSelected());
+
+
+
         });
 
 
@@ -688,9 +780,7 @@ public class OrderAddProductListAddRemove {
         });
 
 
-        grids.setPrice(e->{
-            totalMaterialCost.setText("Total material cost - " + e + " Eur");
-        });
+
 
 
 
@@ -1252,19 +1342,20 @@ public class OrderAddProductListAddRemove {
 
                         // Custom product
                         CustomProduct customProduct = new CustomProduct();
-                        customProduct.setUuid(e.getUuid());
-                        customProduct.setColor(e.getColor());
-                        customProduct.setMaterialType(e.getMaterialType());
-                        customProduct.setProductName(e.getProductName());
-                        customProduct.setProductDescription(e.getProductDescription());
-                        customProduct.setNotes(e.getNotes());
-                        customProduct.setWidth(e.getWidth());
-                        customProduct.setHeight(e.getHeight());
-                        customProduct.setDepth(e.getDepth());
-                        customProduct.setPrice(e.getPrice());
-                        customProduct.setImages(e.getImages());
-                        customProduct.setMaterials(e.getMaterials());
-                        customProduct.setProductFinishSteps(e.getProductFinishSteps());
+                        customProduct.setId(s.getId());
+                        customProduct.setUuid(s.getUuid());
+                        customProduct.setColor(s.getColor());
+                        customProduct.setMaterialType(s.getMaterialType());
+                        customProduct.setProductName(s.getProductName());
+                        customProduct.setProductDescription(s.getProductDescription());
+                        customProduct.setNotes(s.getNotes());
+                        customProduct.setWidth(s.getWidth());
+                        customProduct.setHeight(s.getHeight());
+                        customProduct.setDepth(s.getDepth());
+                        customProduct.setPrice(s.getPrice());
+                        customProduct.setImages(s.getImages());
+                        customProduct.setMaterials(s.getMaterials());
+                        customProduct.setProductFinishSteps(s.getProductFinishSteps());
 
 
 
@@ -1311,7 +1402,7 @@ public class OrderAddProductListAddRemove {
             }
 
             editCustom.addClickListener(ee->{
-                updateCustomProductDialog(e);
+                updateCustomProductDialog(e,orders);
             });
 
 
@@ -1327,23 +1418,50 @@ public class OrderAddProductListAddRemove {
                 for(var s : selectedProducts){
                     Product product = new Product();
                     ProductMultiple productMultiple = new ProductMultiple();
+                    CustomProduct customProduct = new CustomProduct();
+
+                    OrderProducts orderProducts1 = new OrderProducts();
 
 
                     if(s.getVariant() == true){
                         productMultiple.setId(s.getId());
                         productMultiple.setUuid(s.getUuid());
                         product = null;
+                        customProduct = null;
                     }
                     else{
                         product.setId(s.getId());
                         product.setUuid(s.getUuid());
                         productMultiple = null;
+                        customProduct = null;
+                    }
+
+                    if(s.getCustomProduct()){
+                        productMultiple = null;
+                        product = null;
+
+                        customProduct.setId(s.getId());
+                        customProduct.setUuid(s.getUuid());
+                        customProduct.setColor(s.getColor());
+                        customProduct.setMaterialType(s.getMaterialType());
+                        customProduct.setProductName(s.getProductName());
+                        customProduct.setProductDescription(s.getProductDescription());
+                        customProduct.setNotes(s.getNotes());
+                        customProduct.setPrice(s.getPrice());
+                        customProduct.setWidth(s.getWidth());
+                        customProduct.setHeight(s.getHeight());
+                        customProduct.setDepth(s.getDepth());
+                        customProduct.setImages(s.getImages());
+                        customProduct.setMaterials(s.getMaterials());
+                        customProduct.setProductFinishSteps(s.getProductFinishSteps());
+
+
+
+
                     }
 
 
 
-
-                    OrderProducts orderProducts1 = new OrderProducts();
                     orderProducts1.setAmountOfProduct(s.getAmountSelected());
                     orderProducts1.setProduct(product);
                     orderProducts1.setProductMultiple(productMultiple);

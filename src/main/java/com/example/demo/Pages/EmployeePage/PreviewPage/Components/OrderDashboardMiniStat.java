@@ -62,10 +62,11 @@ public class OrderDashboardMiniStat {
         List<String> images = new ArrayList<>();
 
         for(var s : currentOrder.getProductsData()){
-
-            for(var img : s.getProduct().getImages()){
-                if(img.getImageLogic().equals(ImageLogic.Main)){
-                    images.add(img.getImageUrl());
+            if(s.getCustomProduct() == null) {
+                for (var img : s.getProduct().getImages()) {
+                    if (img.getImageLogic().equals(ImageLogic.Main)) {
+                        images.add(img.getImageUrl());
+                    }
                 }
             }
 
@@ -124,7 +125,6 @@ public class OrderDashboardMiniStat {
             totalProducts += s.getAmountOfProduct();
 
 
-            System.out.println(s.getProduct().getProductName() + " SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS");
 
 
 

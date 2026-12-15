@@ -20,6 +20,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.component.shared.Tooltip;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ProductInTheOrderUI {
@@ -150,9 +151,11 @@ public class ProductInTheOrderUI {
                 Long totalSteps = 0L;
                 Long totalStepsCompleted = 0L;
 
-                for(var images : product.getProduct().getImages()){
-                    if(images.getImageLogic().equals(ImageLogic.Main)){
-                        mainImageUrl = images.getImageUrl();
+                if(product.getCustomProduct() == null) {
+                    for (var images : product.getProduct().getImages()) {
+                        if (images.getImageLogic().equals(ImageLogic.Main)) {
+                            mainImageUrl = images.getImageUrl();
+                        }
                     }
                 }
 
@@ -163,7 +166,22 @@ public class ProductInTheOrderUI {
 
                 }
 
-                v.add(productPreview(mainImageUrl,product.getProduct().getProductName(),product.getProduct().getSku(),product.getAmountOfProduct(),totalSteps,totalStepsCompleted,product.getOrderSteps(), product.getProduct().getMaterials()));
+                String productName = "";
+                String productSKU = "";
+                List<ProductMaterials> productMaterials = new ArrayList<>();
+
+                if(product.getCustomProduct() == null){
+                     productName = product.getProduct().getProductName();
+                     productSKU = product.getProduct().getSku();
+                     productMaterials = product.getProduct().getMaterials();
+                }
+                else{
+                    productName = product.getCustomProduct().getProductName();
+                    productSKU = "Custom product";
+                    productMaterials = product.getCustomProduct().getMaterials();
+                }
+
+                v.add(productPreview(mainImageUrl,productName,productSKU,product.getAmountOfProduct(),totalSteps,totalStepsCompleted,product.getOrderSteps(), productMaterials));
             }
 
             }

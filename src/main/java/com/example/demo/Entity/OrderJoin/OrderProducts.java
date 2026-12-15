@@ -1,6 +1,7 @@
 package com.example.demo.Entity.OrderJoin;
 
 import com.example.demo.Entity.CustomProduct;
+import com.example.demo.Entity.Orders;
 import com.example.demo.Entity.Product;
 import com.example.demo.Entity.ProductMultiple;
 import lombok.*;
@@ -22,7 +23,7 @@ public class OrderProducts {
 
     private CustomProduct customProduct;
 
-
+    private Orders order;
     private Long amountOfProduct;
     private Double cost;
 

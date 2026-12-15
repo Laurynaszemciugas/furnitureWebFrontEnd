@@ -47,6 +47,8 @@ public class ProductEditImage {
     // mini images nonMain go here
     VerticalLayout feedLayout = new VerticalLayout();
 
+    boolean alreadyLoaded = false;
+
 
 
     // just a tripwire that says to controller hey i got updlaoded
@@ -86,6 +88,9 @@ public class ProductEditImage {
 
 
     public void loadData(List<CommonImagesData> commonImagesData){
+
+       reset();
+
         if(commonImagesData != null && !commonImagesData.isEmpty()) {
             mainFound = true;
             imagesDataList.addAll(commonImagesData);
@@ -93,6 +98,8 @@ public class ProductEditImage {
 
             addExistingImages();
         }
+
+        alreadyLoaded = true;
     }
 
     public void addImage(String url){
@@ -194,7 +201,10 @@ public class ProductEditImage {
     }
 
     public void addExistingImages(){
+
+
         for(var s : imagesDataList){
+
             if(s.getImageLogic() == ImageLogic.Main){
                 if(s.getImageUrl() == null){
                     continue;
@@ -422,7 +432,7 @@ public class ProductEditImage {
 //        verticalLayout.removeAll();
 //        holder.removeAll();
 //        imageHolder.removeAll();
-        mainImage = new Image("No_picture.png", "Product image");
+        mainImage.setSrc("No_picture.png");
         mainFound = false;
     }
 
