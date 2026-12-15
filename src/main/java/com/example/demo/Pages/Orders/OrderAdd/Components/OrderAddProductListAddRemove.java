@@ -337,6 +337,7 @@ public class OrderAddProductListAddRemove {
             orderAddProducts.setPrice(price.getValue());
             orderAddProducts.setColor(color.getValue());
             orderAddProducts.setVariant(false);
+            orderAddProducts.setUuid(UUID.randomUUID().toString());
 
             orderAddProducts.setCustomProduct(true);
             orderAddProducts.setWidth(widthOfTheProduct.getValue());
