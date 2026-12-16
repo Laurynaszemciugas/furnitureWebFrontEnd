@@ -708,6 +708,7 @@ public class OrderAddProductListAddRemove {
                 productImageData.setImageType(s.getImageType());
                 productImageData.setImageLogic(s.getImageLogic());
                 productImageData.setImageData(s.getImageData());
+                productImageData.setImageUrl(s.getImageUrl());
                 imageDataList.add(productImageData);
             }
 
@@ -1394,7 +1395,7 @@ public class OrderAddProductListAddRemove {
 
         orderItems.addComponentColumn(e->{
             calculateTotal(selectedProducts);
-            Button deleteProduct = new Button("", VaadinIcon.TRASH.create());
+            Button deleteProduct = new Button("", commonComponents.iconCrafter(VaadinIcon.TRASH,"25px","red"));
             Button editCustom = new Button("", VaadinIcon.PENCIL.create());
             editCustom.setVisible(false);
 

@@ -301,6 +301,7 @@ public class OrdersPage extends VerticalLayout implements BeforeEnterObserver {
                 feedHolder);
 
         VerticalLayout right = ordersRightSide.rightSideOrderInfo();
+        right.setPadding(false);
 
         // LEFT SIDE
         leftSide.setWidth("200px");

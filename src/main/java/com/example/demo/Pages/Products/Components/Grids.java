@@ -132,7 +132,7 @@ public class Grids {
 
         productFeedModelGrid.addComponentColumn(row ->{
 
-            Button remove = commonComponents.buttonThemeAndIconNoNavigate("", ButtonVariant.PRIMARY, VaadinIcon.TRASH,"RED");
+            Button remove = new Button("", commonComponents.iconCrafter(VaadinIcon.TRASH,"25px","red"));
 
             HorizontalLayout h = new HorizontalLayout();
             h.setWidthFull();
@@ -387,7 +387,7 @@ public class Grids {
 
         listStepsToPrepareGrid.addComponentColumn(row ->{
 
-            Button remove = commonComponents.buttonThemeAndIconNoNavigate("",ButtonVariant.PRIMARY,VaadinIcon.TRASH,"RED");
+            Button remove = new Button("", commonComponents.iconCrafter(VaadinIcon.TRASH,"25px","red"));
 
             HorizontalLayout h = new HorizontalLayout();
             h.setWidthFull();
