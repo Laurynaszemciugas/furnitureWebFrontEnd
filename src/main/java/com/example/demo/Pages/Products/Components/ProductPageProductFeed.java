@@ -153,18 +153,35 @@ public class ProductPageProductFeed {
             }
 
 
-            Button editShortCut = commonComponents.smallIconButtonsNoNavigate(VaadinIcon.EDIT, "black");
+            Button editShortCut = commonComponents.smallIconButtonsNoNavigate(VaadinIcon.PENCIL, "RoyalBlue");
             editShortCut.addClickListener(e -> {
                 UI.getCurrent().navigate("ProductsEdit/" + id);
             });
 
 
-            HorizontalLayout actionHolder = new HorizontalLayout(editShortCut);
+            Button removeProduct = commonComponents.smallIconButtonsNoNavigate(VaadinIcon.TRASH, "red");
+            removeProduct.addClickListener(e -> {
+
+                common.deleteConfirmation(productName);
+
+                common.setBooleanConsumer(answer -> {
+                    productService.removeProductById(id);
+
+                });
+
+
+            });
+
+            if (visibility.equals(Visibility.NonVisible)) {
+                removeProduct.setVisible(false);
+                removeProduct.setEnabled(false);
+            }
+
+            HorizontalLayout actionHolder = new HorizontalLayout(editShortCut,removeProduct);
 
 
             VerticalLayout div = new VerticalLayout(
-                    commonComponents.spanCrafterWordNoHide(productName, "stat-example"),
-                    commonComponents.spanCrafterWordNoHide("Actions", "stat-example"),
+                    commonComponents.spanCrafterWordNoHide(productName, "stat-example-bold"),
                     actionHolder);
 
             div.setAlignItems(FlexComponent.Alignment.CENTER);
@@ -246,7 +263,7 @@ public class ProductPageProductFeed {
 
 
             // ========================================== buttons ===============================================================
-            Button editShortCut = commonComponents.smallIconButtonsNoNavigate(VaadinIcon.EDIT, "black");
+            Button editShortCut = commonComponents.smallIconButtonsNoNavigate(VaadinIcon.PENCIL, "RoyalBlue");
             editShortCut.addClickListener(e -> {
                 UI.getCurrent().navigate("ProductsEdit/" + id);
             });
@@ -265,12 +282,11 @@ public class ProductPageProductFeed {
             });
 
 
-            HorizontalLayout actionHolder = new HorizontalLayout(removeProduct, editShortCut);
+            HorizontalLayout actionHolder = new HorizontalLayout(editShortCut,removeProduct);
 
 
             VerticalLayout div = new VerticalLayout(
-                    commonComponents.spanCrafterWordNoHide(productName, "stat-example"),
-                    commonComponents.spanCrafterWordNoHide("Actions", "stat-example"),
+                    commonComponents.spanCrafterWordNoHide(productName, "stat-example-bold"),
                     actionHolder);
 
             div.setAlignItems(FlexComponent.Alignment.CENTER);

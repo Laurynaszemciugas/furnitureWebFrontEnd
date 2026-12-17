@@ -38,7 +38,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class ProductUI {
@@ -89,19 +91,24 @@ public class ProductUI {
         List<Double> multiVariantPrices2 = new ArrayList<>();
         List<Long> multiVariantDiscounts2 = new ArrayList<>();
 
-        // UNPACK ALL CONCAT VALUES
-        dataLogic.unPackMultiProductVariantSearchFinder(
-                productsClients,
-                multiVariantImages2,
-                multiVariantPrices2,
-                multiVariantDiscounts2
-        );
+
 
         VerticalLayout v = new VerticalLayout();
         v.setPadding(false);
 
 
         for (var s : productsClients) {
+
+
+            // UNPACK ALL CONCAT VALUES
+            dataLogic.unPackMultiProductVariantSearchFinder(
+                    s,
+                    multiVariantImages2,
+                    multiVariantPrices2,
+                    multiVariantDiscounts2
+            );
+
+
 
             HorizontalLayout main = new HorizontalLayout();
             main.getStyle().setPosition(Style.Position.RELATIVE);
@@ -204,14 +211,7 @@ public class ProductUI {
         List<Long> multiVariantDiscounts = new ArrayList<>();
         List<String> multiVariantColor = new ArrayList<>();
 
-        // unpack data and append to the lists
-        dataLogic.unPackMultiProductVariantConcat(
-                productsClients,
-                multiVariantIds,
-                multiVariantImages,
-                multiVariantPrices,
-                multiVariantDiscounts,
-                multiVariantColor);
+
 
 
         HorizontalLayout productHolder = new HorizontalLayout();
@@ -220,6 +220,17 @@ public class ProductUI {
         productHolder.setWidthFull();
 
         for(var s : productsClients) {
+
+
+            // unpack data and append to the lists
+            dataLogic.unPackMultiProductVariantConcat(
+                    s,
+                    multiVariantIds,
+                    multiVariantImages,
+                    multiVariantPrices,
+                    multiVariantDiscounts,
+                    multiVariantColor);
+
 
             Div wrapper = new Div();
             wrapper.getStyle().setPosition(Style.Position.RELATIVE);

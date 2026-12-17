@@ -192,6 +192,11 @@ public class ProductService {
 
 
 
+    @SneakyThrows
+    public void removeMultivariantProduct(Long id){
+        httpCallLogic.checkResponse(
+                httpCallLogic.HttpCall("product/removeMultivariantProduct", HttpMethod.GET, id, ErrorResponse.class,true),"Products",success,true);
+    }
 
     @SneakyThrows
     public void addNewReview(AddNewReviewProduct productComments){

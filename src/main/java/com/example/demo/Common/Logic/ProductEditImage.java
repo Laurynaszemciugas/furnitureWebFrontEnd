@@ -87,9 +87,11 @@ public class ProductEditImage {
     }
 
 
-    public void loadData(List<CommonImagesData> commonImagesData){
+    public void loadData(List<CommonImagesData> commonImagesData, boolean reset){
 
-       reset();
+        if(reset) {
+            reset();
+        }
 
         if(commonImagesData != null && !commonImagesData.isEmpty()) {
             mainFound = true;
@@ -191,7 +193,7 @@ public class ProductEditImage {
 
 
 
-        loadData(commonImagesData);
+        loadData(commonImagesData,false);
 
 
         holder.add(imageHolder,scroller);

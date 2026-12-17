@@ -152,7 +152,7 @@ public class RightSideMaterials {
 
             mat.setImages(materials.getImages());
 
-                productEditImage.loadData(objectConverter.convert(materials.getImages(), CommonImagesData.class));
+                productEditImage.loadData(objectConverter.convert(materials.getImages(), CommonImagesData.class),false);
 
             materialName.setValue(materials.getMaterialName() == null ? "" : materials.getMaterialName());
 

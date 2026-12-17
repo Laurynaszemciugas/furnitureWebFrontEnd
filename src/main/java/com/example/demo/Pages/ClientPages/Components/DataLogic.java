@@ -15,14 +15,21 @@ public class DataLogic {
 
 
     public void unPackMultiProductVariantConcat(
-            List<ProductsClients> productsClients,
+            ProductsClients s,
             List<Long> multiVariantIds,
             List<String> multiVariantImages,
             List<Double> multiVariantPrices,
             List<Long> multiVariantDiscounts,
             List<String> multiVariantColor){
 
-        for(var s : productsClients){
+
+        // clear to get fresh data always
+            multiVariantIds.clear();
+            multiVariantImages.clear();
+            multiVariantPrices.clear();
+            multiVariantDiscounts.clear();
+            multiVariantColor.clear();
+
 
             // Unpack ids
             String multiVariantMultiIds = (String) s.getMultiVariantIds();
@@ -73,18 +80,24 @@ public class DataLogic {
 
             }
 
-        }
-
     }
 
 
     public void unPackMultiProductVariantSearchFinder(
-            List<ProductsClients> productsClients,
+            ProductsClients s,
             List<String> multiVariantImages,
             List<Double> multiVariantPrices,
             List<Long> multiVariantDiscounts){
 
-        for(var s : productsClients){
+
+
+        // clear to get fresh data always
+        multiVariantImages.clear();
+        multiVariantPrices.clear();
+        multiVariantDiscounts.clear();
+
+
+
 
 
             // Unpack images
@@ -119,7 +132,6 @@ public class DataLogic {
             }
 
 
-        }
 
     }
 
