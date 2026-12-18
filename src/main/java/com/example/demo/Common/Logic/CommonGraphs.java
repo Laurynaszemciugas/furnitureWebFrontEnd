@@ -37,9 +37,6 @@ public class CommonGraphs {
 
     public Div productPriceTracker(Long productId, Long multiVariantId) {
 
-
-
-
         ComboBox<PriceGraphType> chooseDifferent =
                 new ComboBox<>("Analytics");
 
@@ -54,35 +51,25 @@ public class CommonGraphs {
             Span name = new Span(type.getDisplayName());
             name.addClassName("stat-example");
 
-
             h.add(
-                    commonComponents.iconCrafter(type.getIcon(),"25px",type.getColor()),
+                    commonComponents.iconCrafter(type.getIcon(), "25px", type.getColor()),
                     name
             );
 
-
             return h;
         }));
-
 
         Div chartDiv = new Div();
         chartDiv.setWidth("100%");
         chartDiv.setHeight("540px");
 
-
-
         // Header
         HorizontalLayout header = new HorizontalLayout();
         header.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
-
-
-
-
         header.add(chooseDifferent);
 
         // Statistics container
         Div statistics = new Div();
-
         statistics.getStyle()
                 .set("display", "grid")
                 .set("grid-template-columns", "repeat(3, minmax(0, 1fr))")
@@ -91,14 +78,13 @@ public class CommonGraphs {
 
         // Chart container
         Div chartArea = new Div();
-
         chartArea.setWidth("100%");
         chartArea.setHeight("335px");
 
         chartArea.getStyle()
                 .set("position", "relative")
-                .set("background", "#f8fbff")
-                .set("border", "1px solid #e0ecff")
+                .set("background", "#ffffff")
+                .set("border", "1px solid #e2e8f0")
                 .set("border-radius", "12px")
                 .set("padding", "12px")
                 .set("box-sizing", "border-box");
@@ -108,7 +94,7 @@ public class CommonGraphs {
         // Initialize chart data
         List<GraphDataStringValue> initialList =
                 productService.getProductPriceTrackerInfo(
-                        chooseDifferent.getValue(),productId,multiVariantId
+                        chooseDifferent.getValue(), productId, multiVariantId
                 );
 
         // JavaScript chart initialization
@@ -138,27 +124,9 @@ public class CommonGraphs {
                 borderColor: "#4169e1",
                 borderWidth: 3,
 
-                backgroundColor: (context) => {
-                    const chart = context.chart;
-                    const {ctx, chartArea} = chart;
+                backgroundColor: "transparent",
 
-                    if (!chartArea) return "rgba(65, 105, 225, 0.14)";
-
-                    const gradient = ctx.createLinearGradient(
-                        0,
-                        chartArea.top,
-                        0,
-                        chartArea.bottom
-                    );
-
-                    gradient.addColorStop(0, "rgba(65, 105, 225, 0.28)");
-                    gradient.addColorStop(0.7, "rgba(65, 105, 225, 0.08)");
-                    gradient.addColorStop(1, "rgba(255, 255, 255, 0.0)");
-
-                    return gradient;
-                },
-
-                fill: true,
+                fill: false,
                 tension: 0.35,
                 pointRadius: 3.5,
                 pointHoverRadius: 7,
@@ -216,7 +184,7 @@ public class CommonGraphs {
                     backgroundColor: "#ffffff",
                     titleColor: "#1e40af",
                     bodyColor: "#0f172a",
-                    borderColor: "#bfdbfe",
+                    borderColor: "#e2e8f0",
                     borderWidth: 1,
                     padding: 12,
                     cornerRadius: 10,
@@ -260,7 +228,7 @@ public class CommonGraphs {
                     beginAtZero: false,
 
                     grid: {
-                        color: "rgba(65, 105, 225, 0.10)",
+                        color: "rgba(148, 163, 184, 0.18)",
                         drawBorder: false
                     },
 
@@ -346,15 +314,14 @@ public class CommonGraphs {
 
                     item.style.padding = "12px 16px";
                     item.style.borderRadius = "12px";
-                    item.style.background = "#f8fbff";
-                    item.style.border = "1px solid #dbeafe";
-                    item.style.borderLeft = "4px solid #4169e1";
+                    item.style.background = "#ffffff";
+                    item.style.border = "1px solid #e2e8f0";
 
                     const label = document.createElement("div");
                     label.textContent = card.label;
                     label.style.fontSize = "12px";
                     label.style.fontWeight = "600";
-                    label.style.color = "#4169e1";
+                    label.style.color = "#475569";
                     label.style.marginBottom = "4px";
 
                     const value = document.createElement("div");
@@ -396,7 +363,7 @@ public class CommonGraphs {
 
             List<GraphDataStringValue> newList =
                     productService.getProductPriceTrackerInfo(
-                            event.getValue(),productId,multiVariantId
+                            event.getValue(), productId, multiVariantId
                     );
 
             updateChart.accept(newList);
@@ -425,22 +392,17 @@ public class CommonGraphs {
             Span name = new Span(type.getDisplayName());
             name.addClassName("stat-example");
 
-
             h.add(
-                    commonComponents.iconCrafter(type.getIcon(),"25px",type.getColor()),
+                    commonComponents.iconCrafter(type.getIcon(), "25px", type.getColor()),
                     name
             );
-
 
             return h;
         }));
 
-
         Div chartDiv = new Div();
         chartDiv.setWidth("100%");
         chartDiv.setHeight("540px");
-
-
 
         // Header
         Div header = new Div();
@@ -453,32 +415,27 @@ public class CommonGraphs {
                 .set("margin-bottom", "20px");
 
         Div heading = new Div();
-
         heading.getStyle()
                 .set("display", "flex")
                 .set("flex-direction", "column")
                 .set("gap", "4px");
 
         Span title = new Span("Price analytics");
-
         title.getStyle()
                 .set("font-size", "20px")
                 .set("font-weight", "700")
                 .set("color", "#0f172a");
 
         Span subtitle = new Span("Track how product prices change over time");
-
         subtitle.getStyle()
                 .set("font-size", "13px")
                 .set("color", "#475569");
 
         heading.add(title, subtitle);
-
         header.add(heading, chooseDifferent);
 
         // Statistics container
         Div statistics = new Div();
-
         statistics.getStyle()
                 .set("display", "grid")
                 .set("grid-template-columns", "repeat(3, minmax(0, 1fr))")
@@ -487,14 +444,13 @@ public class CommonGraphs {
 
         // Chart container
         Div chartArea = new Div();
-
         chartArea.setWidth("100%");
         chartArea.setHeight("335px");
 
         chartArea.getStyle()
                 .set("position", "relative")
-                .set("background", "#f8fbff")
-                .set("border", "1px solid #e0ecff")
+                .set("background", "#ffffff")
+                .set("border", "1px solid #e2e8f0")
                 .set("border-radius", "12px")
                 .set("padding", "12px")
                 .set("box-sizing", "border-box");
@@ -504,7 +460,7 @@ public class CommonGraphs {
         // Initialize chart data
         List<GraphDataStringValue> initialList =
                 materialService.getMaterialPriceTrackerInfo(
-                        chooseDifferent.getValue(),materialId
+                        chooseDifferent.getValue(), materialId
                 );
 
         // JavaScript chart initialization
@@ -534,27 +490,9 @@ public class CommonGraphs {
                 borderColor: "#4169e1",
                 borderWidth: 3,
 
-                backgroundColor: (context) => {
-                    const chart = context.chart;
-                    const {ctx, chartArea} = chart;
+                backgroundColor: "transparent",
 
-                    if (!chartArea) return "rgba(65, 105, 225, 0.14)";
-
-                    const gradient = ctx.createLinearGradient(
-                        0,
-                        chartArea.top,
-                        0,
-                        chartArea.bottom
-                    );
-
-                    gradient.addColorStop(0, "rgba(65, 105, 225, 0.28)");
-                    gradient.addColorStop(0.7, "rgba(65, 105, 225, 0.08)");
-                    gradient.addColorStop(1, "rgba(255, 255, 255, 0.0)");
-
-                    return gradient;
-                },
-
-                fill: true,
+                fill: false,
                 tension: 0.35,
                 pointRadius: 3.5,
                 pointHoverRadius: 7,
@@ -612,7 +550,7 @@ public class CommonGraphs {
                     backgroundColor: "#ffffff",
                     titleColor: "#1e40af",
                     bodyColor: "#0f172a",
-                    borderColor: "#bfdbfe",
+                    borderColor: "#e2e8f0",
                     borderWidth: 1,
                     padding: 12,
                     cornerRadius: 10,
@@ -656,7 +594,7 @@ public class CommonGraphs {
                     beginAtZero: false,
 
                     grid: {
-                        color: "rgba(65, 105, 225, 0.10)",
+                        color: "rgba(148, 163, 184, 0.18)",
                         drawBorder: false
                     },
 
@@ -742,15 +680,14 @@ public class CommonGraphs {
 
                     item.style.padding = "12px 16px";
                     item.style.borderRadius = "12px";
-                    item.style.background = "#f8fbff";
-                    item.style.border = "1px solid #dbeafe";
-                    item.style.borderLeft = "4px solid #4169e1";
+                    item.style.background = "#ffffff";
+                    item.style.border = "1px solid #e2e8f0";
 
                     const label = document.createElement("div");
                     label.textContent = card.label;
                     label.style.fontSize = "12px";
                     label.style.fontWeight = "600";
-                    label.style.color = "#4169e1";
+                    label.style.color = "#475569";
                     label.style.marginBottom = "4px";
 
                     const value = document.createElement("div");
@@ -801,7 +738,6 @@ public class CommonGraphs {
 
         return chartDiv;
     }
-
 
 
 

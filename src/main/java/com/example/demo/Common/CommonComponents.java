@@ -9,6 +9,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.*;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -39,6 +40,20 @@ public class CommonComponents {
 
     // components like icons images buttonns spans ect
 
+
+
+    public void dialogCloseButton(Dialog dialog){
+
+        Button closeButton = new Button("Close");
+        closeButton.addThemeVariants(ButtonVariant.PRIMARY);
+
+        closeButton.addClickListener(e->{
+           dialog.close();
+        });
+
+        dialog.getFooter().add(closeButton);
+
+    }
 
     public Hr lineCrafter(String width){
         Hr hr = new Hr();

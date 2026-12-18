@@ -334,7 +334,12 @@ public class ClientMainLayout extends AppLayout {
 
     public Image logo(){
 
-        Image image = commonComponents.imageCrafter("No_picture.png","50px","50px","5px");
+        Image image = commonComponents.imageCrafter("CompanyLogo.png","170px","75px","5px");
+        image.getStyle().set("cursor", "pointer");
+
+        image.addClickListener(e->{
+           UI.getCurrent().navigate("ClientFrontPage");
+        });
 
         return image;
 

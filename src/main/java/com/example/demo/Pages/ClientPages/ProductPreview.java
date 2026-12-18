@@ -15,6 +15,7 @@ import com.example.demo.Pages.ClientPages.Components.ProductUI;
 import com.example.demo.Services.Products.ProductService;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -428,10 +429,10 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
         VerticalLayout left = new VerticalLayout();
         left.setWidth("800px");
         left.add(
-                commonComponents.spanCrafterWordNoHide("Description","stat-value"),
+                commonComponents.spanCrafterWordNoHide("Product description","activityFeed-name"),
                 description,
                 commonComponents.lineCrafter("100%"),
-                commonComponents.spanCrafterWordNoHide("Materials","stat-value"),
+                commonComponents.spanCrafterWordNoHide("Materials used in " + product.getProductName(),"activityFeed-name"),
                 materialHolder
 
         );
@@ -474,35 +475,56 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
         // show materials
         for(var material : materials){
 
-            String main = "No_picture.png";
+            Dialog materialStats = new Dialog();
+            materialStats.setWidth("500px");
+            materialStats.getHeader().add(commonComponents.spanCrafter(material.getMaterials().getMaterialName(),"activityFeed-name"));
+            commonComponents.dialogCloseButton(materialStats);
 
-            for(var imgs : material.getMaterials().getImages()) {
-
-
-
-                if(imgs.getImageLogic().equals(ImageLogic.Main)) {
-
-
-                    main = imgs.getImageUrl();
+            HorizontalLayout dialogFirst = new HorizontalLayout();
+            dialogFirst.setWidthFull();
 
 
-                }
+            dialogFirst.add(
+                    commonComponents.imageCrafter(common.extractMainImage(null,material.getMaterials().getImages()), "150px", "150px", "5%"),
+                    commonComponents.spanCrafterWordNoHide(material.getMaterials().getDescription(), "stat-example")
 
-            }
+            );
+
+            VerticalLayout v = new VerticalLayout();
+            v.setPadding(false);
+            v.add(
+                    commonComponents.spanCrafter("Material description","stat-example-bold"),
+                    dialogFirst,
+                    commonComponents.spanCrafter("Material care instructions","stat-example-bold"),
+                    commonComponents.spanCrafterWordNoHide(material.getMaterials().getCareInstructions(), "stat-example"),
+                    commonComponents.spanCrafter("Material common information","stat-example-bold"),
+                    productUI.colorTemplates(material.getMaterials().getMaterialColor(),"35px"),
+                    commonComponents.spanCrafter("Material texture " + material.getMaterials().getMaterialTextures().getDisplayName(), "stat-example"),
+                    commonComponents.spanCrafter("Material grain patern " + material.getMaterials().getMaterialGrainPatterns().getDisplayName(), "stat-example")
+            );
+
+            materialStats.add(
+                    v
+            );
+
+
             VerticalLayout st = new VerticalLayout();
-            Tooltip tooltip = Tooltip.forComponent(st);
-            tooltip.setText(material.getMaterials().getDescription());
             st.setWidth("150px");
             st.setAlignItems(Alignment.CENTER);
-            st.addClassName("island");
+            st.addClassName("island-hover");
             st.add(
-                    commonComponents.imageCrafter(main, "50px", "50px", "50%"),
+                    commonComponents.imageCrafter(common.extractMainImage(null,material.getMaterials().getImages()), "50px", "50px", "50%"),
                     commonComponents.spanCrafterWordNoHide(material.getMaterials().getMaterialName(), "stat-example")
             );
 
             materialHolder.add(
                     st
             );
+
+
+            st.addClickListener(e->{
+                materialStats.open();
+            });
 
 
         }
