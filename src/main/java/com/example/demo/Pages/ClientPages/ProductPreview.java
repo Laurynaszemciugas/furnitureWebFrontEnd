@@ -2,6 +2,7 @@ package com.example.demo.Pages.ClientPages;
 
 import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
+import com.example.demo.Common.Logic.CommonGraphs;
 import com.example.demo.Common.ReviewCrafter;
 import com.example.demo.DTOS.BreadCrums.BreadCrumsDto;
 import com.example.demo.DTOS.Client.AddNewReviewProduct;
@@ -11,14 +12,9 @@ import com.example.demo.Enums.ImageLogic;
 import com.example.demo.Enums.SpecTypes;
 import com.example.demo.MainLayouts.Client.ClientMainLayout;
 import com.example.demo.Pages.ClientPages.Components.ProductUI;
-import com.example.demo.Services.Orders.OrdersService;
 import com.example.demo.Services.Products.ProductService;
-import com.vaadin.copilot.shaded.checkerframework.checker.units.qual.C;
-import com.vaadin.flow.component.Text;
-import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -27,16 +23,12 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.Scroller;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.shared.Tooltip;
-import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.TabSheet;
-import com.vaadin.flow.component.tabs.Tabs;
 import com.vaadin.flow.component.textfield.IntegerField;
-import com.vaadin.flow.dom.Style;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.Route;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Route(value = "ProductPreview/:item" , layout = ClientMainLayout.class)
@@ -73,11 +65,14 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
 
     HorizontalLayout selected;
 
-    public ProductPreview(CommonComponents commonComponents, Common common, ProductService productService,ProductUI productUI) {
+    CommonGraphs commonGraphs;
+
+    public ProductPreview(CommonComponents commonComponents, Common common, ProductService productService,ProductUI productUI,CommonGraphs commonGraphs) {
         this.commonComponents = commonComponents;
         this.common = common;
         this.productService = productService;
         this.productUI = productUI;
+        this.commonGraphs = commonGraphs;
 
 
         this.reviewCrafter = new ReviewCrafter(commonComponents,common,productService);
@@ -227,7 +222,11 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
 
         tabSheet.add("Specification", specifications());
 
+        tabSheet.add("Price analytics", commonGraphs.productPriceTracker(productId,multiVariantId == null ? -99L : multiVariantId));
+
         tabSheet.add("Reviews", reviewMemory);
+
+
 
         tabSheet.setWidthFull();
 

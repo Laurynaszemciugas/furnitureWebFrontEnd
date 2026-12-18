@@ -2,6 +2,7 @@ package com.example.demo.Pages.Material.Page.Components;
 
 import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
+import com.example.demo.Common.Logic.CommonGraphs;
 import com.example.demo.Common.Logic.InternetScraper.Scraper;
 import com.example.demo.Common.Logic.InternetScraper.DisplayScrapedData;
 import com.example.demo.Common.Paganation;
@@ -44,6 +45,7 @@ public class MaterialGrid {
     Common common;
 
     MaterialService materialService;
+    CommonGraphs commonGraphs;
 
 
     DisplayScrapedData view;
@@ -67,13 +69,14 @@ public class MaterialGrid {
     Paganation paganation;
     MaterialViewOnProductUsageFilter filterData = new MaterialViewOnProductUsageFilter();
 
-    public MaterialGrid(CommonComponents commonComponents, Common common, MaterialService materialService, DisplayScrapedData view, Scraper scraper) {
+    public MaterialGrid(CommonComponents commonComponents, Common common, MaterialService materialService, DisplayScrapedData view, Scraper scraper,CommonGraphs commonGraphs) {
         this.commonComponents = commonComponents;
         this.common = common;
         this.materialService = materialService;
 
         this.view = view;
         this.scraper = scraper;
+        this.commonGraphs = commonGraphs;
 
         this.paganation = new Paganation();
 
@@ -497,6 +500,17 @@ public class MaterialGrid {
                 viewStockHistory(e);
             });
 
+            HorizontalLayout priceTracker = quickActionCrafter(VaadinIcon.CHART_LINE,"Price analytics","Track all price changes of the material");
+            priceTracker.addClickListener(bt->{
+                Dialog dialog1 = new Dialog();
+                dialog1.setWidth("1200px");
+                dialog1.add(
+                        commonGraphs.materialPriceTracker(e.getId())
+
+                );
+                dialog1.open();
+            });
+
 
 
             HorizontalLayout deleteMaterial = actions(VaadinIcon.TRASH,"Delete material","Remove from the system 'If possible'","RED");
@@ -535,6 +549,7 @@ public class MaterialGrid {
                     searchOnline,
                     viewRelatedProducts,
                     viewStockHistory,
+                    priceTracker,
                     deleteMaterial
 
             );

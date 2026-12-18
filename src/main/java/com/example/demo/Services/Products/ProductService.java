@@ -6,11 +6,13 @@ import com.example.demo.DTOS.Client.CategoryDisplay;
 import com.example.demo.DTOS.Client.ClientCategorys;
 import com.example.demo.DTOS.Client.ProductsClients;
 import com.example.demo.DTOS.Common.GraphDataLongValue;
+import com.example.demo.DTOS.Common.GraphDataStringValue;
 import com.example.demo.DTOS.Common.MiniStatHolder;
 import com.example.demo.DTOS.Error.ErrorResponse;
 import com.example.demo.Entity.Product;
 import com.example.demo.Entity.ProductJoin.UserFavoriteProducts;
 import com.example.demo.Enums.Category;
+import com.example.demo.Enums.PriceGraphType;
 import com.example.demo.FilterDTO.Client.ClientProductsFilter;
 import com.example.demo.FilterDTO.Prodcut.ProductFilterHolder;
 import com.example.demo.DTOS.Orders.OrderAddProducts;
@@ -227,7 +229,10 @@ public class ProductService {
                 httpCallLogic.HttpCall("product/removeAllHeart", HttpMethod.GET, null , ErrorResponse.class,false),null,success,true);
     }
 
-
+    @SneakyThrows
+    public List<GraphDataStringValue> getProductPriceTrackerInfo(PriceGraphType priceGraphType, Long productId, Long multiVariantId){
+        return Arrays.stream(httpCallLogic.HttpCall("product/getProductPriceTrackerInfo", HttpMethod.GET, String.format("%s/%d/%d",priceGraphType,productId,multiVariantId) , GraphDataStringValue[].class,true)).toList();
+    }
 
 
 

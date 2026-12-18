@@ -4,6 +4,7 @@ import com.example.demo.Common.Logic.HttpCallLogic;
 import com.example.demo.Common.Logic.Material.MaterialDeactivateConfirmation;
 import com.example.demo.DTOS.ComboBoxMaterial;
 import com.example.demo.DTOS.Common.GraphDataDateValue;
+import com.example.demo.DTOS.Common.GraphDataStringValue;
 import com.example.demo.DTOS.Common.MiniStatHolder;
 import com.example.demo.DTOS.Material.MaterialConfirmationToRemove;
 import com.example.demo.Entity.Materials;
@@ -11,6 +12,7 @@ import com.example.demo.DTOS.DashBoard.DashBoardMaterialStock;
 import com.example.demo.DTOS.DashBoard.DashBoardMaterialUsageInfo;
 import com.example.demo.DTOS.DashBoard.MaterialLowNo;
 import com.example.demo.DTOS.Error.ErrorResponse;
+import com.example.demo.Enums.PriceGraphType;
 import com.example.demo.FilterDTO.Material.MaterialViewOnProductUsageFilter;
 import com.example.demo.DTOS.Material.MaterialBriefDto;
 import com.example.demo.FilterDTO.Material.MaterialFilterHolder;
@@ -251,6 +253,14 @@ public class MaterialService {
         return Arrays.stream(httpCallLogic.HttpCall("material/getMaterialLowNoStock", HttpMethod.GET,null, MaterialLowNo[].class,false)).toList();
 
     }
+
+    @SneakyThrows
+    public List<GraphDataStringValue> getMaterialPriceTrackerInfo(PriceGraphType priceGraphType,Long materialId){
+        return Arrays.stream(httpCallLogic.HttpCall("material/getMaterialPriceTrackerInfo", HttpMethod.GET, String.format("%s/%d",priceGraphType,materialId) , GraphDataStringValue[].class,true)).toList();
+    }
+
+
+
 
 
 

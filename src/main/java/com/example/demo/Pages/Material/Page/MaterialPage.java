@@ -3,6 +3,7 @@ package com.example.demo.Pages.Material.Page;
 import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
 import com.example.demo.Common.CurrentFilterDisplay;
+import com.example.demo.Common.Logic.CommonGraphs;
 import com.example.demo.Common.Logic.InternetScraper.Scraper;
 import com.example.demo.Common.Logic.InternetScraper.DisplayScrapedData;
 import com.example.demo.Common.Logic.SessionCrafter;
@@ -45,6 +46,8 @@ public class MaterialPage extends VerticalLayout implements BeforeEnterObserver 
     MaterialService materialService;
     CurrentFilterDisplay currentFilterDisplay;
 
+    CommonGraphs commonGraphs;
+
     SessionCrafter sessionCrafter;
 
     MaterialFilterHolder filterData = new MaterialFilterHolder();
@@ -56,7 +59,7 @@ public class MaterialPage extends VerticalLayout implements BeforeEnterObserver 
     Scraper scraper;
     DisplayScrapedData view;
 
-    public MaterialPage(CommonComponents commonComponents, Common common,MaterialService materialService,Scraper scraper,ScraperService scraperService) {
+    public MaterialPage(CommonComponents commonComponents, Common common,MaterialService materialService,Scraper scraper,ScraperService scraperService,CommonGraphs commonGraphs) {
         this.commonComponents = commonComponents;
         this.common = common;
         this.paganation = new Paganation();
@@ -69,7 +72,8 @@ public class MaterialPage extends VerticalLayout implements BeforeEnterObserver 
         this.scraper = scraper;
         this.view = new DisplayScrapedData(scraper,commonComponents,common,scraperService);
 
-        this.materialGrid = new MaterialGrid(commonComponents,common,materialService,view,scraper);
+        this.commonGraphs = commonGraphs;
+        this.materialGrid = new MaterialGrid(commonComponents,common,materialService,view,scraper,commonGraphs);
         this.materialBriefExplanations = new MaterialBriefExplanations(commonComponents,common);
         this.materialService = materialService;
         this.currentFilterDisplay = new CurrentFilterDisplay(commonComponents,common);
