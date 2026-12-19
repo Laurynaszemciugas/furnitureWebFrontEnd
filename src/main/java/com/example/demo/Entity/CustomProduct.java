@@ -3,6 +3,7 @@ package com.example.demo.Entity;
 import com.example.demo.Entity.ProductJoin.ProductFinishSteps;
 import com.example.demo.Entity.ProductJoin.ProductMaterials;
 import com.example.demo.Enums.MaterialType;
+import com.example.demo.Enums.Stock;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -33,6 +34,10 @@ public class CustomProduct {
     private Double depth;
 
     private Double price;
+
+    private Stock stock;
+    private Long stockQuantity;
+    private Long lowStockThreshold;
 
 
     private List<ProductImageData> images = new ArrayList<>();

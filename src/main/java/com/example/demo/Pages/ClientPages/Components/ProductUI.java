@@ -272,15 +272,17 @@ public class ProductUI {
 
 
 
-                Span multiPrice;
+                HorizontalLayout multiPrice = new HorizontalLayout();
+
 
                 if(multiVariantPrices.size() > 1){
-                    multiPrice = commonComponents.spanCrafterWordNoHide( String.format("%.2f€ - %.2f€",multiVariantPrices.get(multiVariantPrices.size()-1),multiVariantPrices.get(0)) ,"product-price");
+                    multiPrice.add(commonComponents.spanCrafterWordNoHide( String.format("%.2f€ - %.2f€",multiVariantPrices.get(multiVariantPrices.size()-1),multiVariantPrices.get(0)) ,"product-price"));
                 }
                 else{
-                    multiPrice = commonComponents.spanCrafterWordNoHide(String.format("%.2f€",multiVariantPrices.get(0)) ,"product-price");
+                    multiPrice.add(
+                            priceLayout(multiVariantDiscounts.get(0),multiVariantPrices.get(0),"product-price",false,false)
+                    );
                 }
-
 
                 VerticalLayout allData = new VerticalLayout();
 
@@ -496,7 +498,7 @@ public class ProductUI {
                     category
             );
 
-            Button addToCart = addToCartNormal();
+            Button addToCart = addToCartNormal("100%");
             addToCart.addClickListener(e->{
 
                 Cart cart = new Cart();
@@ -558,13 +560,14 @@ public class ProductUI {
 
     }
 
-    public Button addToCartNormal(){
+    public Button addToCartNormal(String width){
 
         HorizontalLayout h = new HorizontalLayout();
         h.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
 
         Button button = new Button("Add to cart", VaadinIcon.CART.create());
         button.getStyle().setBottom("10px");
+        button.setWidth(width);
 
         button.addThemeVariants(ButtonVariant.PRIMARY);
 

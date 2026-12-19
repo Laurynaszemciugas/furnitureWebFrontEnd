@@ -3,6 +3,7 @@ package com.example.demo.Pages.Products.Page;
 import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
 import com.example.demo.Common.CurrentFilterDisplay;
+import com.example.demo.Common.Logic.ObjectConverter;
 import com.example.demo.Common.Logic.SessionCrafter;
 import com.example.demo.FilterDTO.Prodcut.ProductFilterHolder;
 import com.example.demo.DTOS.Products.ProductFeedModel;
@@ -42,6 +43,8 @@ public class ProductsPage extends VerticalLayout implements BeforeEnterObserver 
 
     MaterialService materialService;
 
+    ObjectConverter objectConverter;
+
     // all stuff that make this page
     ProductPageBriefExplanation productPageBriefExplanation;
     ProductPageFilters productPageFilters;
@@ -75,7 +78,8 @@ public class ProductsPage extends VerticalLayout implements BeforeEnterObserver 
                         ProductService productService,
                         CommonService commonService,
                         ProductUI productUI,
-                        MaterialService materialService) {
+                        MaterialService materialService,
+                        ObjectConverter objectConverter) {
 
         this.sessionCrafter = new SessionCrafter();
 
@@ -87,7 +91,8 @@ public class ProductsPage extends VerticalLayout implements BeforeEnterObserver 
         this.productService = productService;
         this.commonService = commonService;
         this.materialService = materialService;
-        this.productPageBriefExplanation = new ProductPageBriefExplanation(commonComponents,common);
+        this.objectConverter = objectConverter;
+        this.productPageBriefExplanation = new ProductPageBriefExplanation(commonComponents,common,productService,materialService,objectConverter);
         this.productPageFilters = new ProductPageFilters(commonComponents,common,materialService);
         this.productPageProductFeed = new ProductPageProductFeed(commonComponents,common,productService,productUI);
         this.productPageMiniStat = new ProductPageMiniStats(commonComponents,common);

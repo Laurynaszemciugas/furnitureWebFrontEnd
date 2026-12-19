@@ -517,6 +517,204 @@ public class OrderAddProductListAddRemove {
     }
 
 
+
+
+
+
+
+    public void addNewCustomProduct(){
+
+
+        Dialog dialog = new Dialog("Custom product");
+        dialog.setWidth("1000px");
+        dialog.setHeight("600px");
+
+        VerticalLayout main = new VerticalLayout();
+        main.setPadding(false);
+
+        TextField productName = new TextField("Product name");
+        productName.setWidthFull();
+
+        TextArea productDescription = new TextArea("Product description");
+        productDescription.setWidthFull();
+        productDescription.setHeight("100px");
+
+
+        NumberField widthOfTheProduct = new NumberField("Width");
+        NumberField heightOfTheProduct = new NumberField("Height");
+        NumberField depthOfTheProduct = new NumberField("depth");
+
+
+
+        ComboBox<MaterialType> materialTypeComboBox = new ComboBox<>("Finish type");
+        materialTypeComboBox.setItems(MaterialType.values());
+        materialTypeComboBox.setItemLabelGenerator(MaterialType::getDisplayName);
+
+        TextField color = new TextField("Color");
+
+        IntegerField quantity = new IntegerField("Quantity");
+
+        NumberField price = new NumberField("Unit price");
+
+
+        Button createCustomProduct = new Button("Create Custom product");
+
+        // new image setter
+        productEditImage.setListConsumer(e->{
+            customProductExamples.clear();
+            customProductExamples = e;
+        });
+
+
+
+        Button addNewStep  = commonComponents.buttonThemeAndIcon("Add Step",null, ButtonVariant.PRIMARY, VaadinIcon.PLUS,"White");
+
+        addNewStep.addClickListener(e->{
+
+            listStepsToPrepares.add(new ListStepsToPrepare(
+                    null,
+                    Long.valueOf(listStepsToPrepares.size()+1),
+                    materialAndDetails.specName(""),
+                    materialAndDetails.specDescription("")));
+            grids.updateStepGrid(listStepsToPrepares,listStepsToPrepareGrid);
+
+        });
+
+
+        grids.setPrice(e->{
+            totalMaterialCost.setText("Total material cost - " + e + " Eur");
+        });
+
+
+        createCustomProduct.addClickListener(e->{
+
+
+
+
+            List<ProductMaterials> productMaterialsList = new ArrayList<>();
+
+            for(var s : materialInfoList){
+                ProductMaterials productMaterials = new ProductMaterials();
+
+                Materials materials = new Materials();
+                materials.setId(s.getId());
+                materials.setInStock(s.getInStock());
+                productMaterials.setMaterials(materials);
+
+
+
+                productMaterials.setAmountUsed(s.getAmountTaken());
+                productMaterials.setNameForRefrence(s.getMaterialName());
+                productMaterials.setUnitPrice(s.getUnitPrice());
+                productMaterialsList.add(productMaterials);
+            }
+
+
+            List<ProductFinishSteps> productFinishStepsList = new ArrayList<>();
+
+            for(var s : listStepsToPrepares){
+                ProductFinishSteps productFinishSteps = new ProductFinishSteps();
+                productFinishSteps.setId(s.getId());
+                productFinishSteps.setStepId(s.getStep());
+                productFinishSteps.setStepName(s.getStepName().getValue());
+                productFinishSteps.setStepDescription(s.getStepDescription().getValue());
+                productFinishStepsList.add(productFinishSteps);
+            }
+
+            List<ProductImageData> imageDataList = new ArrayList<>();
+
+            for(var s : customProductExamples){
+                ProductImageData productImageData = new ProductImageData();
+                productImageData.setUuId(s.getUuId());
+                productImageData.setImageName(s.getImageName());
+                productImageData.setImageType(s.getImageType());
+                productImageData.setImageLogic(s.getImageLogic());
+                productImageData.setImageData(s.getImageData());
+                imageDataList.add(productImageData);
+            }
+
+
+
+//            selectedProducts.add(orderAddProducts);
+//            updateGrid(orderItems, selectedProducts);
+//            calculateTotal(selectedProducts);
+
+
+
+
+
+                CustomProduct customProduct = new CustomProduct();
+                customProduct.setId(null);
+                customProduct.setColor(color.getValue());
+                customProduct.setMaterialType(materialTypeComboBox.getValue());
+                customProduct.setProductName(productName.getValue());
+                customProduct.setProductDescription(productDescription.getValue());
+                customProduct.setNotes("NOTE");
+                customProduct.setWidth(widthOfTheProduct.getValue());
+                customProduct.setHeight(heightOfTheProduct.getValue());
+                customProduct.setDepth(depthOfTheProduct.getValue());
+                customProduct.setPrice(price.getValue());
+                customProduct.setImages(imageDataList);
+                customProduct.setMaterials(productMaterialsList);
+                customProduct.setProductFinishSteps(productFinishStepsList);
+
+
+               productService.addNewCustomProduct(customProduct);
+
+
+
+
+
+
+
+
+        });
+
+
+
+
+
+
+        main.add(
+                productName,
+                productDescription,
+                widthOfTheProduct,
+                heightOfTheProduct,
+                depthOfTheProduct,
+                materialTypeComboBox,
+                colorSelector.colorSelector(color),
+                quantity,
+                price,
+                productEditImage.images(customProductExamples),
+                productEditImage.uploadStuff(),
+                grids.preparationSteps(listStepsToPrepares,listStepsToPrepareGrid),
+                addNewStep,
+                grids.materialGridCrafter(productFeedModelGrid,materialInfoList,addNewMaterial),
+                totalMaterialCost,
+                addNewMaterial,
+                createCustomProduct
+        );
+
+        dialog.add(
+                main
+        );
+
+
+
+        dialog.open();
+    }
+
+
+
+
+
+
+
+
+
+
+
+
     public void loadNewData(){
         grids.setConsumer(e->{
             MaterialInfo materials = materialService.getMaterialInfoAccordingToId(e,null);

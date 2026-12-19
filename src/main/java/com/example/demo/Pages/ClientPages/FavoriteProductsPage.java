@@ -140,13 +140,20 @@ public class FavoriteProductsPage  extends VerticalLayout implements BeforeEnter
         h.setJustifyContentMode(JustifyContentMode.BETWEEN);
 
         Button clearAllWhiteListedProducts = new Button("Clear whitelist");
-        clearAllWhiteListedProducts.addThemeVariants(ButtonVariant.TERTIARY);
+        clearAllWhiteListedProducts.addThemeVariants(ButtonVariant.PRIMARY);
 
         clearAllWhiteListedProducts.addClickListener(e->{
-           productService.removeAllHeart();
-            List<UserFavoriteProducts> userFavoriteProducts = productService.getUserFavoriteProducts();
-            sessionCrafter.createSession("likedProducts",userFavoriteProducts);
-            common.reloadPage();
+
+            common.deleteConfirmation("Entire whitelist deletion");
+
+            common.setBooleanConsumer(canDelete->{
+                productService.removeAllHeart();
+                List<UserFavoriteProducts> userFavoriteProducts = productService.getUserFavoriteProducts();
+                sessionCrafter.createSession("likedProducts",userFavoriteProducts);
+                common.reloadPage();
+            });
+
+
 
         });
 

@@ -26,6 +26,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.tabs.TabSheet;
 import com.vaadin.flow.component.textfield.IntegerField;
+import com.vaadin.flow.dom.Style;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.Route;
@@ -477,30 +478,58 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
 
             Dialog materialStats = new Dialog();
             materialStats.setWidth("500px");
-            materialStats.getHeader().add(commonComponents.spanCrafter(material.getMaterials().getMaterialName(),"activityFeed-name"));
+            materialStats.getHeader().add(commonComponents.spanCrafter(material.getMaterials().getMaterialName(),"stat-value"));
             commonComponents.dialogCloseButton(materialStats);
 
             HorizontalLayout dialogFirst = new HorizontalLayout();
             dialogFirst.setWidthFull();
 
+            VerticalLayout careDescriptionHolder = new VerticalLayout();
+            careDescriptionHolder.setPadding(false);
+
+            careDescriptionHolder.add(
+                    commonComponents.spanCrafter("Material description","activityFeed-name"),
+                    commonComponents.spanCrafter(material.getMaterials().getDescription(),"stat-example"),
+                    commonComponents.spanCrafter("Material care instructions","activityFeed-name"),
+                    commonComponents.spanCrafterWordNoHide(material.getMaterials().getCareInstructions(), "stat-example")
+
+            );
+
 
             dialogFirst.add(
                     commonComponents.imageCrafter(common.extractMainImage(null,material.getMaterials().getImages()), "150px", "150px", "5%"),
-                    commonComponents.spanCrafterWordNoHide(material.getMaterials().getDescription(), "stat-example")
+                    careDescriptionHolder
 
             );
+
+
+
+
+            HorizontalLayout chate = new HorizontalLayout();
+            chate.setWidthFull();
+
+            VerticalLayout v1 = new VerticalLayout(commonComponents.spanCrafter("Color","stat-example-bold"), productUI.colorTemplates(material.getMaterials().getMaterialColor(),"35px"));
+            v1.addClassName("island");
+            VerticalLayout v2 = new VerticalLayout(commonComponents.spanCrafter("Texture","stat-example-bold"),  commonComponents.spanCrafter(material.getMaterials().getMaterialTextures().getDisplayName(), "stat-example"));
+            v2.addClassName("island");
+            VerticalLayout v3 = new VerticalLayout(commonComponents.spanCrafter("Grain patern","stat-example-bold"), commonComponents.spanCrafter(material.getMaterials().getMaterialGrainPatterns().getDisplayName(), "stat-example"));
+            v3.addClassName("island");
+
+
+            chate.add(
+                    v1,
+                    v2,
+                    v3
+            );
+
+
+
 
             VerticalLayout v = new VerticalLayout();
             v.setPadding(false);
             v.add(
-                    commonComponents.spanCrafter("Material description","stat-example-bold"),
                     dialogFirst,
-                    commonComponents.spanCrafter("Material care instructions","stat-example-bold"),
-                    commonComponents.spanCrafterWordNoHide(material.getMaterials().getCareInstructions(), "stat-example"),
-                    commonComponents.spanCrafter("Material common information","stat-example-bold"),
-                    productUI.colorTemplates(material.getMaterials().getMaterialColor(),"35px"),
-                    commonComponents.spanCrafter("Material texture " + material.getMaterials().getMaterialTextures().getDisplayName(), "stat-example"),
-                    commonComponents.spanCrafter("Material grain patern " + material.getMaterials().getMaterialGrainPatterns().getDisplayName(), "stat-example")
+                    chate
             );
 
             materialStats.add(
@@ -553,6 +582,7 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
 
 
         VerticalLayout right = productInfo;
+        right.getStyle().setPosition(Style.Position.RELATIVE);
         right.addClassName("island");
         right.setWidth("800px");
 
@@ -581,8 +611,10 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
 
     public void loadInfo(Long id){
 
-
         productInfo.removeAll();
+        productInfo.add(
+                productUI.addToWhiteList(false,false,product.getId(),true)
+        );
 
         //get all starts of this product
         Double totalStars = 0.0;
@@ -768,33 +800,27 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
     public VerticalLayout addToCardWhiteList(){
 
         VerticalLayout buttonsHolder = new VerticalLayout();
-        buttonsHolder.setSpacing(false);
         buttonsHolder.setJustifyContentMode(JustifyContentMode.CENTER);
 
 
 
         IntegerField amount = new IntegerField("Amount");
-        amount.setWidth("75%");
+        amount.setWidth("100%");
         amount.setValue(1);
         amount.setStepButtonsVisible(true);
         amount.setMin(1);
         amount.setMax(99);
 
-        Button addToCart = new Button("Add to cart", VaadinIcon.CART.create());
-        addToCart.setWidth("75%");
-        addToCart.addThemeVariants(ButtonVariant.PRIMARY);
+        Button addToCart = productUI.addToCartNormal("100%");
 
 
-        Button whiteList = new Button("Whitelist", VaadinIcon.HEART.create());
-        whiteList.setWidth("75%");
+
 
 
 
         buttonsHolder.add(
                 amount,
-            addToCart,
-                whiteList
-        );
+            addToCart);
 
 
 

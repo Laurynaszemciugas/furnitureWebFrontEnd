@@ -9,6 +9,7 @@ import com.example.demo.DTOS.Common.GraphDataLongValue;
 import com.example.demo.DTOS.Common.GraphDataStringValue;
 import com.example.demo.DTOS.Common.MiniStatHolder;
 import com.example.demo.DTOS.Error.ErrorResponse;
+import com.example.demo.Entity.CustomProduct;
 import com.example.demo.Entity.Product;
 import com.example.demo.Entity.ProductJoin.UserFavoriteProducts;
 import com.example.demo.Enums.Category;
@@ -25,7 +26,10 @@ import com.example.demo.Pages.Reports.ReportsPages.ProductReportpPage.DTO.Produc
 import lombok.Setter;
 import lombok.SneakyThrows;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -233,6 +237,13 @@ public class ProductService {
     public List<GraphDataStringValue> getProductPriceTrackerInfo(PriceGraphType priceGraphType, Long productId, Long multiVariantId){
         return Arrays.stream(httpCallLogic.HttpCall("product/getProductPriceTrackerInfo", HttpMethod.GET, String.format("%s/%d/%d",priceGraphType,productId,multiVariantId) , GraphDataStringValue[].class,true)).toList();
     }
+
+    @SneakyThrows
+    public void addNewCustomProduct(CustomProduct customProduct){
+        httpCallLogic.checkResponse(
+                httpCallLogic.HttpCall("product/addNewCustomProduct", HttpMethod.POST, customProduct , ErrorResponse.class,false),null,success,true);
+    }
+
 
 
 
