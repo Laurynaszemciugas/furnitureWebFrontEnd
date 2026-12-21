@@ -331,7 +331,7 @@ public class MainLayout extends AppLayout {
     });
 """);
 
-        Div Logo = new Div(new Span("Furniture CO"));
+        Div Logo = new Div(commonComponents.imageCrafter("CompanyLogo.png","150px","75px","5px"));
         Logo.getStyle()
                 .set("background-color", "#1F2A44")
                 .set("color", "white")

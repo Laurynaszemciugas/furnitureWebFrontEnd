@@ -1327,17 +1327,11 @@ public class AddNewMultiProduct extends VerticalLayout implements BeforeEnterObs
             totalMaterialCostHolder.add(
                     totalMaterialCost
             );
-            grids.setPrice(e->{
-                totalMaterialCost.setText("Total material cost - " + e + " Eur");
-                value = e;
-                if(!manualStock.getValue()) {
-                    materialCost.setValue(e);
-                }
-            });
+
 
             v.add(
                     commonComponents.spanCrafterWordNoHide("Required Materials","activityFeed-name"),
-                    grids.materialGridCrafter(productFeedModelGrid,materialInfoList,addNewMaterial),
+                    grids.materialGridCrafter(productFeedModelGrid,materialInfoList),
                     totalMaterialCostHolder,
                     addNewMaterial
 

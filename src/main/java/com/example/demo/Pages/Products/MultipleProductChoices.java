@@ -123,8 +123,6 @@ public class MultipleProductChoices extends VerticalLayout  {
     List<Tags> tagss = new ArrayList<>();
 
 
-    Button addNewMaterial = new Button();
-
     List<MaterialInfo> materialInfoList = new ArrayList<>();
 
     // send message that info is ready
@@ -195,6 +193,7 @@ public class MultipleProductChoices extends VerticalLayout  {
         bindFields();
 
 
+
         manualStock.addClassName("stat-example");
         totalMaterialCost = commonComponents.spanCrafter("Total material cost - 0.0 Eur","stat-example");
 
@@ -208,7 +207,6 @@ public class MultipleProductChoices extends VerticalLayout  {
         //getAiData();
 
 
-        addNewMaterial = commonComponents.buttonThemeAndIcon("Add Material",null, ButtonVariant.PRIMARY, VaadinIcon.PLUS,"White");
 
 
 
@@ -235,6 +233,8 @@ public class MultipleProductChoices extends VerticalLayout  {
         goBack = new Button("Cancel",e-> common.customNavigate("Products/1"));
 
         addNewVariant = commonComponents.normalThemeButtonNoNavigate("Add new variant", ButtonVariant.LUMO_PRIMARY);
+        addNewVariant.setIcon(VaadinIcon.PLUS.create());
+
 
         saveDate(addNewVariant);
 
@@ -1543,35 +1543,7 @@ public class MultipleProductChoices extends VerticalLayout  {
 
     public VerticalLayout requiredMaterials(){
 
-        VerticalLayout v = new VerticalLayout();
-        v.addClassName("island");
-
-        HorizontalLayout totalMaterialCostHolder = new HorizontalLayout();
-        totalMaterialCostHolder.setWidthFull();
-        totalMaterialCostHolder.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
-
-
-        totalMaterialCostHolder.add(
-                totalMaterialCost
-        );
-        grids.setPrice(e->{
-            totalMaterialCost.setText("Total material cost - " + e + " Eur");
-            value = e;
-            if(!manualStock.getValue()) {
-                materialCost.setValue(e);
-            }
-        });
-
-        v.add(
-                commonComponents.spanCrafterWordNoHide("Required Materials","activityFeed-name"),
-                grids.materialGridCrafter(productFeedModelGrid,materialInfoList,addNewMaterial),
-                totalMaterialCostHolder,
-                addNewMaterial
-
-
-        );
-
-        return v;
+        return grids.materialGridCrafter(productFeedModelGrid,materialInfoList);
     }
 
 

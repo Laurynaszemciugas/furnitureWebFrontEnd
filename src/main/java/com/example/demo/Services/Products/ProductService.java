@@ -94,6 +94,11 @@ public class ProductService {
         return Arrays.stream(httpCallLogic.HttpCall("product/getAllProductsAccordingToTheUser", HttpMethod.GET, null, Product[].class,false)).toList();
     }
 
+    @SneakyThrows
+    public List<CustomProduct> getAllCustomProductsAccordingToTheUser(){
+        return Arrays.stream(httpCallLogic.HttpCall("product/getAllCustomProductsAccordingToTheUser", HttpMethod.GET, null, CustomProduct[].class,false)).toList();
+    }
+
 
     @SneakyThrows
     public List<OrderAddProducts> getExisitingData(Long id){

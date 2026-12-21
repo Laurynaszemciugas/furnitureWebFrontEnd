@@ -18,7 +18,9 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.IntegerField;
+import com.vaadin.flow.component.textfield.TextField;
 import lombok.Setter;
 
 import java.util.ArrayList;
@@ -36,9 +38,10 @@ public class Grids {
     MaterialService materialService;
 
     Consumer<Long> consumer;
-    Consumer<Double> price;
 
     List<MaterialInfo> materialInfos = new ArrayList<>();
+
+    Span totalPrice = new Span("Total material cost - 0.0 Eur");
 
     // to stop the dublications
     Dialog dialog = new Dialog();
@@ -48,16 +51,28 @@ public class Grids {
         this.commonComponents = commonComponents;
         this.common = common;
         this.materialService = materialService;
+
+
+        totalPrice.addClassName("stat-example");
+
     }
 
 
 // grid crafters
 
-    public Grid<MaterialInfo> materialGridCrafter(Grid<MaterialInfo> productFeedModelGrid, List<MaterialInfo> listMaterialGrids, Button addNewMaterial){
+    public VerticalLayout materialGridCrafter(Grid<MaterialInfo> productFeedModelGrid, List<MaterialInfo> listMaterialGrids){
+
+        VerticalLayout v = new VerticalLayout();
+        v.addClassName("island");
+        v.setPadding(false);
+
 
         productFeedModelGrid.removeAllColumns();
 
         materialInfos = listMaterialGrids;
+
+        Button addNewMaterial = new Button("Add new material", VaadinIcon.PLUS.create());
+        addNewMaterial.addThemeVariants(ButtonVariant.PRIMARY);
 
         addNewMaterial.addClickListener(e->{
            callDialog(listMaterialGrids);
@@ -156,7 +171,23 @@ public class Grids {
 
         productFeedModelGrid.setHeight("600px");
 
-        return productFeedModelGrid;
+        HorizontalLayout h = new HorizontalLayout();
+        h.setAlignItems(FlexComponent.Alignment.CENTER);
+        h.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
+        h.setWidthFull();
+        h.add(
+                addNewMaterial,
+                totalPrice
+        );
+
+        v.add(
+                commonComponents.spanCrafter("Required Materials","activityFeed-name"),
+                productFeedModelGrid,
+                h
+
+        );
+
+        return v;
 
 
     }
@@ -265,7 +296,7 @@ public class Grids {
         for(var s : materialInfos){
             sum+= s.getUnitPrice()*s.getAmountTaken();
         }
-        price.accept(sum);
+        totalPrice.setText("Total material cost - " + sum + " Eur");
     }
 
     public Grid<ListExtraDetailsGrid> extraDetailsGridCrafter(List<ListExtraDetailsGrid> listExtraDetailsGrids,Grid<ListExtraDetailsGrid> extraDetailsGrid){

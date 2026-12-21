@@ -124,6 +124,7 @@ public class ProductEditImage {
 
     public HorizontalLayout images(List<CommonImagesData> commonImagesData) {
 
+        reset();
 
         //addImage();
         HorizontalLayout holder = new HorizontalLayout();

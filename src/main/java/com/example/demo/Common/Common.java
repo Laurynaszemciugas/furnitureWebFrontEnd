@@ -62,7 +62,12 @@ public class Common {
         if(productImage == null){
             for(var s : materialImage){
                 if(s.getImageLogic().equals(ImageLogic.Main)){
-                    mainImage = s.getImageUrl();
+                    if(s.getImageData() == null) {
+                        mainImage = s.getImageUrl();
+                    }
+                    else{
+                        mainImage = imageMaker(s.getImageData(),s.getImageType());
+                    }
                 }
             }
         }

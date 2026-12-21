@@ -112,7 +112,6 @@ public class ProductEditRightSideFields {
     List<Tags> tagss = new ArrayList<>();
 
 
-    Button addNewMaterial;
 
     List<MaterialInfo> materialInfoList = new ArrayList<>();
 
@@ -343,18 +342,6 @@ public class ProductEditRightSideFields {
             }
 
             });
-
-
-
-
-
-
-
-
-
-        addNewMaterial = commonComponents.buttonThemeAndIcon("Add Material",null, ButtonVariant.PRIMARY, VaadinIcon.PLUS,"White");
-
-
 
 
         addNewDetail = commonComponents.buttonThemeAndIcon("Add Detail",null, ButtonVariant.PRIMARY, VaadinIcon.PLUS,"White");
@@ -869,35 +856,11 @@ public class ProductEditRightSideFields {
 
     public VerticalLayout requiredMaterials(){
 
-        VerticalLayout v = new VerticalLayout();
-        v.addClassName("island");
-
-        HorizontalLayout totalMaterialCostHolder = new HorizontalLayout();
-        totalMaterialCostHolder.setWidthFull();
-        totalMaterialCostHolder.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
 
 
-        totalMaterialCostHolder.add(
-                totalMaterialCost
-        );
-        grids.setPrice(e->{
-            totalMaterialCost.setText("Total material cost - " + e + " Eur");
-            value = e;
-            if(!manualStock.getValue()) {
-                materialCost.setValue(e);
-            }
-        });
-
-        v.add(
-                commonComponents.spanCrafterWordNoHide("Required Materials","activityFeed-name"),
-                grids.materialGridCrafter(productFeedModelGrid,materialInfoList,addNewMaterial),
-                totalMaterialCostHolder,
-                addNewMaterial
 
 
-        );
-
-        return v;
+        return  grids.materialGridCrafter(productFeedModelGrid,materialInfoList);
     }
 
 
