@@ -41,6 +41,9 @@ public class DisplayAvailableOrders {
 
     public VerticalLayout availableOrders(List<EmployeeOrderProjection> list, boolean includeExtra){
 
+        System.out.println("ssssssssssssssssssssssssssssssssssssssssssssssssssssss");
+        System.out.println(list.size());
+
         VerticalLayout v = new VerticalLayout();
         v.setPadding(false);
         v.addClassName("animated-card");
@@ -185,13 +188,7 @@ public class DisplayAvailableOrders {
             viewDetails.addClickListener(ee->{
                 Orders orders = ordersService.getSelectedOrder(e.getId());
 
-                for(var s : orders.getProductsData()){
 
-                    System.out.println(s.getProduct().getProductName());
-                    for(var steps : s.getProduct().getSteps()){
-                        System.out.println(steps.getStepName());
-                    }
-                }
 
                 //openDetailsOfTheOrder(orders);
 

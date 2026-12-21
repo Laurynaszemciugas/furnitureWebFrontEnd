@@ -184,7 +184,7 @@ public class ActiveOrderUI {
                 v.add(activeOrderPreview(oldOrder.getPriority(),mainImageUrl,product.getProductMultiple().getProductName(),product.getProductMultiple().getSku(),product.getAmountOfProduct(),totalSteps,totalStepsCompleted,product.getOrderSteps(), product.getProductMultiple().getMaterials()));
 
             }
-            else{
+            if(product.getProductMultiple() == null && product.getProduct() != null){
 
                 String mainImageUrl = "No_picture.png";
 
@@ -207,6 +207,31 @@ public class ActiveOrderUI {
                 }
 
                 v.add(activeOrderPreview(oldOrder.getPriority(),mainImageUrl,product.getProduct().getProductName(),product.getProduct().getSku(),product.getAmountOfProduct(),totalSteps,totalStepsCompleted,product.getOrderSteps(), product.getProduct().getMaterials()));
+
+            }
+            if(product.getCustomProduct() != null){
+
+                String mainImageUrl = "No_picture.png";
+
+                Long totalSteps = 0L;
+                Long totalStepsCompleted = 0L;
+
+                for(var images : product.getCustomProduct().getImages()){
+                    if(images.getImageLogic().equals(ImageLogic.Main)){
+                        mainImageUrl = images.getImageUrl();
+                    }
+                }
+
+
+
+                for(var steps : product.getOrderSteps()){
+
+                    totalSteps += steps.getStepsNeeded();
+                    totalStepsCompleted += steps.getStepsCompleted();
+
+                }
+
+                v.add(activeOrderPreview(oldOrder.getPriority(),mainImageUrl,product.getCustomProduct().getProductName(),"Custom product",product.getAmountOfProduct(),totalSteps,totalStepsCompleted,product.getOrderSteps(), product.getCustomProduct().getMaterials()));
 
             }
 
@@ -253,7 +278,7 @@ public class ActiveOrderUI {
 
                 }
 
-                else{
+                if(product.getProductMultiple() == null && product.getProduct() != null){
 
                     String mainImageUrl = "No_picture.png";
 
@@ -276,6 +301,32 @@ public class ActiveOrderUI {
                     }
 
                     v.add(activeOrderPreview(order.getPriority(),mainImageUrl,product.getProduct().getProductName(),product.getProduct().getSku(),product.getAmountOfProduct(),totalSteps,totalStepsCompleted,product.getOrderSteps(), product.getProduct().getMaterials()));
+
+                }
+
+                if(product.getCustomProduct() != null){
+
+                    String mainImageUrl = "No_picture.png";
+
+                    Long totalSteps = 0L;
+                    Long totalStepsCompleted = 0L;
+
+                    for(var images : product.getCustomProduct().getImages()){
+                        if(images.getImageLogic().equals(ImageLogic.Main)){
+                            mainImageUrl = images.getImageUrl();
+                        }
+                    }
+
+
+
+                    for(var steps : product.getOrderSteps()){
+
+                        totalSteps += steps.getStepsNeeded();
+                        totalStepsCompleted += steps.getStepsCompleted();
+
+                    }
+
+                    v.add(activeOrderPreview(order.getPriority(),mainImageUrl,product.getCustomProduct().getProductName(), "Custom product",product.getAmountOfProduct(),totalSteps,totalStepsCompleted,product.getOrderSteps(), product.getCustomProduct().getMaterials()));
 
                 }
 

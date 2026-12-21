@@ -69,6 +69,13 @@ public class OrderDashboardMiniStat {
                     }
                 }
             }
+            else{
+                for (var img : s.getCustomProduct().getImages()) {
+                    if (img.getImageLogic().equals(ImageLogic.Main)) {
+                        images.add(img.getImageUrl());
+                    }
+                }
+            }
 
         }
 

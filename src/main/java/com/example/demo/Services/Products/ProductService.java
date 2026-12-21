@@ -91,8 +91,15 @@ public class ProductService {
 
     @SneakyThrows
     public List<Product> getAllProductsAccordingToTheUser(){
-        return Arrays.stream(httpCallLogic.HttpCall("product/getAllProductsAccordingToTheUser", HttpMethod.GET, null, Product[].class,false)).toList();
+        return Arrays.stream(httpCallLogic.HttpCall("product/getAllProductsAccordingToTheUser", HttpMethod.GET, "All", Product[].class,true)).toList();
     }
+
+    @SneakyThrows
+    public List<Product> getAllProductsAccordingToTheUserJWT(String prompt,String jwt){
+        return Arrays.stream(httpCallLogic.HttpCallWithJwt("product/getAllProductsAccordingToTheUser", HttpMethod.GET, prompt, Product[].class,true,jwt)).toList();
+    }
+
+
 
     @SneakyThrows
     public List<CustomProduct> getAllCustomProductsAccordingToTheUser(){

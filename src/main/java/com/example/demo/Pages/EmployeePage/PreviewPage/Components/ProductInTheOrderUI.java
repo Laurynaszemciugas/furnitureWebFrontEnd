@@ -143,7 +143,7 @@ public class ProductInTheOrderUI {
 
 
 
-            else{
+            if(product.getProduct() != null && product.getCustomProduct() == null){
 
 
                 String mainImageUrl = "No_picture.png";
@@ -182,6 +182,45 @@ public class ProductInTheOrderUI {
                 }
 
                 v.add(productPreview(mainImageUrl,productName,productSKU,product.getAmountOfProduct(),totalSteps,totalStepsCompleted,product.getOrderSteps(), productMaterials));
+            }
+
+            if(product.getCustomProduct() != null){
+
+                String mainImageUrl = "No_picture.png";
+
+                Long totalSteps = 0L;
+                Long totalStepsCompleted = 0L;
+
+                    for (var images : product.getCustomProduct().getImages()) {
+                        if (images.getImageLogic().equals(ImageLogic.Main)) {
+                            mainImageUrl = images.getImageUrl();
+                        }
+                    }
+
+                for(var steps : product.getOrderSteps()){
+
+                    totalSteps += steps.getStepsNeeded();
+                    totalStepsCompleted += steps.getStepsCompleted();
+
+                }
+
+                String productName = "";
+                String productSKU = "";
+                List<ProductMaterials> productMaterials = new ArrayList<>();
+
+                if(product.getCustomProduct() == null){
+                    productName = product.getProduct().getProductName();
+                    productSKU = product.getProduct().getSku();
+                    productMaterials = product.getProduct().getMaterials();
+                }
+                else{
+                    productName = product.getCustomProduct().getProductName();
+                    productSKU = "Custom product";
+                    productMaterials = product.getCustomProduct().getMaterials();
+                }
+
+                v.add(productPreview(mainImageUrl,productName,productSKU,product.getAmountOfProduct(),totalSteps,totalStepsCompleted,product.getOrderSteps(), productMaterials));
+
             }
 
             }

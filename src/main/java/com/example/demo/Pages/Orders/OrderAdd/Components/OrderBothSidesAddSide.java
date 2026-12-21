@@ -276,7 +276,6 @@ public class OrderBothSidesAddSide {
 
 
         createdDate.setWidthFull();
-        createdDate.setReadOnly(true);
         createdDate.setValue(LocalDateTime.now());
 
 

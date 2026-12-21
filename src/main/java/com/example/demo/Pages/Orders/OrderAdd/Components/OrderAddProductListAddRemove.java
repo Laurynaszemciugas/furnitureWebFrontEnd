@@ -5,6 +5,7 @@ import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
 import com.example.demo.Common.Logic.ObjectConverter;
 import com.example.demo.Common.Logic.ProductEditImage;
+import com.example.demo.Common.Logic.SessionCrafter;
 import com.example.demo.DTOS.Common.CommonImagesData;
 import com.example.demo.DTOS.Common.ListExtraDetailsGrid;
 import com.example.demo.DTOS.Common.ListStepsToPrepare;
@@ -24,6 +25,7 @@ import com.example.demo.Services.Material.MaterialService;
 import com.example.demo.Services.Products.ProductService;
 import com.vaadin.copilot.shaded.io.netty.util.internal.SocketUtils;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -42,12 +44,14 @@ import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.NumberField;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.value.ValueChangeMode;
 import org.jetbrains.kotlin.it.unimi.dsi.fastutil.longs.O;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 public class OrderAddProductListAddRemove {
@@ -59,6 +63,7 @@ public class OrderAddProductListAddRemove {
     ColorSelector colorSelector;
     MaterialService materialService;
     ObjectConverter objectConverter;
+    SessionCrafter sessionCrafter;
 
     OrderGridProductRemoveAdd orderGridProductRemoveAdd;
 
@@ -101,9 +106,9 @@ public class OrderAddProductListAddRemove {
         this.grids = new Grids(commonComponents,common,materialService);
         this.materialAndDetails = new MaterialAndDetails(commonComponents,common,materialService,grids);
         this.objectConverter = objectConverter;
+        this.sessionCrafter = new SessionCrafter();
 
-        listOfProducts.clear();
-        listOfProducts.addAll(productService.getAllProductsAccordingToTheUser());
+
 
         listOfCustomProducts.clear();
         listOfCustomProducts.addAll(productService.getAllCustomProductsAccordingToTheUser());
@@ -280,13 +285,15 @@ public class OrderAddProductListAddRemove {
         h.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
 
         h.add(
-                new HorizontalLayout(addProduct,
-                        addCustomProduct),
+                new HorizontalLayout(
+                        addProduct,
+                        addCustomProduct
+                ),
                 totalValueOfItems
         );
 
         v.add(
-                commonComponents.spanCrafterWordNoHide("Order items","activityFeed-name"),
+                commonComponents.spanCrafterWordNoHide("Order products","activityFeed-name"),
                 orderItems,
                 h
         );
@@ -303,6 +310,7 @@ public class OrderAddProductListAddRemove {
 
         // all option holder
         HorizontalLayout h = new HorizontalLayout();
+        h.getStyle().setPaddingTop("10px");
         h.setWidthFull();
 
         // Select existing one
@@ -351,6 +359,8 @@ public class OrderAddProductListAddRemove {
 
         Dialog dialog = new Dialog("Custom product");
         dialog.setWidth("1200px");
+
+        commonComponents.dialogCloseButton(dialog);
 
         VerticalLayout main = new VerticalLayout();
         main.setPadding(false);
@@ -440,27 +450,10 @@ public class OrderAddProductListAddRemove {
         formLayout.setColspan(priceLayout, 3);
 
 
+        Button createCustomProduct = new Button("Create Custom product", VaadinIcon.PLUS.create());
+        createCustomProduct.addThemeVariants(ButtonVariant.PRIMARY);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        Button createCustomProduct = new Button("Create Custom product");
+        dialog.getFooter().add(createCustomProduct);
 
         // new image setter
         productEditImage.setListConsumer(e->{
@@ -667,8 +660,7 @@ public class OrderAddProductListAddRemove {
                 productEditImage.images(customProductExamples),
                 productEditImage.uploadStuff(),
                 stepsNeeded,
-                grids.materialGridCrafter(productFeedModelGrid,materialInfoList),
-                createCustomProduct
+                grids.materialGridCrafter(productFeedModelGrid,materialInfoList)
         );
 
 
@@ -1196,6 +1188,8 @@ public class OrderAddProductListAddRemove {
         dialog.setWidth("1000px");
         dialog.setHeight("600px");
 
+        commonComponents.dialogCloseButton(dialog);
+
         Grid<CustomProduct> productList = new Grid<>(CustomProduct.class,false);
         productList.setItems(listOfCustomProducts);
         productList.setSizeFull();
@@ -1415,9 +1409,19 @@ public class OrderAddProductListAddRemove {
 
 
     public void showAddOrderDialog(Orders orders){
+
+        if(listOfProducts.isEmpty()){
+            listOfProducts.addAll(productService.getAllProductsAccordingToTheUser());
+        }
+
         Dialog dialog = new Dialog("Products");
         dialog.setWidth("1000px");
-        dialog.setHeight("600px");
+
+        commonComponents.dialogCloseButton(dialog);
+
+        VerticalLayout main = new VerticalLayout();
+        main.setHeight("500px");
+        main.setPadding(false);
 
         Grid<Product> productList = new Grid<>(Product.class,false);
         productList.setItems(listOfProducts);
@@ -1651,9 +1655,61 @@ public class OrderAddProductListAddRemove {
             }
         }).setAutoWidth(true).setHeader("Actions");
 
-        dialog.add(
+
+        TextField field = new TextField("Search");
+        field.setWidth("400px");
+        field.setClearButtonVisible(true);
+        field.setPrefixComponent(VaadinIcon.SEARCH.create());
+        field.setValueChangeMode(ValueChangeMode.EAGER);
+
+
+        field.addValueChangeListener(e->{
+
+            UI ui = UI.getCurrent();
+            String jwt = sessionCrafter.extractSession("JWT", String.class);
+
+            main.removeAll();
+            main.add(common.loadingOverlay("Searching products",ui));
+
+
+            CompletableFuture
+                    .supplyAsync(()->{
+
+                        List<Product> items = productService.getAllProductsAccordingToTheUserJWT(e.getValue().isBlank() ? "All" : e.getValue(),jwt);
+                        common.timer(250);
+                        return items;
+                    })
+                    .thenAccept(ee->{
+                        ui.access(() -> {
+                            main.removeAll();
+                            if(ee.isEmpty()){
+                                main.add(
+                                        commonComponents.noDataFound()
+                                );
+                            }
+                            else{
+                                productList.setItems(ee);
+                                main.add(
+                                        productList
+                                );
+                            }
+
+
+                        });
+                    });
+
+        });
+
+
+        main.add(
                 productList
         );
+
+        dialog.add(
+                field,
+                main
+        );
+
 
         dialog.open();
     }

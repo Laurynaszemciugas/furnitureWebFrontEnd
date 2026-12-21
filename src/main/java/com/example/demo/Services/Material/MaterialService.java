@@ -204,9 +204,19 @@ public class MaterialService {
     }
 
     @SneakyThrows
-    public List<MaterialInfo> getAllAvailableMaterials() {
+    public List<MaterialInfo> getAllAvailableMaterials(String prompt) {
 
-        return Arrays.stream(httpCallLogic.HttpCall("material/getAllAvailableMaterials", HttpMethod.GET,"", MaterialInfo[].class,false)).toList();
+        return Arrays.stream(httpCallLogic.HttpCall("material/getAllAvailableMaterials", HttpMethod.GET,prompt, MaterialInfo[].class,true)).toList();
+
+    }
+
+
+
+
+    @SneakyThrows
+    public List<MaterialInfo> getAllAvailableMaterialsJWT(String prompt, String jwt) {
+
+        return Arrays.stream(httpCallLogic.HttpCallWithJwt("material/getAllAvailableMaterials", HttpMethod.GET,prompt, MaterialInfo[].class,true,jwt)).toList();
 
     }
 

@@ -49,7 +49,6 @@ public class DisplayActiveOrders {
         v.addClassName("animated-card");
         v.setWidthFull();
         v.addClassName("island");
-        v.addClassName("layout-flex");
 
 
 
@@ -100,9 +99,11 @@ public class DisplayActiveOrders {
 
                 totalItems++;
 
-                for(var images : product.getProduct().getImages()){
-                    if(images.getImageLogic().equals(ImageLogic.Main)){
-                        mainImageUrl = images.getImageUrl();
+                if(product.getCustomProduct() == null) {
+                    for (var images : product.getProduct().getImages()) {
+                        if (images.getImageLogic().equals(ImageLogic.Main)) {
+                            mainImageUrl = images.getImageUrl();
+                        }
                     }
                 }
 
@@ -114,7 +115,12 @@ public class DisplayActiveOrders {
                 }
                 System.out.println(totalSteps + "TOTAL STEPS");
 
-                sku = product.getProduct().getSku();
+                if(product.getCustomProduct() == null) {
+                    sku = product.getProduct().getSku();
+                }
+                else {
+                    sku = "Custom product";
+                }
             }
 
 
@@ -132,10 +138,18 @@ public class DisplayActiveOrders {
 
 
 
-        v.add(
-                h,
-                grid
-        );
+        if(employeeActiveOrders.isEmpty()){
+            v.add(
+                    h,
+                    commonComponents.noDataFound()
+            );
+        }
+        else{
+            v.add(
+                    h,
+                    grid
+            );
+        }
 
         if(!includeExtraData){
             return grid;

@@ -2,11 +2,14 @@ package com.example.demo.Pages.Products.Components;
 
 import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
+import com.example.demo.Common.Logic.SessionCrafter;
 import com.example.demo.DTOS.Common.ListExtraDetailsGrid;
 import com.example.demo.DTOS.Common.ListStepsToPrepare;
 import com.example.demo.DTOS.Material.MaterialInfo;
+import com.example.demo.DTOS.Orders.OrdersFeedData;
 import com.example.demo.Enums.SpecTypes;
 import com.example.demo.Services.Material.MaterialService;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -21,10 +24,12 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.value.ValueChangeMode;
 import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 
@@ -34,6 +39,7 @@ public class Grids {
 
     CommonComponents commonComponents;
     Common common;
+    SessionCrafter sessionCrafter;
 
     MaterialService materialService;
 
@@ -43,14 +49,12 @@ public class Grids {
 
     Span totalPrice = new Span("Total material cost - 0.0 Eur");
 
-    // to stop the dublications
-    Dialog dialog = new Dialog();
-    Button back = new Button("Back");
 
     public Grids(CommonComponents commonComponents, Common common, MaterialService materialService) {
         this.commonComponents = commonComponents;
         this.common = common;
         this.materialService = materialService;
+        this.sessionCrafter = new SessionCrafter();
 
 
         totalPrice.addClassName("stat-example");
@@ -192,15 +196,20 @@ public class Grids {
 
     }
 
+    // material list dialog where user can select
     public void callDialog(List<MaterialInfo> materialInfoList){
 
+        Dialog dialog = new Dialog();
         dialog.removeAll();
         dialog.close();
+        dialog.setWidth("800px");
+        commonComponents.dialogCloseButton(dialog);
 
+        VerticalLayout main = new VerticalLayout();
+        main.setHeight("500px");
+        main.setPadding(false);
 
-        back.addThemeVariants(ButtonVariant.PRIMARY);
-
-        List<MaterialInfo> materialInfos = materialService.getAllAvailableMaterials();
+        List<MaterialInfo> materialInfos = materialService.getAllAvailableMaterials("All");
 
         Grid<MaterialInfo> productFeedModelGrid = new Grid<>(MaterialInfo.class,false);
         productFeedModelGrid.setItems(materialInfos);
@@ -239,7 +248,7 @@ public class Grids {
 
         productFeedModelGrid.addComponentColumn(row ->{
 
-            Span span = commonComponents.spanCrafter(row.getUnitPrice().toString(),"stat-example");
+            Span span = commonComponents.spanCrafter(String.format("%.2f Eur", row.getUnitPrice()),"stat-example");
 
             return span;
 
@@ -274,21 +283,77 @@ public class Grids {
 
         productFeedModelGrid.setHeight("600px");
 
-        dialog.setWidth("800px");
-
-        dialog.add(productFeedModelGrid);
-
-        dialog.getFooter().add(back);
-
-        dialog.open();
 
 
+        TextField field = new TextField("Search");
+        field.setWidth("400px");
+        field.setClearButtonVisible(true);
+        field.setPrefixComponent(VaadinIcon.SEARCH.create());
+        field.setValueChangeMode(ValueChangeMode.EAGER);
 
-        back.addClickListener(e->{
-           dialog.close();
+
+
+
+
+
+
+
+
+
+
+
+
+        field.addValueChangeListener(e->{
+
+            UI ui = UI.getCurrent();
+            String jwt = sessionCrafter.extractSession("JWT", String.class);
+
+            main.removeAll();
+            main.add(common.loadingOverlay("Searching materials",ui));
+
+
+
+            CompletableFuture
+                    .supplyAsync(()->{
+
+                        List<MaterialInfo> items = materialService.getAllAvailableMaterialsJWT(e.getValue().isBlank() ? "All" : e.getValue(),jwt);
+                        common.timer(250);
+                        return items;
+                    })
+                    .thenAccept(ee->{
+                        ui.access(() -> {
+                            main.removeAll();
+                            if(ee.isEmpty()){
+                                main.add(
+                                        commonComponents.noDataFound()
+                                );
+                            }
+                            else{
+                                productFeedModelGrid.setItems(ee);
+                                main.add(
+                                        productFeedModelGrid
+                                );
+                            }
+
+
+                        });
+                    });
+
         });
 
+        main.add(
+                productFeedModelGrid
+        );
 
+        dialog.add(
+                field,
+                main
+        );
+
+
+
+
+        dialog.open();
     }
 
     public void calculateTotal(){
