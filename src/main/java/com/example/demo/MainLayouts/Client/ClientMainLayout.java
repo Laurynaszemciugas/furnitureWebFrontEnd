@@ -747,6 +747,30 @@ public class ClientMainLayout extends AppLayout {
 
         amountOfItems.addValueChangeListener(e->{
 
+            if(e.getValue() > 99){
+                amountOfItems.setValue(99);
+                commonComponents.showNotification(String.format("Product %s is already at 99 which is the limit",cart.getProductName()), 3000, Notification.Position.BOTTOM_CENTER, NotificationVariant.ERROR);
+
+                for(var s : selectedItems){
+                    if(s.getProductId().equals(cart.getProductId())){
+                        s.setAmountSelected(amountOfItems.getValue().longValue());
+                    }
+                }
+
+                sessionCrafter.createSession("Cart", selectedItems);
+
+                selectedItems = sessionCrafter.extractSession("Cart",List.class);
+
+                totalPriceOfTheProduct.setText(calculatePrice(amountOfItems.getValue().longValue(),cart.getPrice(),cart.getDiscount()));
+
+                totalPrice.setText(calculateTotalPrice());
+
+            }
+            else if(e.isFromClient()){
+
+
+                System.out.println("ggggggggggggggggggggggggggggggggggggggggggg");
+
 
 
             for(var s : selectedItems){
@@ -762,7 +786,7 @@ public class ClientMainLayout extends AppLayout {
             totalPriceOfTheProduct.setText(calculatePrice(e.getValue().longValue(),cart.getPrice(),cart.getDiscount()));
 
             totalPrice.setText(calculateTotalPrice());
-
+}
 
         });
 

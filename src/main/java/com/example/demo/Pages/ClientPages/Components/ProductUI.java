@@ -750,11 +750,6 @@ public class ProductUI {
 
     public void addItemToTheCart(Cart cart) {
 
-
-        System.out.println(cart);
-
-
-
         List<Cart> selectedItems = sessionCrafter.extractSession("Cart", List.class);
 
         if (selectedItems == null) {
@@ -763,12 +758,22 @@ public class ProductUI {
         }
 
         boolean exists = false;
+        boolean alreadyAtMaxTaken = false;
+
+
         if(cart.getMultiVariantId() == null){
         for(var s : selectedItems){
             if(s.getProductId().equals(cart.getProductId())){
-                s.setAmountSelected(s.getAmountSelected() + cart.getAmountSelected());
-                exists = true;
+                Long amount = s.getAmountSelected() + cart.getAmountSelected();
+                if(amount <= 99) {
+                    s.setAmountSelected(amount);
+                    exists = true;
+                }
+                else{
+                    alreadyAtMaxTaken = true;
+                }
             }
+
         }
         }
         else{
@@ -777,108 +782,118 @@ public class ProductUI {
                     continue;
                 }
                 if(s.getMultiVariantId().equals(cart.getMultiVariantId())){
-                    s.setAmountSelected(s.getAmountSelected() + cart.getAmountSelected());
-                    exists = true;
+                    Long amount = s.getAmountSelected() + cart.getAmountSelected();
+                    if(amount <= 99) {
+                        s.setAmountSelected(amount);
+                        exists = true;
+                    }
+                    else{
+                        alreadyAtMaxTaken = true;
+                    }
                 }
+
             }
         }
 
-        if(!exists) {
-            selectedItems.add(cart);
+        if(alreadyAtMaxTaken){
+            commonComponents.showNotification(String.format("Product %s is already at 99 which is the limit",cart.getProductName()), 3000, Notification.Position.BOTTOM_CENTER, NotificationVariant.ERROR);
+            return;
         }
-
-
-        sessionCrafter.createSession("Cart", selectedItems);
-
-        Notification notification = new Notification();
-        notification.setPosition(Notification.Position.BOTTOM_END);
-        notification.setDuration(7000);
+        else {
 
 
 
-        Image image = commonComponents.imageCrafter(cart.getImageUrl(),"100px", "100px","5px");
+            if (!exists) {
+                selectedItems.add(cart);
+            }
 
 
-        Badge badge = new Badge("");
+            sessionCrafter.createSession("Cart", selectedItems);
+
+            Notification notification = new Notification();
+            notification.setPosition(Notification.Position.BOTTOM_END);
+            notification.setDuration(7000);
 
 
+            Image image = commonComponents.imageCrafter(cart.getImageUrl(), "100px", "100px", "5px");
 
 
+            Badge badge = new Badge("");
 
-        Button actionButton;
 
-        if(!exists){
+            Button actionButton;
 
-            Button removeFromCart = new Button("Remove from cart", VaadinIcon.TRASH.create());
-            removeFromCart.addThemeVariants(ButtonVariant.TERTIARY);
-            removeFromCart.addClickListener(event -> {
+            if (!exists) {
 
-                List<Cart> items = sessionCrafter.extractSession("Cart", List.class);
+                Button removeFromCart = new Button("Remove from cart", VaadinIcon.TRASH.create());
+                removeFromCart.addThemeVariants(ButtonVariant.TERTIARY);
+                removeFromCart.addClickListener(event -> {
+                    notification.close();
+                    List<Cart> items = sessionCrafter.extractSession("Cart", List.class);
 
-                items.remove(cart);
+                    items.remove(cart);
 
-                sessionCrafter.createSession("Cart", items);
+                    sessionCrafter.createSession("Cart", items);
 
-                commonComponents.showNotification(String.format("%s is removed from your cart", cart.getProductName()),3000, Notification.Position.BOTTOM_CENTER, NotificationVariant.LUMO_SUCCESS);
+                    commonComponents.showNotification(String.format("%s is removed from your cart", cart.getProductName()), 3000, Notification.Position.BOTTOM_CENTER, NotificationVariant.LUMO_SUCCESS);
 
+                });
+
+                actionButton = removeFromCart;
+
+                badge.setText("Added to the cart");
+                badge.setIcon(commonComponents.iconCrafter(VaadinIcon.CHECK, "15px", "Green"));
+                badge.addThemeVariants(BadgeVariant.SUCCESS);
+            } else {
+
+                Button viewCart = new Button("View cart", VaadinIcon.CART.create());
+                viewCart.addThemeVariants(ButtonVariant.PRIMARY);
+                viewCart.addClickListener(event -> {
+                    notification.close();
+                    clientUIUpdater.updateCart(true);
+                });
+
+                actionButton = viewCart;
+
+                badge.setText(String.format("Added +%d", cart.getAmountSelected()));
+                badge.setIcon(commonComponents.iconCrafter(VaadinIcon.PLUS, "15px", "green"));
+                badge.addThemeVariants(BadgeVariant.SUCCESS);
+            }
+
+            VerticalLayout actionLayout = new VerticalLayout();
+            actionLayout.setWidth("200px");
+            actionLayout.add(
+                    badge,
+                    nameCategoryLayout(cart.getProductName(), cart.getCategory().getDisplayName(), "150px")
+            );
+
+
+            Button closeButton = new Button(new Icon("lumo", "cross"));
+            closeButton.getStyle().setPosition(Style.Position.ABSOLUTE).setRight("-25px").setTop("-10px");
+            closeButton.addThemeVariants(ButtonVariant.TERTIARY);
+            closeButton.setAriaLabel("Close");
+            closeButton.addClickListener(event -> {
+                notification.close();
             });
 
-            actionButton = removeFromCart;
 
-            badge.setText("Added to the cart");
-            badge.setIcon(commonComponents.iconCrafter(VaadinIcon.CHECK,"15px","Green"));
-            badge.addThemeVariants(BadgeVariant.SUCCESS);
+            HorizontalLayout layout = new HorizontalLayout();
+            layout.getStyle().setPosition(Style.Position.RELATIVE);
+            layout.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
+            layout.setAlignItems(FlexComponent.Alignment.CENTER);
+            layout.addClassName("layout-flex");
+
+            layout.add(
+                    image,
+                    actionLayout,
+                    actionButton,
+                    closeButton
+
+            );
+
+            notification.add(layout);
+            notification.open();
         }
-        else{
-
-            Button viewCart = new Button("View cart", VaadinIcon.CART.create());
-            viewCart.addThemeVariants(ButtonVariant.PRIMARY);
-            viewCart.addClickListener(event -> {
-                clientUIUpdater.updateCart(true);
-            });
-
-            actionButton = viewCart;
-
-            badge.setText("Added +1 to the cart");
-            badge.setIcon(commonComponents.iconCrafter(VaadinIcon.PLUS,"15px","green"));
-            badge.addThemeVariants(BadgeVariant.SUCCESS);
-        }
-
-        VerticalLayout actionLayout = new VerticalLayout();
-        actionLayout.add(
-                badge,
-                commonComponents.spanCrafterWordNoHide(cart.getProductName(),"stat-example")
-        );
-
-
-        Button closeButton = new Button(new Icon("lumo", "cross"));
-        closeButton.getStyle().setPosition(Style.Position.ABSOLUTE).setRight("-25px").setTop("-10px");
-        closeButton.addThemeVariants(ButtonVariant.TERTIARY);
-        closeButton.setAriaLabel("Close");
-        closeButton.addClickListener(event -> {
-            notification.close();
-        });
-
-
-
-
-
-        HorizontalLayout layout = new HorizontalLayout();
-        layout.getStyle().setPosition(Style.Position.RELATIVE);
-        layout.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
-        layout.setAlignItems(FlexComponent.Alignment.CENTER);
-        layout.addClassName("layout-flex");
-
-        layout.add(
-                image,
-                nameCategoryLayout(cart.getProductName(), cart.getCategory().getDisplayName(),"150px"),
-                actionButton,
-                closeButton
-
-        );
-
-        notification.add(layout);
-        notification.open();
 
 
     }

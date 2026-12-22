@@ -6,6 +6,7 @@ import com.example.demo.Common.Logic.CommonGraphs;
 import com.example.demo.Common.ReviewCrafter;
 import com.example.demo.DTOS.BreadCrums.BreadCrumsDto;
 import com.example.demo.DTOS.Client.AddNewReviewProduct;
+import com.example.demo.DTOS.Client.Cart;
 import com.example.demo.Entity.*;
 import com.example.demo.Entity.ProductJoin.ProductMaterials;
 import com.example.demo.Enums.ImageLogic;
@@ -14,16 +15,15 @@ import com.example.demo.MainLayouts.Client.ClientMainLayout;
 import com.example.demo.Pages.ClientPages.Components.ProductUI;
 import com.example.demo.Services.Products.ProductService;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.Scroller;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.tabs.TabSheet;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.dom.Style;
@@ -294,6 +294,7 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
         for(var specs : product.getExtraDetails()){
 
             HorizontalLayout h = new HorizontalLayout();
+            h.getStyle().setPadding("20x 20px 0px 0px");
             h.setWidthFull();
 
 
@@ -312,7 +313,8 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
                 );
 
                 first.add(
-                        h
+                        h,
+                        commonComponents.lineCrafter("100%")
                 );
             }
 
@@ -330,8 +332,8 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
                 }
 
 
-                Span name = commonComponents.spanCrafterWordNoHide(String.format("(%s) ",credentials)+ specs.getSpecName(), "stat-example");
-                Span desc = commonComponents.spanCrafterWordNoHide(specs.getSpecDescription(), "stat-example");
+                Span name = commonComponents.spanCrafterWordNoHide(String.format("(%s) %s -",credentials, specs.getSpecName()) , "stat-example");
+                Span desc = commonComponents.spanCrafterWordNoHide(specs.getSpecDescription(), "stat-example-bold");
 
                 h.add(
                         name,
@@ -339,7 +341,8 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
                 );
 
                 second.add(
-                        h
+                        h,
+                        commonComponents.lineCrafter("100%")
                 );
 
             }
@@ -444,10 +447,8 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
         right.setAlignItems(Alignment.CENTER);
 
 
-        Image image = new Image(mainImage,"Product image error");
+        Image image = commonComponents.imageCrafter(mainImage,"100%","50%","10px");
         image.addClassName("island");
-        image.getStyle().setBorderRadius("10px");
-        image.setMaxWidth("500px");
 
         right.add(
                 image
@@ -740,7 +741,7 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
                     reviewCrafter.starCrafter(avgStarts,"20px"),
                     price,
                     loadVariant(),
-                    addToCardWhiteList()
+                    changeTheAmount()
 
             );
 
@@ -782,7 +783,7 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
                     reviewCrafter.starCrafter(avgStarts,"20px"),
                     productUI.priceLayout((long)product.getDiscount(),product.getPrice(),"stat-value",false,true),
                     loadVariant(),
-                    addToCardWhiteList()
+                    changeTheAmount()
             );
 
 
@@ -797,7 +798,7 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
 
     }
 
-    public VerticalLayout addToCardWhiteList(){
+    public VerticalLayout changeTheAmount(){
 
         VerticalLayout buttonsHolder = new VerticalLayout();
         buttonsHolder.setJustifyContentMode(JustifyContentMode.CENTER);
@@ -812,18 +813,34 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
         amount.setMax(99);
 
         Button addToCart = productUI.addToCartNormal("100%");
+        addToCart.addClickListener(e->{
 
+                if(amount.getValue() > 99){
+                    commonComponents.showNotification("The maximum of one item can be taken is 99", 3000, Notification.Position.BOTTOM_CENTER, NotificationVariant.ERROR);
+                }
+                else {
 
+                    Cart cart = new Cart();
+                    cart.setProductId(product.getId());
+                    cart.setMultiVariantId(multiVariantId);
+                    cart.setProductName(product.getProductName());
+                    cart.setImageUrl(mainImage.getSrc());
+                    cart.setColor(product.getColor());
+                    cart.setCategory(product.getCategory());
+                    cart.setPrice(product.getPrice());
+                    cart.setDiscount((long) product.getDiscount());
+                    cart.setAmountSelected(Long.valueOf(amount.getValue()));
 
+                    productUI.addItemToTheCart(cart);
+                }
 
+        });
 
 
         buttonsHolder.add(
                 amount,
-            addToCart);
-
-
-
+                addToCart
+        );
         return buttonsHolder;
 
     }
@@ -932,7 +949,7 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
 
         mainImage.setWidthFull();
         mainImage.setHeight("420px");
-        mainImage.getStyle().setBorderRadius("5px");
+        mainImage.getStyle().setBorderRadius("10px");
         mainImage.setSrc(defaultImage);
 
         Scroller scroller = new Scroller(extraImages);
