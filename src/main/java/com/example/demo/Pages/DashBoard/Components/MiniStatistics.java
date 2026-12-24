@@ -229,7 +229,7 @@ public class MiniStatistics {
         // Layout
         VerticalLayout island = new VerticalLayout(
                 commonComponents.spanCrafter(name,"stat-title"),
-                commonComponents.doubleValueRow(commonComponents.spanCrafter(String.valueOf(totalCostOfMaterialsUsedThisMonth),"stat-value"), commonComponents.spanCrafter("Eur","stat-unit")),
+                commonComponents.doubleValueRow(commonComponents.spanCrafter(String.format("%.2f",totalCostOfMaterialsUsedThisMonth),"stat-value"), commonComponents.spanCrafter("Eur","stat-unit")),
                 trend,
                 commonComponents.spanCrafter(formattedVs,"stat-description"));
 

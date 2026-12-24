@@ -69,6 +69,9 @@ public class LoginService {
         sessionCrafter.createSession("settings",userSettings);
         sessionCrafter.createSession("user_role",userRole);
 
+        User user = httpCallLogic.HttpCall("user/getUserStuff", HttpMethod.GET, null, User.class, false);
+        sessionCrafter.createSession("user_data",user);
+
 
         if(userSettings != null && userRole.equals(Role.ADMIN)){
 

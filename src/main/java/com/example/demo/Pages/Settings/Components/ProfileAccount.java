@@ -14,6 +14,7 @@ import com.example.demo.Services.UserService.UserService;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.checkbox.Switch;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Div;
@@ -337,8 +338,8 @@ public class ProfileAccount {
         language.setItems(Language.values());
         language.setValue(languageGot);
 
-        Checkbox notificationsToGmail = new Checkbox("Receive notification to gmail");
-        notificationsToGmail.setValue(activeNotificationGot);
+        Switch notifications = new Switch("Receive notifications to gmail");
+        notifications.setValue(activeNotificationGot);
 
         ComboBox<PageStart> pageStart = new ComboBox<>("On login enter");
         pageStart.setItems(PageStart.values());
@@ -351,7 +352,7 @@ public class ProfileAccount {
                 timeZone,
                 language,
                 pageStart,
-                notificationsToGmail
+                notifications
 
         );
 
@@ -376,7 +377,7 @@ public class ProfileAccount {
 
             userSettings.setLanguage(language.getValue());
             userSettings.setDateFormat(dateFormat.getValue());
-            userSettings.setReceiveGmail(notificationsToGmail.getValue());
+            userSettings.setReceiveGmail(notifications.getValue());
             userSettings.setTimeZone(timeZone.getValue());
             userSettings.setPageStart(pageStart.getValue());
 

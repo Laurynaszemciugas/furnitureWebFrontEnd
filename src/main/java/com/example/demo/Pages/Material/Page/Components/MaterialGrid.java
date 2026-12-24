@@ -5,7 +5,9 @@ import com.example.demo.Common.CommonComponents;
 import com.example.demo.Common.Logic.CommonGraphs;
 import com.example.demo.Common.Logic.InternetScraper.Scraper;
 import com.example.demo.Common.Logic.InternetScraper.DisplayScrapedData;
+import com.example.demo.Common.Logic.SessionCrafter;
 import com.example.demo.Common.Paganation;
+import com.example.demo.Enums.Type;
 import com.example.demo.FilterDTO.Material.MaterialViewOnProductUsageFilter;
 import com.example.demo.DTOS.Material.MaterialBriefDto;
 import com.example.demo.DTOS.StockMovement.StockMovementGrid;
@@ -14,6 +16,8 @@ import com.example.demo.Enums.ActiveInactive;
 import com.example.demo.Enums.Category;
 import com.example.demo.Services.Material.MaterialService;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.badge.Badge;
+import com.vaadin.flow.component.badge.BadgeVariant;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -26,23 +30,28 @@ import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
+import com.vaadin.flow.dom.Style;
 import lombok.Setter;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 @Setter
 public class MaterialGrid {
 
     CommonComponents commonComponents;
     Common common;
+    SessionCrafter sessionCrafter;
 
     MaterialService materialService;
     CommonGraphs commonGraphs;
@@ -65,6 +74,12 @@ public class MaterialGrid {
 
     LocalDate currentDeliveryDate = null;
 
+    // material stock traker
+    VerticalLayout materialTrackerMain = new VerticalLayout();
+    HorizontalLayout materialTrackerMemory = new HorizontalLayout();
+    int materialStockHistoryPage = 0;
+
+
 
     Paganation paganation;
     MaterialViewOnProductUsageFilter filterData = new MaterialViewOnProductUsageFilter();
@@ -79,6 +94,12 @@ public class MaterialGrid {
         this.commonGraphs = commonGraphs;
 
         this.paganation = new Paganation();
+        this.sessionCrafter = new SessionCrafter();
+
+
+        materialTrackerMain.setPadding(false);
+        materialTrackerMain.setHeight("1020px");
+
 
     }
 
@@ -193,7 +214,6 @@ public class MaterialGrid {
 
             HorizontalLayout h = new HorizontalLayout();
             h.setAlignItems(FlexComponent.Alignment.CENTER);
-            System.out.println(e.getImageUrl());
             Image image = commonComponents.imageCrafter(e.getImageUrl() == null ? "No_picture.png" : e.getImageUrl(),"90px","90px","10px");
             Span span = commonComponents.spanCrafterWordNoHide(e.getName() == null ? "Unknown" : e.getName(),"activityFeed-name");
             span.setMaxWidth("400px");
@@ -370,6 +390,7 @@ public class MaterialGrid {
             Dialog dialog = new Dialog();
             allDialogs.add(dialog);
             dialog.setWidth("1000px");
+            commonComponents.dialogCloseButton(dialog);
 
 
 
@@ -382,8 +403,6 @@ public class MaterialGrid {
                 openTheDialog = e.getId();
             });
 
-            Button closeDialog = new Button("Close", close-> dialog.close());
-            dialog.getFooter().add(closeDialog);
 
 
             HorizontalLayout bothSides = new HorizontalLayout();
@@ -495,14 +514,16 @@ public class MaterialGrid {
             });
 
 
-            HorizontalLayout viewStockHistory = quickActionCrafter(VaadinIcon.CLOCK,"View stock history","See all stock changes and movement");
-            viewStockHistory.addClickListener(bt->{
+            HorizontalLayout viewStockHistoryHolder = quickActionCrafter(VaadinIcon.CLOCK,"View stock history","See all stock changes and movement");
+            viewStockHistoryHolder.addClickListener(bt->{
                 viewStockHistory(e);
+
             });
 
             HorizontalLayout priceTracker = quickActionCrafter(VaadinIcon.CHART_LINE,"Price analytics","Track all price changes of the material");
             priceTracker.addClickListener(bt->{
                 Dialog dialog1 = new Dialog();
+                commonComponents.dialogCloseButton(dialog1);
                 dialog1.setWidth("1200px");
                 dialog1.add(
                         commonGraphs.materialPriceTracker(e.getId())
@@ -548,7 +569,7 @@ public class MaterialGrid {
                     editMaterial,
                     searchOnline,
                     viewRelatedProducts,
-                    viewStockHistory,
+                    viewStockHistoryHolder,
                     priceTracker,
                     deleteMaterial
 
@@ -592,15 +613,12 @@ public class MaterialGrid {
 
     public void viewStockHistory(MaterialBriefDto e){
 
-        List<StockMovementGrid> stockMovementGrids = materialService.getAllStockMovement(e.getId());
+
+        List<StockMovementGrid> stockMovementGrids = materialService.getMaterialMovementQuickAction(e.getId(), common.currentMonthStart(), common.nextMonthDate(), null,0L);
 
         Grid<StockMovementGrid> grid = new Grid(StockMovementGrid.class,false);
+        grid.setAllRowsVisible(true);
 
-        grid.addComponentColumn(ee->{
-
-            return commonComponents.spanCrafter(ee.getBalance().toString(),"stat-example");
-
-        }).setAutoWidth(true).setHeader("Balance");
 
         grid.addComponentColumn(ee->{
 
@@ -612,15 +630,28 @@ public class MaterialGrid {
                 case IN -> stock.addClassName("stock-in");
                 case OUT -> stock.addClassName("stock-out");
             }
-            return stock;
+
+            HorizontalLayout h = new HorizontalLayout();
+            h.add(
+                    stock,
+                    commonComponents.spanCrafter(String.format("%s%d %s",ee.getType().equals(Type.OUT) ? "-" : "+",ee.getQty() ,e.getUnit()),"stat-example")
+            );
+
+            return h;
 
         }).setAutoWidth(true).setHeader("Stock");
 
+
+
         grid.addComponentColumn(ee->{
 
-            return commonComponents.spanCrafter(ee.getQty().toString(),"stat-example");
+            return commonComponents.spanCrafter(ee.getBalance().toString(),"stat-example");
 
-        }).setAutoWidth(true).setHeader("Taken/Added");
+        }).setAutoWidth(true).setHeader("Balance");
+
+
+
+
 
 
         grid.addComponentColumn(ee->{
@@ -629,63 +660,105 @@ public class MaterialGrid {
 
         }).setAutoWidth(true).setHeader("Created");
 
-
-
         grid.setItems(stockMovementGrids);
 
-        Dialog dialog = new Dialog();
-        allDialogs.add(dialog);
-        dialog.setWidth("700px");
-        Button close = new Button("Back",ee-> dialog.close());
-        dialog.getFooter().add(close);
 
+        Dialog dialog = new Dialog();
+        dialog.setWidth("1000px");
+        commonComponents.dialogCloseButton(dialog);
+        allDialogs.add(dialog);
 
         HorizontalLayout h = new HorizontalLayout();
-
-
-
-
         h.setWidthFull();
         h.addClassName("layout-flex");
 
-        VerticalLayout main = new VerticalLayout();
-        main.setPadding(false);
 
 
 
 
 
+        DatePicker fromDate = new DatePicker("From");
+        fromDate.setValue(common.currentMonthStart());
+        DatePicker toDate = new DatePicker("To");
+        toDate.setValue(common.nextMonthDate());
+        Button search = new Button("Search", VaadinIcon.SEARCH.create());
+        search.addThemeVariants(ButtonVariant.PRIMARY);
 
 
 
-        if(!stockMovementGrids.isEmpty()) {
-
-            h.add(
-                    grid
-            );
-
-        }
-        else{
-            h.add(
-                    commonComponents.noDataFound()
-            );
-        }
 
 
-        main.add(
-                commonComponents.descriptionCrafter("Stock history of " + e.getName(),"All material movement history"),
-                h
-        );
+        paganation.setOnPageChange(ee->{
+            materialStockHistoryPage = ee-1;
+            loadDataStockHistory(e.getId(),e.getName(),fromDate,toDate,grid);
+        });
 
+        search.addClickListener(ee->{
+
+            paganation.updateUIFromExternal(1);
+            materialStockHistoryPage = 0;
+            loadDataStockHistory(e.getId(),e.getName(),fromDate,toDate,grid);
+
+        });
 
 
         dialog.add(
-
-                main
+                materialTrackerMain
         );
+
+        materialTrackerMemory.removeAll();
+        materialTrackerMemory.add(
+                fromDate,
+                toDate,
+                search
+        );
+        materialTrackerMemory.setAlignItems(FlexComponent.Alignment.BASELINE);
+
+        loadDataStockHistory(e.getId(),e.getName(),fromDate,toDate,grid);
 
 
         dialog.open();
+
+    }
+
+    public void loadDataStockHistory(Long id, String productName, DatePicker fromDate, DatePicker toDate, Grid<StockMovementGrid> grid){
+
+
+
+
+
+            UI ui = UI.getCurrent();
+            String jwt = sessionCrafter.extractSession("JWT", String.class);
+
+            materialTrackerMain.removeAll();
+            materialTrackerMain.add(
+                    common.loadingOverlay("Searching material movement",ui)
+            );
+
+            CompletableFuture
+                    .supplyAsync(()->{
+
+                        List<StockMovementGrid> value = materialService.getMaterialMovementQuickAction(id, fromDate.getValue(), toDate.getValue(),jwt, (long) materialStockHistoryPage);
+                        common.timer(250);
+                        return value;
+                    })
+                    .thenAccept(eee->{
+                        ui.access(() -> {
+                            materialTrackerMain.removeAll();
+                            grid.setItems(eee);
+                            materialTrackerMain.add(
+                                    commonComponents.descriptionCrafter("Stock history of " + productName,"All material movement history"),
+                                    materialTrackerMemory,
+                                    eee.isEmpty() ? commonComponents.noDataFound() : grid,
+                                    paganation.buttonHolder(Math.toIntExact(materialService.getAllStockMovementGetPages(id,fromDate.getValue(),toDate.getValue(),jwt)))
+                            );
+                        });
+                    });
+
+
+
+
+
 
     }
 
@@ -693,28 +766,21 @@ public class MaterialGrid {
     public void connectedProducts(MaterialBriefDto e){
 
         Dialog dialog = new Dialog();
+        commonComponents.dialogCloseButton(dialog);
         allDialogs.add(dialog);
         dialog.setWidth("700px");
-        Button close = new Button("Back",ee-> dialog.close());
-        dialog.getFooter().add(close);
+
 
         TextField prompt = new TextField("Search products");
-        prompt.getStyle().set("flex", "1 1 252px");
-        prompt.getStyle().set("max-width", "500px");
-        prompt.getStyle().set("min-width", "252px");
+        prompt.setWidthFull();
+        prompt.setPrefixComponent(VaadinIcon.SEARCH.create());
 
-        ComboBox<Category> category = new ComboBox<>("Category");
-        category.setItems(Category.values());
-        category.setItemLabelGenerator(Category::getDisplayName);
-        category.getStyle().set("flex", "1 1 252px");
-        category.getStyle().set("max-width", "200px");
-        category.getStyle().set("min-width", "252px");
+
 
         HorizontalLayout filters = new HorizontalLayout();
         filters.setWidthFull();
         filters.add(
-                prompt,
-                category
+                prompt
         );
 
         HorizontalLayout h = new HorizontalLayout();
@@ -737,13 +803,13 @@ public class MaterialGrid {
 
             for(var s : relatedProducts) {
                 h.add(
-                        productCrafter(dialog,s.getId(),s.getImageUrl(),s.getProductName(),s.getProductCategory(),s.getAmountUsed())
+                        productCrafter(dialog,s.getId(),s.getImageUrl(),s.getProductName(),s.getAmountUsed(),s.isCustom(), s.isMultiVariant())
                 );
 
             }
 
             main.add(
-                    commonComponents.descriptionCrafter("Related products","Products that use this material"),
+                    commonComponents.descriptionCrafter(String.format("Related products of %s", e.getName()),"Products that use this material"),
                     filters,
                     h,
                     paganation.buttonHolder(Math.toIntExact(size))
@@ -753,32 +819,7 @@ public class MaterialGrid {
         });
 
 
-        category.addValueChangeListener(ee->{
 
-            h.removeAll();
-            main.removeAll();
-
-            filterData.setId(e.getId());
-            filterData.setProductCategory(ee.getValue());
-            List<RelatedProducts> relatedProducts = materialService.getRelatedProductsAccordingToMaterial(filterData);
-            Long size = materialService.getRelatedProductsPages(filterData);
-
-            for(var s : relatedProducts) {
-                h.add(
-                        productCrafter(dialog,s.getId(),s.getImageUrl(),s.getProductName(),s.getProductCategory(),s.getAmountUsed())
-                );
-
-            }
-
-            main.add(
-                    commonComponents.descriptionCrafter("Related products","Products that use this material"),
-                    filters,
-                    h,
-                    paganation.buttonHolder(Math.toIntExact(size))
-            );
-
-
-        });
 
 
         paganation.setOnPageChange(ee->{
@@ -793,13 +834,13 @@ public class MaterialGrid {
 
             for(var s : relatedProducts) {
                 h.add(
-                        productCrafter(dialog,s.getId(),s.getImageUrl(),s.getProductName(),s.getProductCategory(),s.getAmountUsed())
+                        productCrafter(dialog,s.getId(),s.getImageUrl(),s.getProductName(),s.getAmountUsed(),s.isCustom(), s.isMultiVariant())
                 );
 
             }
 
             main.add(
-                    commonComponents.descriptionCrafter("Related products","Products that use this material"),
+                    commonComponents.descriptionCrafter(String.format("Related products of %s", e.getName()),"Products that use this material"),
                     filters,
                     h,
                     paganation.buttonHolder(Math.toIntExact(size))
@@ -818,7 +859,7 @@ public class MaterialGrid {
         if(!relatedProducts.isEmpty()) {
             for (var s : relatedProducts) {
                 h.add(
-                        productCrafter(dialog, s.getId(), s.getImageUrl(), s.getProductName(), s.getProductCategory(), s.getAmountUsed())
+                        productCrafter(dialog, s.getId(), s.getImageUrl(), s.getProductName(), s.getAmountUsed(),s.isCustom(), s.isMultiVariant())
                 );
 
             }
@@ -832,7 +873,7 @@ public class MaterialGrid {
 
 
         main.add(
-                commonComponents.descriptionCrafter("Related products","Products that use this material"),
+                commonComponents.descriptionCrafter(String.format("Related products of %s", e.getName()),"Products that use this material"),
                 filters,
                 h
         );
@@ -852,7 +893,7 @@ public class MaterialGrid {
 
     }
 
-    public HorizontalLayout productCrafter(Dialog dialog,Long id,String url, String productName, Category category, Long amount){
+    public HorizontalLayout productCrafter(Dialog dialog,Long id,String url, String productName, Long amount, boolean custom, boolean multiVariant){
 
 
         Icon icon = commonComponents.iconCrafter(VaadinIcon.ANGLE_RIGHT,"25px","Grey");
@@ -862,12 +903,32 @@ public class MaterialGrid {
         h.addClassName("island-hover");
         h.getStyle().set("position","relative");
 
+        Badge badge = new Badge("");
+        badge.getStyle().setPosition(Style.Position.ABSOLUTE).setRight("10px").setTop("10px");
+
+        if(custom){
+            badge.addThemeVariants(BadgeVariant.ERROR);
+            badge.setText("Custom");
+            h.removeClassName("island-hover");
+            h.addClassName("island-disabled");
+            h.setEnabled(false);
+        }
+        if(multiVariant){
+            badge.addThemeVariants(BadgeVariant.WARNING);
+            badge.setText("Multi variant");
+        }
+
+        if(!multiVariant && !custom){
+            badge.addThemeVariants(BadgeVariant.SUCCESS);
+            badge.setText("Normal");
+        }
+
+
+
         h.addClickListener(e->{
            common.customNavigate("ProductsEdit/" + id);
             dialog.close();
            dialogMemory.get(openTheDialog).close();
-
-
         });
 
         h.getStyle().set("flex", "1 1 252px");
@@ -880,7 +941,6 @@ public class MaterialGrid {
         v.setSpacing(false);
         v.add(
                 commonComponents.spanCrafterWordNoHide(productName,"stat-example"),
-                commonComponents.spanCrafterWordNoHide(category.getDisplayName(),"stat-description"),
                 commonComponents.spanCrafterWordNoHide(String.format("%s %d","Amount used per unit",amount),"stat-description")
 
         );
@@ -889,7 +949,8 @@ public class MaterialGrid {
         h.add(
                 icon,
                 image,
-                v
+                v,
+                badge
         );
 
 
@@ -1131,8 +1192,8 @@ public class MaterialGrid {
 
 
         updateStock.addClickListener(ew->{
-            if(newValue < 0 || newValue == 0){
-                System.out.println("No");
+            if(newValue < 0){
+                commonComponents.showNotification("Stock cannot be less than zero", 3000, Notification.Position.BOTTOM_CENTER, NotificationVariant.ERROR);
             }
             else {
 
@@ -1237,7 +1298,6 @@ public class MaterialGrid {
             currentDeliveryDateSpan.setText(e.getValue().toString());
             inDays.setText(String.format("in %d days", ChronoUnit.DAYS.between(LocalDate.now(),currentDeliveryDate)));
         });
-
 
 
 
@@ -1347,7 +1407,6 @@ public class MaterialGrid {
 
                 specCrafter(VaadinIcon.PICTURE, "Texture", mat.getMaterialTexture().getDisplayName())
         );
-
 
         return island;
 

@@ -99,12 +99,35 @@ public class MaterialService {
     // related prodcuts for the material main page quick action product view
     //==========================================================
     @SneakyThrows
+    public List<StockMovementGrid> getMaterialMovementQuickAction(Long id, LocalDate fromDate, LocalDate toDate , String jwt, Long page) {
 
-    public List<StockMovementGrid> getAllStockMovement(Long id) {
+        if(jwt == null){
+            return Arrays.stream(httpCallLogic.HttpCall("stockMovement/getAllStockMovement", HttpMethod.GET,String.format("%d/%s/%s/%d",id,fromDate,toDate,page), StockMovementGrid[].class,true)).toList();
 
-        return Arrays.stream(httpCallLogic.HttpCall("stockMovement/getAllStockMovement", HttpMethod.GET,id, StockMovementGrid[].class,true)).toList();
+        }
+        else{
+            return Arrays.stream(httpCallLogic.HttpCallWithJwt("stockMovement/getAllStockMovement", HttpMethod.GET,String.format("%d/%s/%s/%d",id,fromDate,toDate,page), StockMovementGrid[].class,true,jwt)).toList();
+
+        }
+
 
     }
+
+    @SneakyThrows
+    public Long getAllStockMovementGetPages(Long id, LocalDate fromDate, LocalDate toDate , String jwt) {
+
+        if(jwt == null){
+            return httpCallLogic.HttpCall("stockMovement/getAllStockMovementGetPages", HttpMethod.GET,String.format("%d/%s/%s",id,fromDate,toDate), Long.class,true);
+
+        }
+        else{
+            return httpCallLogic.HttpCallWithJwt("stockMovement/getAllStockMovementGetPages", HttpMethod.GET,String.format("%d/%s/%s",id,fromDate,toDate), Long.class,true,jwt);
+
+        }
+
+
+    }
+
 
     @SneakyThrows
 

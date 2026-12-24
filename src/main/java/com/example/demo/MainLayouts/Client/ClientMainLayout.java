@@ -7,6 +7,7 @@ import com.example.demo.Common.Logic.SessionCrafter;
 import com.example.demo.DTOS.Client.Cart;
 import com.example.demo.DTOS.Client.ProductsClients;
 import com.example.demo.Entity.ProductJoin.UserFavoriteProducts;
+import com.example.demo.Entity.User;
 import com.example.demo.FilterDTO.Client.ClientProductsFilter;
 import com.example.demo.Pages.ClientPages.ClientCategory;
 import com.example.demo.Pages.ClientPages.ClientHome;
@@ -14,9 +15,11 @@ import com.example.demo.Pages.ClientPages.Components.ProductUI;
 import com.example.demo.Pages.ClientPages.FavoriteProductsPage;
 import com.example.demo.Pages.Material.Page.MaterialPage;
 import com.example.demo.Services.Products.ProductService;
+import com.vaadin.copilot.shaded.checkerframework.checker.units.qual.A;
 import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.AppLayout;
+import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dependency.CssImport;
@@ -274,34 +277,6 @@ public class ClientMainLayout extends AppLayout {
 
     public SideNav quickActions(){
 
-//        HorizontalLayout buttonHolder = new HorizontalLayout();
-//
-//        Button home = new Button("Home");
-//        home.addClassName("desktop");
-//        home.addClassName("color-button");
-//        home.addClickListener(e->{
-//            UI.getCurrent().navigate("ClientFrontPage");
-//        });
-//
-//        Button products = new Button("Products",e-> UI.getCurrent().navigate("ClientProducts"));
-//        products.addClassName("color-button");
-//        products.addClassName("desktop");
-//        Button categories = new Button("Categories");
-//        categories.addClassName("color-button");
-//        categories.addClassName("desktop");
-//        Button about = new Button("About");
-//        about.addClassName("desktop");
-//        about.addClassName("color-button");
-//
-//        buttonHolder.add(
-//                home,
-//                products,
-//                categories,
-//                about
-//        );
-
-
-
 
         SideNav sideNav = new SideNav();
         sideNav.addClassName("horizontal-nav");
@@ -334,7 +309,7 @@ public class ClientMainLayout extends AppLayout {
 
     public Image logo(){
 
-        Image image = commonComponents.imageCrafter("CompanyLogo.png","170px","75px","5px");
+        Image image = commonComponents.imageCrafter("CompanyLogosss.png","170px","75px","5px");
         image.getStyle().set("cursor", "pointer");
 
         image.addClickListener(e->{
@@ -373,7 +348,7 @@ public class ClientMainLayout extends AppLayout {
 
         Icon cartIcon = commonComponents.iconCrafter(VaadinIcon.CART_O,"30px","ROYALBLUE");
         Icon heartIcon = commonComponents.iconCrafter(VaadinIcon.HEART,"30px","RED");
-
+        Icon account = commonComponents.iconCrafter(VaadinIcon.USER,"30px","RoyalBlue");
 
 
 
@@ -407,13 +382,60 @@ public class ClientMainLayout extends AppLayout {
 
         });
 
+        VerticalLayout user = new VerticalLayout(account);
+        user.addClassName("island-hover");
+        user.setPadding(false);
+        user.getStyle().setAlignItems(Style.AlignItems.CENTER);
+        user.getStyle().setJustifyContent(Style.JustifyContent.CENTER);
+        user.setWidth("50px");
+        user.setHeight("50px");
+        user.getStyle().setBorderRadius("50%");
+
+        Popover popover = new Popover();
+        popover.setModal(true);
+        popover.setAriaRole("menu");
+        popover.setAriaLabel("User menu");
+        popover.setTarget(user);
+        popover.addThemeVariants(PopoverVariant.NO_PADDING);
+
+
+        VerticalLayout main = new VerticalLayout();
+        main.setWidth("200px");
+        main.addClassName("island");
+
+        if(common.isUserLoggedIn()){
+
+            User currentUser = sessionCrafter.extractSession("user_data",User.class);
+
+            Avatar avatar = new Avatar("User profile image",currentUser.getImageUrl());
+
+            main.add(
+                    new HorizontalLayout(avatar, commonComponents.spanCrafter(currentUser.getFullName(),"stat-example"))
+            );
+
+        }
+
+        user.addClickListener(e->{
+
+
+
+
+                popover.add(
+                        main
+                );
+
+
+
+        });
+
 
 
 
         HorizontalLayout actionHolder = new HorizontalLayout();
         actionHolder.add(
                 whiteListed,
-                cart
+                cart,
+                user
         );
 
         TextField search = searchField(null);

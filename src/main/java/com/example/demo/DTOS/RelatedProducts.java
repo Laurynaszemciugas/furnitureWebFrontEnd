@@ -20,9 +20,10 @@ public class RelatedProducts {
     private String imageUrl;
 
 
-    public void setImageUrl(String imageUrl) {
-        if(imageUrl == null){
-            imageUrl = "No_picture.png";
-        }
-    }
+
+    private boolean custom;
+    private boolean multiVariant;
+
+
+
 }
