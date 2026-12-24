@@ -4,10 +4,9 @@ import com.example.demo.Common.ColorSelector;
 import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
 import com.example.demo.Common.Logic.ObjectConverter;
-import com.example.demo.Common.Logic.ProductEditImage;
+import com.example.demo.Common.Logic.ComponentImagesUploadHandler;
 import com.example.demo.Common.Logic.SessionCrafter;
 import com.example.demo.DTOS.Common.CommonImagesData;
-import com.example.demo.DTOS.Common.ListExtraDetailsGrid;
 import com.example.demo.DTOS.Common.ListStepsToPrepare;
 import com.example.demo.DTOS.Material.MaterialInfo;
 import com.example.demo.Entity.*;
@@ -23,7 +22,6 @@ import com.example.demo.Pages.Products.Components.Grids;
 import com.example.demo.Pages.Products.Components.MaterialAndDetails;
 import com.example.demo.Services.Material.MaterialService;
 import com.example.demo.Services.Products.ProductService;
-import com.vaadin.copilot.shaded.io.netty.util.internal.SocketUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -45,14 +43,12 @@ import com.vaadin.flow.component.textfield.NumberField;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
-import org.jetbrains.kotlin.it.unimi.dsi.fastutil.longs.O;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
 
 public class OrderAddProductListAddRemove {
 
@@ -75,7 +71,7 @@ public class OrderAddProductListAddRemove {
     List<Product> listOfProducts = new ArrayList<>();
     List<CustomProduct> listOfCustomProducts = new ArrayList<>();
 
-    ProductEditImage productEditImage;
+    ComponentImagesUploadHandler productEditImage;
 
 
     // image memory
@@ -101,7 +97,7 @@ public class OrderAddProductListAddRemove {
         this.productService = productService;
         this.orderGridProductRemoveAdd = new OrderGridProductRemoveAdd(commonComponents,common);
         this.colorSelector = new ColorSelector();
-        this.productEditImage = new ProductEditImage(commonComponents,common);
+        this.productEditImage = new ComponentImagesUploadHandler(commonComponents,common);
         this.materialService = materialService;
         this.grids = new Grids(commonComponents,common,materialService);
         this.materialAndDetails = new MaterialAndDetails(commonComponents,common,materialService,grids);

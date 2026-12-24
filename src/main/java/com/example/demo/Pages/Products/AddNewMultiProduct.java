@@ -3,7 +3,7 @@ package com.example.demo.Pages.Products;
 import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
 import com.example.demo.Common.Logic.ObjectConverter;
-import com.example.demo.Common.Logic.ProductEditImage;
+import com.example.demo.Common.Logic.ComponentImagesUploadHandler;
 import com.example.demo.Common.AI.ProductAiDto;
 import com.example.demo.DTOS.Common.CommonImagesData;
 import com.example.demo.DTOS.Common.ListExtraDetailsGrid;
@@ -67,7 +67,7 @@ public class AddNewMultiProduct extends VerticalLayout implements BeforeEnterObs
         ProductService productService;
 
 
-        ProductEditImage productEditImage;
+        ComponentImagesUploadHandler productEditImage;
 
         MaterialAndDetails materialAndDetails;
 
@@ -182,7 +182,7 @@ public class AddNewMultiProduct extends VerticalLayout implements BeforeEnterObs
             this.productService = productService;
 
 
-            this.productEditImage = new ProductEditImage(commonComponents,common);
+            this.productEditImage = new ComponentImagesUploadHandler(commonComponents,common);
 
             loadNewData();
             bindFields();
@@ -473,7 +473,7 @@ public class AddNewMultiProduct extends VerticalLayout implements BeforeEnterObs
         }
 
         // set consumer so it could react this is due to because in controller new not used
-        public void setProductEditImage(ProductEditImage productEditImage) {
+        public void setProductEditImage(ComponentImagesUploadHandler productEditImage) {
             this.productEditImage = productEditImage;
             if (this.productEditImage != null) {
                 productEditImage.setListConsumer(list -> {

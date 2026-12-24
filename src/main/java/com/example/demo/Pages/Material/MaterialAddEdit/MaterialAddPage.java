@@ -6,7 +6,7 @@ import com.example.demo.Common.Logic.InternetScraper.Scraper;
 import com.example.demo.Common.Logic.ObjectConverter;
 import com.example.demo.DTOS.BreadCrums.BreadCrumsDto;
 import com.example.demo.MainLayouts.Admin.MainLayout;
-import com.example.demo.Common.Logic.ProductEditImage;
+import com.example.demo.Common.Logic.ComponentImagesUploadHandler;
 import com.example.demo.Pages.Material.MaterialAddEdit.Components.RightSideMaterials;
 import com.example.demo.Services.AI.AIService;
 import com.example.demo.Services.InternetScraping.ScraperService;
@@ -24,7 +24,7 @@ public class MaterialAddPage extends VerticalLayout implements BeforeEnterObserv
     // pages required stuff
     CommonComponents commonComponents;
     Common common;
-    ProductEditImage productEditImage;
+    ComponentImagesUploadHandler productEditImage;
     ObjectConverter objectConverter;
     MaterialService materialService;
 
@@ -50,7 +50,7 @@ public class MaterialAddPage extends VerticalLayout implements BeforeEnterObserv
 
         this.aiService = aiService;
 
-        this.productEditImage = new ProductEditImage(commonComponents,common);
+        this.productEditImage = new ComponentImagesUploadHandler(commonComponents,common);
 
         this.scraper = scraper;
         this.scraperService = scraperService;

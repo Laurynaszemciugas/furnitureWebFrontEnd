@@ -4,7 +4,7 @@ package com.example.demo.Pages.Products;
 import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
 import com.example.demo.Common.Logic.ObjectConverter;
-import com.example.demo.Common.Logic.ProductEditImage;
+import com.example.demo.Common.Logic.ComponentImagesUploadHandler;
 import com.example.demo.Common.ReviewCrafter;
 import com.example.demo.DTOS.BreadCrums.BreadCrumsDto;
 import com.example.demo.Entity.Product;
@@ -35,7 +35,7 @@ public class AddNewMultiProducts extends VerticalLayout implements BeforeEnterOb
     ObjectConverter objectConverter;
 
     ProductEditRightSideFields productEditRightSideFields;
-    ProductEditImage productEditImage;
+    ComponentImagesUploadHandler productEditImage;
     ReviewCrafter reviewCrafter;
 
     ProductService productService;
@@ -65,7 +65,7 @@ public class AddNewMultiProducts extends VerticalLayout implements BeforeEnterOb
         this.aiService = aiService;
         this.productService = productService;
         this.productEditRightSideFields = new ProductEditRightSideFields(commonComponents,common,commonService,objectConverter,materialService,aiService,productService);
-        this.productEditImage = new ProductEditImage(commonComponents,common);
+        this.productEditImage = new ComponentImagesUploadHandler(commonComponents,common);
         this.reviewCrafter = new ReviewCrafter(commonComponents,common,productService);
 
         this.multipleProductChoices = new MultipleProductChoices(commonComponents,common,commonService,objectConverter,materialService,aiService,productService);

@@ -25,7 +25,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 
-public class ProductEditImage {
+public class ComponentImagesUploadHandler {
 
     CommonComponents commonComponents;
     Common common;
@@ -47,7 +47,6 @@ public class ProductEditImage {
     // mini images nonMain go here
     VerticalLayout feedLayout = new VerticalLayout();
 
-    boolean alreadyLoaded = false;
 
 
 
@@ -62,7 +61,7 @@ public class ProductEditImage {
     ImageScraper imageScraper;
 
 
-    public ProductEditImage(CommonComponents commonComponents, Common common) {
+    public ComponentImagesUploadHandler(CommonComponents commonComponents, Common common) {
         this.commonComponents = commonComponents;
         this.common = common;
 
@@ -87,7 +86,9 @@ public class ProductEditImage {
     }
 
 
-    public void loadData(List<CommonImagesData> commonImagesData, boolean reset){
+
+    // load data this is for method not for user
+    private void loadData(List<CommonImagesData> commonImagesData, boolean reset){
 
         if(reset) {
             reset();
@@ -101,12 +102,10 @@ public class ProductEditImage {
             addExistingImages();
         }
 
-        alreadyLoaded = true;
     }
 
+
     public void addImage(String url){
-
-
         feedLayout.add(createImage(null,"png",null,url));
         CommonImagesData imagesData = new CommonImagesData();
         imagesData.setUuId(UUID.randomUUID().toString());
@@ -118,10 +117,9 @@ public class ProductEditImage {
         imagesDataList.add(imagesData);
 
         listConsumer.accept(imagesDataList);
-
-
     }
 
+    // returns horizontal layout of the images such as main image the bigger one and smaller ones or not NonMain ones
     public HorizontalLayout images(List<CommonImagesData> commonImagesData) {
 
         reset();
@@ -203,6 +201,7 @@ public class ProductEditImage {
         return holder;
     }
 
+    // add images and sort them from Main and NonMain
     public void addExistingImages(){
 
 
@@ -223,7 +222,7 @@ public class ProductEditImage {
 
 
 
-    // handle uploaded images
+    // handle uploaded images receive data[]
     public VerticalLayout uploadStuff(){
         VerticalLayout verticalLayout = new VerticalLayout();
 
@@ -387,6 +386,7 @@ public class ProductEditImage {
         return verticalLayout;
     }
 
+    // handle remove image shift main image
     public void handleRemoveOfImageView(String id){
         imagesDataList.removeIf(imageData -> imageData.getUuId().equalsIgnoreCase(id));
 
@@ -428,6 +428,7 @@ public class ProductEditImage {
 
     }
 
+    // reset all methods
     public void reset(){
         imagesDataList.clear();
         newUploadedImages.clear();

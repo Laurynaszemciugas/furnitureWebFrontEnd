@@ -14,7 +14,7 @@ import com.example.demo.Entity.ProductJoin.ProductFinishSteps;
 import com.example.demo.Entity.ProductJoin.ProductMaterials;
 import com.example.demo.DTOS.Material.MaterialInfo;
 import com.example.demo.Enums.*;
-import com.example.demo.Common.Logic.ProductEditImage;
+import com.example.demo.Common.Logic.ComponentImagesUploadHandler;
 import com.example.demo.Pages.Products.MultipleProductChoices;
 import com.example.demo.Services.AI.AIService;
 import com.example.demo.Services.CommonService.CommonService;
@@ -55,7 +55,7 @@ public class ProductEditRightSideFields {
     MaterialService materialService;
 
 
-    ProductEditImage productEditImage;
+    ComponentImagesUploadHandler productEditImage;
 
     MaterialAndDetails materialAndDetails;
 
@@ -235,7 +235,7 @@ public class ProductEditRightSideFields {
     }
 
     // set consumer so it could react this is due to because in controller new not used
-    public void setProductEditImage(ProductEditImage productEditImage) {
+    public void setProductEditImage(ComponentImagesUploadHandler productEditImage) {
         this.productEditImage = productEditImage;
         if (this.productEditImage != null) {
             productEditImage.setListConsumer(list -> {

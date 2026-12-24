@@ -8,7 +8,7 @@ import com.example.demo.DTOS.BreadCrums.BreadCrumsDto;
 import com.example.demo.DTOS.Common.CommonImagesData;
 import com.example.demo.Entity.Product;
 import com.example.demo.MainLayouts.Admin.MainLayout;
-import com.example.demo.Common.Logic.ProductEditImage;
+import com.example.demo.Common.Logic.ComponentImagesUploadHandler;
 import com.example.demo.Pages.Products.Components.ProductEditRightSideFields;
 import com.example.demo.Common.ReviewCrafter;
 import com.example.demo.Pages.Products.MultipleProductChoices;
@@ -40,7 +40,7 @@ public class ProductsEdit extends VerticalLayout implements BeforeEnterObserver 
     ObjectConverter objectConverter;
 
     ProductEditRightSideFields productEditRightSideFields;
-    ProductEditImage productEditImage;
+    ComponentImagesUploadHandler productEditImage;
     ReviewCrafter reviewCrafter;
 
     ProductService productService;
@@ -72,7 +72,7 @@ public class ProductsEdit extends VerticalLayout implements BeforeEnterObserver 
         this.aiService = aiService;
         this.productService = productService;
         this.productEditRightSideFields = new ProductEditRightSideFields(commonComponents,common,commonService,objectConverter,materialService,aiService,productService);
-        this.productEditImage = new ProductEditImage(commonComponents,common);
+        this.productEditImage = new ComponentImagesUploadHandler(commonComponents,common);
         this.reviewCrafter = new ReviewCrafter(commonComponents,common,productService);
 
         this.multipleProductChoices = new MultipleProductChoices(commonComponents,common,commonService,objectConverter,materialService,aiService,productService);

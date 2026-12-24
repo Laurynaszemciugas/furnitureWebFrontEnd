@@ -10,7 +10,7 @@ import com.example.demo.DTOS.Common.CommonImagesData;
 import com.example.demo.Entity.MaterialImageData;
 import com.example.demo.Entity.Materials;
 import com.example.demo.Enums.*;
-import com.example.demo.Common.Logic.ProductEditImage;
+import com.example.demo.Common.Logic.ComponentImagesUploadHandler;
 import com.example.demo.Services.AI.AIService;
 import com.example.demo.Services.InternetScraping.ScraperService;
 import com.example.demo.Services.Material.MaterialService;
@@ -73,7 +73,7 @@ public class RightSideMaterials {
 
     Binder<Void> binder = new Binder<>();
 
-    ProductEditImage productEditImage;
+    ComponentImagesUploadHandler productEditImage;
 
     MaterialService materialService;
 
@@ -125,7 +125,7 @@ public class RightSideMaterials {
 
 
 
-    public void setProductEditImage(ProductEditImage productEditImage) {
+    public void setProductEditImage(ComponentImagesUploadHandler productEditImage) {
         this.productEditImage = productEditImage;
         if (this.productEditImage != null) {
             productEditImage.setListConsumer(list -> {
@@ -151,8 +151,6 @@ public class RightSideMaterials {
             mat.setId(materials.getId());
 
             mat.setImages(materials.getImages());
-
-                productEditImage.loadData(objectConverter.convert(materials.getImages(), CommonImagesData.class),false);
 
             materialName.setValue(materials.getMaterialName() == null ? "" : materials.getMaterialName());
 
@@ -630,13 +628,13 @@ public class RightSideMaterials {
     }
 
 
-    public VerticalLayout leftSide(){
+    public VerticalLayout leftSide(List<MaterialImageData> materialImageData){
 
         VerticalLayout leftSide = new VerticalLayout();
         leftSide.setPadding(false);
         leftSide.setWidthFull();
         leftSide.addClassName("fromLeftToRight");
-        List<CommonImagesData> s = new ArrayList<>();
+        List<CommonImagesData> s = objectConverter.convert(materialImageData, CommonImagesData.class);
         leftSide.add(
 
                 productEditImage.images(s),
@@ -681,7 +679,7 @@ public class RightSideMaterials {
         leftRighJoin.addClassName("layout-flex");
         leftRighJoin.setWidthFull();
 
-        VerticalLayout leftSide = leftSide();
+        VerticalLayout leftSide = leftSide(materials.getImages());
         leftSide.setWidth("650px");
         VerticalLayout rightSide = rightSide();
         rightSide.setWidth("700px");
