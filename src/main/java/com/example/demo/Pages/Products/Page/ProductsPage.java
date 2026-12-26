@@ -92,7 +92,7 @@ public class ProductsPage extends VerticalLayout implements BeforeEnterObserver 
         this.commonService = commonService;
         this.materialService = materialService;
         this.objectConverter = objectConverter;
-        this.productPageBriefExplanation = new ProductPageBriefExplanation(commonComponents,common,productService,materialService,objectConverter);
+        this.productPageBriefExplanation = new ProductPageBriefExplanation(commonComponents,common,productService,materialService,objectConverter,productUI);
         this.productPageFilters = new ProductPageFilters(commonComponents,common,materialService);
         this.productPageProductFeed = new ProductPageProductFeed(commonComponents,common,productService,productUI);
         this.productPageMiniStat = new ProductPageMiniStats(commonComponents,common);

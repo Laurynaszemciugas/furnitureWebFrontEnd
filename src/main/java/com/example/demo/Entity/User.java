@@ -25,6 +25,7 @@ public class User {
     private LocalDateTime created;
 
     private String bio;
+    private String address;
 
     private String phoneNumber;
 

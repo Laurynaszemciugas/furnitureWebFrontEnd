@@ -9,6 +9,7 @@ import com.example.demo.Entity.User;
 import com.example.demo.Enums.OrderStatus;
 import com.example.demo.Enums.PayMethod;
 import com.example.demo.Enums.PayStatus;
+import com.example.demo.Pages.ClientPages.Components.ProductUI;
 import com.example.demo.Pages.Orders.Page.Components.AssignEmployees;
 import com.example.demo.Services.AI.AIService;
 import com.example.demo.Services.EmployeeService.EmployeeService;
@@ -46,6 +47,7 @@ public class OrderBothSidesAddSide {
     AIService aiService;
     MaterialService materialService;
     ObjectConverter objectConverter;
+    ProductUI productUI;
 
     Binder<Void> binder = new Binder<>();
     // Data fields
@@ -69,7 +71,7 @@ public class OrderBothSidesAddSide {
 
     HorizontalLayout h = new HorizontalLayout();
 
-    public OrderBothSidesAddSide(CommonComponents commonComponents, Common common, EmployeeService employeeService,ProductService productService,AIService aiService,MaterialService materialService,ObjectConverter objectConverter) {
+    public OrderBothSidesAddSide(CommonComponents commonComponents, Common common, EmployeeService employeeService,ProductService productService,AIService aiService,MaterialService materialService,ObjectConverter objectConverter, ProductUI productUI) {
         this.commonComponents = commonComponents;
         this.common = common;
         this.employeeService = employeeService;
@@ -77,8 +79,9 @@ public class OrderBothSidesAddSide {
         this.assignEmployees = new AssignEmployees(commonComponents,common,employeeService);
         this.materialService = materialService;
         this.objectConverter = objectConverter;
+        this.productUI = productUI;
 
-        this.orderAddProductListAddRemove = new OrderAddProductListAddRemove(commonComponents,common,productService,materialService,objectConverter);
+        this.orderAddProductListAddRemove = new OrderAddProductListAddRemove(commonComponents,common,productService,materialService,objectConverter,productUI);
         this.aiService = aiService;
 
 
@@ -165,7 +168,7 @@ public class OrderBothSidesAddSide {
         v.add(
                 consumerInformation(),
                 // remove that listOfPRoducts and place inside the class
-                orderAddProductListAddRemove.consumerOrderItems(selectedOrder),
+                orderAddProductListAddRemove.consumerOrderItems(selectedOrder,false),
                 verticalLayout
         );
 

@@ -6,6 +6,7 @@ import com.example.demo.Common.Logic.ObjectConverter;
 import com.example.demo.DTOS.BreadCrums.BreadCrumsDto;
 import com.example.demo.DTOS.Orders.OrderAddProducts;
 import com.example.demo.MainLayouts.Admin.MainLayout;
+import com.example.demo.Pages.ClientPages.Components.ProductUI;
 import com.example.demo.Pages.Orders.Page.Components.AssignEmployees;
 import com.example.demo.Pages.Orders.OrderAdd.Components.OrderBothSidesAddSide;
 import com.example.demo.Services.AI.AIService;
@@ -36,9 +37,9 @@ public class OrderAdd extends VerticalLayout implements BeforeEnterObserver {
     AIService aiService;
     MaterialService materialService;
     ObjectConverter objectConverter;
+    ProductUI productUI;
 
     OrderBothSidesAddSide orderBothSidesAddSide;
-    List<OrderAddProducts> listOfProducts = new ArrayList<>();
 
     public OrderAdd(
             CommonComponents commonComponents,
@@ -48,7 +49,8 @@ public class OrderAdd extends VerticalLayout implements BeforeEnterObserver {
             OrdersService ordersService,
             AIService aiService,
             MaterialService materialService,
-            ObjectConverter objectConverter
+            ObjectConverter objectConverter,
+            ProductUI productUI
             ) {
 
         this.commonComponents = commonComponents;
@@ -60,7 +62,8 @@ public class OrderAdd extends VerticalLayout implements BeforeEnterObserver {
         this.aiService = aiService;
         this.materialService = materialService;
         this.objectConverter = objectConverter;
-        this.orderBothSidesAddSide = new OrderBothSidesAddSide(commonComponents,common,employeeService,productService,aiService,materialService,objectConverter);
+        this.productUI = productUI;
+        this.orderBothSidesAddSide = new OrderBothSidesAddSide(commonComponents,common,employeeService,productService,aiService,materialService,objectConverter, productUI);
 
         setPadding(false);
         setSpacing(false);
@@ -69,7 +72,6 @@ public class OrderAdd extends VerticalLayout implements BeforeEnterObserver {
 
         saveData();
 
-        listOfProducts.addAll(productService.getProductsForAddOrder());
 
         addClassName("animation-page");
 

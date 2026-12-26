@@ -9,6 +9,7 @@ import com.example.demo.DTOS.ComboBoxEmployees;
 import com.example.demo.Enums.OrderStatus;
 import com.example.demo.Enums.PayMethod;
 import com.example.demo.Enums.PayStatus;
+import com.example.demo.Pages.ClientPages.Components.ProductUI;
 import com.example.demo.Pages.Orders.OrderAdd.Components.OrderAddProductListAddRemove;
 import com.example.demo.Services.EmployeeService.EmployeeService;
 import com.example.demo.Services.Material.MaterialService;
@@ -48,6 +49,7 @@ public class OrdersRightSide {
     OrdersService ordersService;
     MaterialService materialService;
     ObjectConverter objectConverter;
+    ProductUI productUI;
 
     // refrence to the leftside component
     OrdersLeftSide ordersLeftSide;
@@ -100,7 +102,8 @@ public class OrdersRightSide {
             ProductService productService,
             OrdersService ordersService,
             MaterialService materialService,
-            ObjectConverter objectConverter
+            ObjectConverter objectConverter,
+            ProductUI productUI
 
     ) {
         this.commonComponents = commonComponents;
@@ -109,7 +112,8 @@ public class OrdersRightSide {
         this.assignEmployees = new AssignEmployees(commonComponents,common,employeeService);
         this.materialService = materialService;
         this.objectConverter = objectConverter;
-        this.orderAddProductListAddRemove = new OrderAddProductListAddRemove(commonComponents,common,productService,materialService,objectConverter);
+        this.productUI = productUI;
+        this.orderAddProductListAddRemove = new OrderAddProductListAddRemove(commonComponents,common,productService,materialService,objectConverter,productUI);
         this.productService = productService;
         this.ordersService = ordersService;
 
@@ -233,7 +237,7 @@ public class OrdersRightSide {
             orderItemsHolder.setPadding(false);
             orderItemsHolder.setSpacing(false);
             orderItemsHolder.add(
-                    orderAddProductListAddRemove.consumerOrderItems(selectedOrder)
+                    orderAddProductListAddRemove.consumerOrderItems(selectedOrder,false)
             );
 
 
@@ -453,7 +457,7 @@ public class OrdersRightSide {
 
 
         v.add(
-                orderAddProductListAddRemove.consumerOrderItems(selectedOrder)
+                orderAddProductListAddRemove.consumerOrderItems(selectedOrder,false)
         );
 
 

@@ -21,6 +21,7 @@ import java.util.List;
 public class OrderAddProducts {
 
     private Long id;
+    private Long multiId;
     private String uuid;
     @ToString.Exclude
     private String mainImage;
@@ -34,6 +35,7 @@ public class OrderAddProducts {
     private Long amountSelected;
     private String color = null;
     private Boolean variant = false;
+    private double discount;
 
     private Boolean customProduct = false;
     private String notes;

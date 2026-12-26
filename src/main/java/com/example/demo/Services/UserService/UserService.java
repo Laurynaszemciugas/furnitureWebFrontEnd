@@ -33,10 +33,10 @@ public class UserService {
 
     }
 
-    public void saveProfileInfo(User user) {
+    public void saveProfileInfo(User user, String navigate) {
 
         httpCallLogic.checkResponse(
-                httpCallLogic.HttpCall("user/saveProfileInfo", HttpMethod.POST, user, ErrorResponse.class,false),"Settings",success,true);
+                httpCallLogic.HttpCall("user/saveProfileInfo", HttpMethod.POST, user, ErrorResponse.class,false),navigate,success,true);
 
     }
 

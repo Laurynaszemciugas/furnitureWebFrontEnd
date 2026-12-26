@@ -830,6 +830,8 @@ public class ProductPreview extends VerticalLayout implements BeforeEnterObserve
                     cart.setPrice(product.getPrice());
                     cart.setDiscount((long) product.getDiscount());
                     cart.setAmountSelected(Long.valueOf(amount.getValue()));
+                    cart.setSku(product.getSku());
+                    cart.setUuid(product.getUuid());
 
                     productUI.addItemToTheCart(cart);
                 }

@@ -131,7 +131,7 @@ public class ProfileAccount {
         singlePhotoLogic.setImageData(profileInformation.getImageUrl());
 
         div.add(
-                singlePhotoLogic.imageGetterShower()
+                singlePhotoLogic.imageGetterShower(true)
         );
 
         div.getStyle().set("flex", "1 1 252px");
@@ -168,7 +168,7 @@ public class ProfileAccount {
             user.setImageUrl(singlePhotoLogic.getImageData());
             user.setImageData(singlePhotoLogic.getBytes());
 
-            userService.saveProfileInfo(user);
+            userService.saveProfileInfo(user, "Settings");
 
 
 
@@ -192,6 +192,139 @@ public class ProfileAccount {
 
         return v;
     }
+
+
+    public VerticalLayout profileAccountClient(){
+
+        TextField fullName = new TextField("Full name");
+        fullName.setReadOnly(true);
+        EmailField emailAddress = new EmailField("Email address");
+        emailAddress.setReadOnly(true);
+        TextField role = new TextField("Role");
+        role.setReadOnly(true);
+        TextField phoneNumber = new TextField("Phone number");
+        TextArea address = new TextArea("Address");
+
+
+
+
+        ProfileInformation profileInformation = userService.getProfileInfo();
+
+
+        fullName.setValue(profileInformation.getFullName() != null
+                ? profileInformation.getFullName()
+                : "");
+
+
+        emailAddress.setValue(profileInformation.getEmailAddress() != null
+                ? profileInformation.getEmailAddress()
+                : "");
+
+
+        if (profileInformation.getRole() != null) {
+            role.setValue(profileInformation.getRole().toString());
+        }
+
+
+        phoneNumber.setValue(profileInformation.getPhoneNumber() != null
+                ? profileInformation.getPhoneNumber()
+                : "");
+
+        address.setValue(profileInformation.getAddress() != null ?  profileInformation.getPhoneNumber() : "" );
+
+
+        address.setWidthFull();
+        address.setHeight("100px");
+
+        FormLayout formLayout = new FormLayout();
+        formLayout.setWidth("auto");
+        formLayout.add(fullName,emailAddress,role,phoneNumber);
+
+
+        VerticalLayout rightSide = new VerticalLayout();
+        rightSide.setSpacing(false);
+        rightSide.add(
+                formLayout,
+                address
+        );
+
+        VerticalLayout v = new VerticalLayout();
+        v.addClassName("island");
+
+        v.setWidthFull();
+
+        Div div = new Div();
+
+        singlePhotoLogic.setNewImage(e->{
+        });
+
+        singlePhotoLogic.setByteConsumer(e->{
+        });
+
+        singlePhotoLogic.setImageData(profileInformation.getImageUrl());
+
+        div.add(
+                singlePhotoLogic.imageGetterShower(false)
+        );
+
+        div.getStyle().set("flex", "1 1 252px");
+        div.getStyle().set("min-width", "252px");
+
+        rightSide.getStyle().set("flex", "1 1 252px");
+        rightSide.getStyle().set("min-width", "252px");
+
+        HorizontalLayout h = new HorizontalLayout();
+        h.setWidthFull();
+        h.add(
+                div,
+                rightSide
+        );
+        h.expand(rightSide);
+        h.addClassName("layout-flex");
+
+
+        HorizontalLayout options = new HorizontalLayout();
+        options.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
+        options.setWidthFull();
+        options.setPadding(false);
+
+        Button button = new Button("Save changes");
+        button.setPrefixComponent(commonComponents.iconCrafter(VaadinIcon.CHECK,"20px","White"));
+        button.addClassName("accentButtons");
+        button.addThemeVariants(ButtonVariant.PRIMARY);
+
+        button.addClickListener(e->{
+
+            User user = new User();
+            user.setPhoneNumber(phoneNumber.getValue());
+            user.setAddress(address.getValue());
+
+            userService.saveProfileInfo(user, "ClientSettings");
+
+
+
+        });
+
+
+        options.add(
+                button
+        );
+
+
+
+
+
+        v.add(
+                briefExplanationOfTheSettings.briefExplanationOfTheSettings("Profile information","Update your personal information and how others see you"),
+                h,
+                options
+
+        );
+
+        return v;
+    }
+
+
 
     public VerticalLayout accountOverview(){
 
@@ -413,6 +546,19 @@ public class ProfileAccount {
                 profileAccount(),
                 accountOverview(),
                 accountOverviewIslands()
+        );
+
+
+        return v;
+    }
+
+
+    public VerticalLayout AllInOneClient(){
+        VerticalLayout v = new VerticalLayout();
+
+        v.add(
+                profileAccountClient(),
+                accountOverview()
         );
 
 

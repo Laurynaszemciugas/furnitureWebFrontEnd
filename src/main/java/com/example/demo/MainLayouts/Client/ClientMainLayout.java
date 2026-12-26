@@ -13,6 +13,7 @@ import com.example.demo.Pages.ClientPages.ClientCategory;
 import com.example.demo.Pages.ClientPages.ClientHome;
 import com.example.demo.Pages.ClientPages.Components.ProductUI;
 import com.example.demo.Pages.ClientPages.FavoriteProductsPage;
+import com.example.demo.Pages.Login.LoginPage;
 import com.example.demo.Pages.Material.Page.MaterialPage;
 import com.example.demo.Services.Products.ProductService;
 import com.vaadin.copilot.shaded.checkerframework.checker.units.qual.A;
@@ -42,6 +43,7 @@ import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.dom.Style;
+import com.vaadin.flow.server.VaadinSession;
 import lombok.Setter;
 
 import java.util.ArrayList;
@@ -393,15 +395,12 @@ public class ClientMainLayout extends AppLayout {
 
         Popover popover = new Popover();
         popover.setModal(true);
-        popover.setAriaRole("menu");
-        popover.setAriaLabel("User menu");
         popover.setTarget(user);
-        popover.addThemeVariants(PopoverVariant.NO_PADDING);
 
 
         VerticalLayout main = new VerticalLayout();
+        main.setSpacing(false);
         main.setWidth("200px");
-        main.addClassName("island");
 
         if(common.isUserLoggedIn()){
 
@@ -409,8 +408,46 @@ public class ClientMainLayout extends AppLayout {
 
             Avatar avatar = new Avatar("User profile image",currentUser.getImageUrl());
 
+            HorizontalLayout first = new HorizontalLayout();
+            first.setWidthFull();
+            first.setAlignItems(FlexComponent.Alignment.CENTER);
+            first.add(
+                    avatar,
+                    commonComponents.spanCrafter(currentUser.getFullName(),"stat-example")
+            );
+
+            Button button1 = new Button("User profile", VaadinIcon.USER.create());
+            button1.setWidthFull();
+            button1.addClickListener(e->{
+
+                UI.getCurrent().navigate("ClientSettings");
+
+            });
+
+            Button button2 = new Button("Orders", VaadinIcon.CART.create());
+            button2.setWidthFull();
+
+            button2.addClickListener(e->{
+               UI.getCurrent().navigate("ClientOrderHistory");
+            });
+
+            Button button3 = new Button("Sign out", VaadinIcon.SIGN_OUT.create());
+            button3.setWidthFull();
+            button3.addThemeVariants(ButtonVariant.PRIMARY);
+
+            button3.addClickListener(e->{
+                UI.getCurrent().navigate(LoginPage.class);
+                VaadinSession.getCurrent().close();
+            });
+
+
+
             main.add(
-                    new HorizontalLayout(avatar, commonComponents.spanCrafter(currentUser.getFullName(),"stat-example"))
+                    first,
+                    commonComponents.lineCrafter("100%"),
+                    button1,
+                    button2,
+                    button3
             );
 
         }
@@ -689,10 +726,23 @@ public class ClientMainLayout extends AppLayout {
                 totalPrice
         );
 
+        Button createOrder = new Button("Create order");
+        createOrder.addThemeVariants(ButtonVariant.PRIMARY);
+
+        createOrder.addClickListener(e->{
+            cart.close();
+            UI.getCurrent().navigate("ClientOrder");
+        });
+
+        if(selectedItems == null || selectedItems.isEmpty()){
+            createOrder.setVisible(false);
+        }
+
+
         cart.add(
                 cartMemory,
-                priceHolder
-
+                priceHolder,
+                createOrder
         );
 
         cart.open();

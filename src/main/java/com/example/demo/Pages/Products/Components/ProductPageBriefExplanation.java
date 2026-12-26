@@ -4,6 +4,7 @@ import com.example.demo.Common.ColorSelector;
 import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
 import com.example.demo.Common.Logic.ObjectConverter;
+import com.example.demo.Pages.ClientPages.Components.ProductUI;
 import com.example.demo.Pages.Orders.OrderAdd.Components.OrderAddProductListAddRemove;
 import com.example.demo.Services.Material.MaterialService;
 import com.example.demo.Services.Products.ProductService;
@@ -26,19 +27,21 @@ public class ProductPageBriefExplanation {
     ObjectConverter objectConverter;
     ProductService productService;
     MaterialService materialService;
+    ProductUI productUI;
 
     OrderAddProductListAddRemove orderAddProductListAddRemove;
 
     boolean firstLoad = true;
 
-    public ProductPageBriefExplanation(CommonComponents commonComponents, Common common, ProductService productService, MaterialService materialService, ObjectConverter objectConverter) {
+    public ProductPageBriefExplanation(CommonComponents commonComponents, Common common, ProductService productService, MaterialService materialService, ObjectConverter objectConverter, ProductUI productUI) {
         this.commonComponents = commonComponents;
         this.common = common;
         this.productService = productService;
         this.materialService = materialService;
         this.objectConverter = objectConverter;
 
-        this.orderAddProductListAddRemove = new OrderAddProductListAddRemove(commonComponents,common,productService,materialService,objectConverter);
+        this.productUI = productUI;
+        this.orderAddProductListAddRemove = new OrderAddProductListAddRemove(commonComponents,common,productService,materialService,objectConverter, productUI);
     }
 
 

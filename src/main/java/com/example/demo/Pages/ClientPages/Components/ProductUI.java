@@ -318,6 +318,8 @@ public class ProductUI {
                         cart.setCategory(s.getCategory());
                         cart.setPrice(multiVariantPrices.get(0));
                         cart.setDiscount(multiVariantDiscounts.get(0));
+                        cart.setSku(s.getSku());
+                        cart.setUuid(s.getUuid());
                         cart.setAmountSelected(1L);
 
                         addItemToTheCart(cart);
@@ -426,6 +428,8 @@ public class ProductUI {
                     cart.setCategory(s.getCategory());
                     cart.setPrice(s.getNormalProductPrice());
                     cart.setDiscount(s.getNormalProductDiscount());
+                    cart.setSku(s.getSku());
+                    cart.setUuid(s.getUuid());
                     IntegerField i = new IntegerField();
                     i.setValue(1);
                     cart.setAmountSelected(1L);
@@ -509,6 +513,8 @@ public class ProductUI {
                 cart.setColor(s.getColor());
                 cart.setCategory(product.getCategory());
                 cart.setPrice(s.getPrice());
+                cart.setSku(s.getSku());
+                cart.setUuid(s.getUuid());
                 cart.setDiscount((long) s.getDiscount());
                 cart.setAmountSelected(1L);
 

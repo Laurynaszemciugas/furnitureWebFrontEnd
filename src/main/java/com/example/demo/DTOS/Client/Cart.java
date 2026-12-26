@@ -19,6 +19,8 @@ public class Cart {
     private Double price;
     private Long discount;
     private Long amountSelected;
+    private String sku;
+    private String uuid;
 
 
 

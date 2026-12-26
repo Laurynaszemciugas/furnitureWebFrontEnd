@@ -13,6 +13,7 @@ import com.vaadin.flow.server.streams.UploadHandler;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+import org.jetbrains.kotlin.it.unimi.dsi.fastutil.ints.P;
 
 import java.util.function.Consumer;
 
@@ -36,7 +37,7 @@ public class SinglePhotoLogic {
         this.common = common;
     }
 
-    public VerticalLayout imageGetterShower(){
+    public VerticalLayout imageGetterShower(boolean uploadExists){
 
 
         VerticalLayout imageHolder = new VerticalLayout();
@@ -90,9 +91,15 @@ public class SinglePhotoLogic {
 
         imageHolder.add(
                 profilePicSpan,
-                profilePhotoHolder,
-                upload
+                profilePhotoHolder
         );
+
+        if(uploadExists){
+            imageHolder.add(
+                    upload
+            );
+        }
+
 
 
         return imageHolder;

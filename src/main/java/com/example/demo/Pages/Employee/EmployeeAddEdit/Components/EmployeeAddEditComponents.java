@@ -267,7 +267,7 @@ public class EmployeeAddEditComponents {
 
         h2.add(
                 emailAddress,
-                singlePhotoLogic.imageGetterShower()
+                singlePhotoLogic.imageGetterShower(true)
         );
 
 

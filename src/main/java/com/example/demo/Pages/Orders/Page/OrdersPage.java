@@ -9,6 +9,7 @@ import com.example.demo.Common.Paganation;
 import com.example.demo.FilterDTO.Order.OrderFilterHolder;
 import com.example.demo.DTOS.Orders.OrdersFeedData;
 import com.example.demo.MainLayouts.Admin.MainLayout;
+import com.example.demo.Pages.ClientPages.Components.ProductUI;
 import com.example.demo.Pages.Orders.Page.Components.*;
 import com.example.demo.Services.EmployeeService.EmployeeService;
 import com.example.demo.Services.Material.MaterialService;
@@ -41,6 +42,7 @@ public class OrdersPage extends VerticalLayout implements BeforeEnterObserver {
     OrderMiniStats orderMiniStats;
     MaterialService materialService;
     ObjectConverter objectConverter;
+    ProductUI productUI;
 
 
     NewOrderFeed newOrderFeed;
@@ -67,7 +69,7 @@ public class OrdersPage extends VerticalLayout implements BeforeEnterObserver {
 
 
 
-    public OrdersPage(CommonComponents commonComponents, Common common, EmployeeService employeeService, OrdersService ordersService, ProductService productService,MaterialService materialService,ObjectConverter objectConverter) {
+    public OrdersPage(CommonComponents commonComponents, Common common, EmployeeService employeeService, OrdersService ordersService, ProductService productService,MaterialService materialService,ObjectConverter objectConverter,ProductUI productUI) {
         this.commonComponents = commonComponents;
         this.common = common;
         this.ordersService = ordersService;
@@ -75,7 +77,8 @@ public class OrdersPage extends VerticalLayout implements BeforeEnterObserver {
         this.productService = productService;
         this.materialService = materialService;
         this.objectConverter = objectConverter;
-        this.ordersRightSide = new OrdersRightSide(commonComponents,common,employeeService,productService,ordersService, materialService,objectConverter);
+        this.productUI = productUI;
+        this.ordersRightSide = new OrdersRightSide(commonComponents,common,employeeService,productService,ordersService, materialService,objectConverter, productUI);
         this.ordersLeftSide = new OrdersLeftSide(commonComponents,common, ordersService);
         this.orderFilters = new OrderFilters(commonComponents, common,employeeService,productService);
         this.briefOrderPageExplanation = new BriefOrderPageExplanation(commonComponents,common);

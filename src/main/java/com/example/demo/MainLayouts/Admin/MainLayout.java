@@ -361,10 +361,9 @@ public class MainLayout extends AppLayout {
                 .set("border-right", "1px solid #2A3B6F");
         leftSideBar.setAlignItems(FlexComponent.Alignment.START);
 
-        Button logOut =  commonComponents.normalButtons("Login","Logout",VaadinIcon.SIGN_OUT);
+        Button logOut =  commonComponents.normalButtons("Login","Sign out",VaadinIcon.SIGN_OUT);
         logOut.addClickListener(e->{
             VaadinSession.getCurrent().close();
-            //UI.getCurrent().getPage().reload();
         });
 
 
