@@ -10,25 +10,26 @@ import com.example.demo.DTOS.Orders.OrderAddProducts;
 import com.example.demo.Entity.*;
 import com.example.demo.Entity.OrderJoin.OrderProducts;
 import com.example.demo.Enums.ImageLogic;
-import com.example.demo.Enums.OrderStatus;
+import com.example.demo.Enums.PayMethod;
 import com.example.demo.MainLayouts.Client.ClientMainLayout;
 import com.example.demo.Pages.ClientPages.Components.ProductUI;
 import com.example.demo.Pages.Orders.OrderAdd.Components.OrderAddProductListAddRemove;
-import com.example.demo.Pages.Orders.OrderAdd.Components.OrderGridProductRemoveAdd;
 import com.example.demo.Services.LoginService.LoginService;
 import com.example.demo.Services.Material.MaterialService;
+import com.example.demo.Services.Orders.OrdersService;
 import com.example.demo.Services.Products.ProductService;
-import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
-import com.vaadin.flow.component.html.Image;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.textfield.IntegerField;
+import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.dom.Style;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
@@ -44,18 +45,42 @@ public class ClientOrderPage extends VerticalLayout implements BeforeEnterObserv
     CommonComponents commonComponents;
     Common common;
     SessionCrafter sessionCrafter;
+    OrdersService ordersService;
     OrderAddProductListAddRemove orderAddProductListAddRemove;
     ProductUI productUI;
 
 
+    VerticalLayout main = new VerticalLayout();
+    Orders order = new Orders();
+
+
+
     int orderStage = 1;
+    Div orderStepHolder = new Div();
+
+
+
+    // memory of oder details
+
+    TextField fullname = new TextField("Full name");
+    TextField email = new TextField("Email");
+    TextField phoneNumber = new TextField("Phone");
+    TextArea notes = new TextArea("Notes");
+    TextArea address = new TextArea("Address");
+    ComboBox<PayMethod> payMethodComboBox = new ComboBox<>("Payment method");
+
+    String productionTime = "";
+
+    boolean autoLoaded = false;
+
+
 
 
     LoginService loginService;
     ProductService productService;
     MaterialService materialService;
     ObjectConverter objectConverter;
-    public ClientOrderPage(CommonComponents commonComponents, Common common, ProductService productService, MaterialService materialService,ProductUI productUI) {
+    public ClientOrderPage(CommonComponents commonComponents, Common common, ProductService productService, MaterialService materialService,ProductUI productUI,OrdersService ordersService) {
 
 
         this.commonComponents = commonComponents;
@@ -66,10 +91,18 @@ public class ClientOrderPage extends VerticalLayout implements BeforeEnterObserv
         this.objectConverter = new ObjectConverter();
         this.productUI = productUI;
         this.orderAddProductListAddRemove = new OrderAddProductListAddRemove(commonComponents,common,productService,materialService,objectConverter,productUI);
+        this.ordersService = ordersService;
 
 
+        address.setWidthFull();
+        address.setHeight("120px");
+        payMethodComboBox.setItems(PayMethod.values());
+        payMethodComboBox.setItemLabelGenerator(PayMethod::name);
+        notes.setWidthFull();
+        notes.setHeight("250px");
 
 
+        orderStepHolder.setWidthFull();
 
         setPadding(false);
         setSpacing(false);
@@ -99,33 +132,198 @@ public class ClientOrderPage extends VerticalLayout implements BeforeEnterObserv
 
     }
 
+    public void stepTracker(){
+        // preload order step traker
+        orderStepHolder.removeAll();
+        orderStepHolder.add(
+                orderStage()
+        );
+
+        if(orderStage == 1){
+            orderSummary();
+        }
+        if(orderStage == 2){
+            orderDetails();
+        }
+        if(orderStage == 3){
+            reviewPlaceOrder();
+        }
+
+    }
+
     public VerticalLayout mainLayout() {
 
 
-        VerticalLayout verticalLayout = new VerticalLayout();
-        verticalLayout.setMaxWidth("1650px");
-        verticalLayout.getStyle().set("margin-top", "5px");
+
+        main.setMaxWidth("1650px");
+        main.getStyle().set("margin-top", "5px");
+        stepTracker();
 
 
-        verticalLayout.add(
+
+
+        return main;
+    }
+
+    public void reviewPlaceOrder(){
+
+        HorizontalLayout h = new HorizontalLayout();
+        h.setWidthFull();
+
+
+
+        VerticalLayout v = new VerticalLayout();
+        v.setPadding(false);
+
+        VerticalLayout customerInfo =new VerticalLayout();
+        customerInfo.setPadding(false);
+        customerInfo.setWidthFull();
+        customerInfo.addClassName("island");
+
+        customerInfo.add(
+                commonComponents.doubleValueRow(commonComponents.iconCrafter(VaadinIcon.USER,"30px","RoyalBlue"),commonComponents.spanCrafter("Customer information", "activityFeed-name")),
+                clientInfo(fullname.getLabel(),fullname.getValue()),
+                clientInfo(email.getLabel(),email.getValue()),
+                clientInfo(phoneNumber.getLabel(),phoneNumber.getValue()),
+                clientInfo(notes.getLabel(),notes.getValue())
+
+        );
+
+
+        VerticalLayout otherInformation =new VerticalLayout();
+        otherInformation.setPadding(false);
+        otherInformation.setWidthFull();
+        otherInformation.addClassName("island");
+        otherInformation.add(
+                commonComponents.doubleValueRow(commonComponents.iconCrafter(VaadinIcon.USER,"30px","RoyalBlue"),commonComponents.spanCrafter("Order information", "activityFeed-name")),
+                clientInfo(address.getLabel(),address.getValue()),
+                clientInfo(payMethodComboBox.getLabel(),payMethodComboBox.getValue().name())
+
+        );
+
+        v.add(
+                customerInfo,
+                otherInformation
+        );
+
+        h.add(
+                v,
+                orderAddProductListAddRemove.consumerOrderItemsPlaceOrder(order)
+
+        );
+
+        main.removeAll();
+        main.add(
                 commonComponents.breadCrums(new BreadCrumsDto("Home", "ClientFrontPage"),new BreadCrumsDto("Place order", null)),
-                commonComponents.biefPageExplanation("Place order"),
-                orderStage(),
-                orderSummary()
+                commonComponents.biefPageExplanation("Review & place order"),
+                orderStepHolder,
+                h,
+                frontBackButtons()
+        );
+    }
+
+    public HorizontalLayout clientInfo(String name, String value){
+
+        HorizontalLayout h = new HorizontalLayout();
+
+        h.add(
+                commonComponents.spanCrafter(name,"stat-example"),
+                commonComponents.spanCrafter(" - ", "stat-example"),
+                commonComponents.spanCrafter(value,"stat-example-bold")
+        );
+
+
+        return h;
+    }
+
+
+    public void orderDetails(){
+        VerticalLayout v =new VerticalLayout();
+        v.setPadding(false);
+        v.setWidthFull();
+
+        if(!autoLoaded){
+
+            if(common.isUserLoggedIn()){
+                User user = sessionCrafter.extractSession("user_data", User.class);
+                fullname.setValue(user.getFullName() == null ? "" : user.getFullName());
+                email.setValue(user.getGmail() == null ? "" : user.getGmail());
+                phoneNumber.setValue(user.getPhoneNumber() == null ? "" : user.getPhoneNumber());
+                address.setValue(user.getAddress() == null ? "" :  user.getAddress());
+
+            }
+            autoLoaded = true;
+        }
+
+        FormLayout formLayout1 = new FormLayout();
+
+        formLayout1.setWidthFull();
+        formLayout1.setResponsiveSteps(
+                new FormLayout.ResponsiveStep("0", 1),
+                new FormLayout.ResponsiveStep("600px", 2),
+                new FormLayout.ResponsiveStep("850px", 3)
+        );
+
+        formLayout1.add(fullname,email,phoneNumber,notes);
+
+        formLayout1.setColspan(notes, 3);
+
+        VerticalLayout customerInformation = new VerticalLayout();
+        customerInformation.setWidthFull();
+        customerInformation.addClassName("island");
+        customerInformation.add(
+                commonComponents.spanCrafter("Customer information", "activityFeed-name"),
+                formLayout1
         );
 
 
 
-        return verticalLayout;
+
+        FormLayout formLayout2 = new FormLayout();
+
+        formLayout2.setWidthFull();
+        formLayout2.setResponsiveSteps(
+                new FormLayout.ResponsiveStep("0", 1),
+                new FormLayout.ResponsiveStep("600px", 2),
+                new FormLayout.ResponsiveStep("850px", 3)
+        );
+
+        formLayout2.add(address, payMethodComboBox);
+
+        formLayout2.setColspan(address, 3);
+
+        VerticalLayout orderInformation = new VerticalLayout();
+        orderInformation.setWidthFull();
+        orderInformation.addClassName("island");
+        orderInformation.add(
+                commonComponents.spanCrafter("Order information", "activityFeed-name"),
+                formLayout2
+        );
+
+
+
+
+        v.add(
+                customerInformation,
+                orderInformation
+        );
+
+
+        main.removeAll();
+        main.add(
+                commonComponents.breadCrums(new BreadCrumsDto("Home", "ClientFrontPage"),new BreadCrumsDto("Place order", null)),
+                commonComponents.biefPageExplanation("Order details"),
+                orderStepHolder,
+                v,
+                frontBackButtons()
+        );
     }
 
 
-
-
-    public VerticalLayout orderSummary(){
+    public void orderSummary(){
+        main.removeAll();
 
         // start an order
-        Orders order = new Orders();
 
         List<Cart> items = sessionCrafter.extractSession("Cart", List.class);
 
@@ -194,270 +392,110 @@ public class ClientOrderPage extends VerticalLayout implements BeforeEnterObserv
 
         order.setProductsData(orderProducts);
 
-        Grid<OrderAddProducts> orderItems  = new Grid<>();
-
-
-
-
 
 
 
         VerticalLayout v = new VerticalLayout();
         v.setPadding(false);
 
-
-        Button addCustomProduct = new Button("Add custom request", VaadinIcon.PLUS.create());
-        addCustomProduct.addThemeVariants(ButtonVariant.PRIMARY);
-
-
-
-        v.add(
-                orderAddProductListAddRemove.consumerOrderItems(order,true)
+        VerticalLayout productEstimatedTime = new VerticalLayout();
+        productEstimatedTime.setPadding(false);
+        productEstimatedTime.add(
+                commonComponents.spanCrafter("Production (estimated)", "stat-example")
         );
 
 
 
-        return v;
-    }
 
-    public void assembleGrid(Grid<OrderAddProducts> orderItems, List<OrderAddProducts> selectedProducts, Orders orders){
+        HorizontalLayout lastHolder = new HorizontalLayout();
+        lastHolder.setWidthFull();
+        lastHolder.setJustifyContentMode(JustifyContentMode.BETWEEN);
+        lastHolder.add(
+                productEstimatedTime,
+                frontBackButtons()
+        );
 
 
-        orderItems.addComponentColumn(e->{
+        v.add(
+                orderAddProductListAddRemove.consumerOrderItems(order,true),
+                lastHolder
+        );
 
-            Image image = commonComponents.imageCrafter(e.getMainImage() == null ? "No_picture.png" : e.getMainImage() ,"80px","80px","15px");
 
-            Span productName = commonComponents.spanCrafterWordNoHide(e.getProductName() == null ? "None" : e.getProductName(),"stat-example");
-            Span productSku = commonComponents.spanCrafterWordNoHide(e.getSku() == null ? "None" : e.getSku(),"stat-title");
 
-
-
-
-
-
-            VerticalLayout nameHolder = new VerticalLayout();
-            nameHolder.add(
-                    productName,
-                    productSku
-
-            );
-
-            if(e.getColor() != null){
-                VerticalLayout circle = new VerticalLayout();
-                circle.setWidth("25px");
-                circle.setHeight("25px");
-                circle.getStyle().setBorderRadius("50%");
-                circle.getStyle().setBackgroundColor(e.getColor());
-
-                nameHolder.add(
-                        circle
-                );
-            }
-
-            HorizontalLayout productHolder = new HorizontalLayout();
-            productHolder.setAlignItems(FlexComponent.Alignment.CENTER);
-            productHolder.add(
-                    image,
-                    nameHolder
-            );
-
-
-
-            return  productHolder;
-        }).setAutoWidth(true).setHeader("Product");
-
-
-
-
-        orderItems.addComponentColumn(e->{
-
-            Span productPrice = commonComponents.spanCrafterWordNoHide(e.getPrice() == null ? "None" : String.format("%.2f %s",e.getPrice(),"Eur"),"stat-example");
-
-            return  productPrice;
-        }).setAutoWidth(true).setHeader("Price");
-
-        orderItems.addComponentColumn(e->{
-
-            IntegerField quantity = new IntegerField();
-            quantity.setStep(1);
-            quantity.setMin(1);
-            quantity.setMax(100);
-            quantity.setValue(e.getAmountSelected() == null ? 1: e.getAmountSelected().intValue());
-            quantity.setStepButtonsVisible(true);
-
-
-            quantity.addValueChangeListener(ee->{
-
-                if(ee.isFromClient()) {
-                    e.setAmountSelected(Long.valueOf(String.valueOf(ee.getValue())));
-                    updateGrid(orderItems, selectedProducts);
-//                    calculateTotal(selectedProducts);
-
-                    if (orders.getProductsData() != null) {
-                        orders.getProductsData().clear();
-                    }
-                    List<OrderProducts> orderProducts = new ArrayList<>();
-                    for (var s : selectedProducts) {
-
-
-                        // Normal product
-                        Product product = new Product();
-                        product.setId(s.getId());
-
-
-                        // Multi variant product
-                        ProductMultiple productMultiple = new ProductMultiple();
-                        productMultiple.setId(s.getId());
-
-                        // Custom product
-                        CustomProduct customProduct = new CustomProduct();
-                        customProduct.setId(s.getId());
-                        customProduct.setUuid(s.getUuid());
-                        customProduct.setColor(s.getColor());
-                        customProduct.setMaterialType(s.getMaterialType());
-                        customProduct.setProductName(s.getProductName());
-                        customProduct.setProductDescription(s.getProductDescription());
-                        customProduct.setNotes(s.getNotes());
-                        customProduct.setWidth(s.getWidth());
-                        customProduct.setHeight(s.getHeight());
-                        customProduct.setDepth(s.getDepth());
-                        customProduct.setPrice(s.getPrice());
-                        customProduct.setImages(s.getImages());
-                        customProduct.setMaterials(s.getMaterials());
-                        customProduct.setProductFinishSteps(s.getProductFinishSteps());
-
-
-
-                        OrderProducts orderProducts1 = new OrderProducts();
-                        orderProducts1.setAmountOfProduct(s.getAmountSelected());
-
-
-                        if(s.getVariant()){
-                            orderProducts1.setProduct(null);
-                            orderProducts1.setProductMultiple(productMultiple);
-                            orderProducts1.setCustomProduct(null);
-                        }
-                        if(!s.getVariant()){
-                            orderProducts1.setProduct(product);
-                            orderProducts1.setProductMultiple(null);
-                            orderProducts1.setCustomProduct(null);
-                        }
-                        if(s.getCustomProduct()){
-                            orderProducts1.setProduct(null);
-                            orderProducts1.setProductMultiple(null);
-                            orderProducts1.setCustomProduct(customProduct);
-                        }
-
-                        orderProducts.add(orderProducts1);
-                    }
-                    orders.setProductsData(orderProducts);
-                }
-            });
-
-            return  quantity;
-        }).setAutoWidth(true).setHeader("Quantity");
-
-
-
-
-        orderItems.addComponentColumn(e->{
-//            calculateTotal(selectedProducts);
-            Button deleteProduct = new Button("", commonComponents.iconCrafter(VaadinIcon.TRASH,"25px","red"));
-            Button moveToProduct = new Button("Search for product", VaadinIcon.GLASSES.create());
-
-
-
-            moveToProduct.addClickListener(ee -> {
-                UI.getCurrent().getPage().open("ProductPreview/" + e.getId(), "_blank");
-            });
-
-
-            deleteProduct.addClickListener(ee->{
-                selectedProducts.removeIf(item-> item.getUuid().equals(e.getUuid()));
-                updateGrid(orderItems, selectedProducts);
-//                calculateTotal(selectedProducts);
-
-                if(orders.getProductsData() != null) {
-                    orders.getProductsData().clear();
-                }
-
-                List<OrderProducts> orderProducts = new ArrayList<>();
-                for (var s : selectedProducts) {
-
-                    Product product = new Product();
-                    ProductMultiple productMultiple = new ProductMultiple();
-
-                    productMultiple.setId(s.getId());
-                    productMultiple.setUuid(s.getUuid());
-                    product.setId(s.getId());
-                    product.setUuid(s.getUuid());
-
-
-
-                    CustomProduct customProduct = new CustomProduct();
-                    customProduct.setId(s.getId());
-                    customProduct.setUuid(s.getUuid());
-                    customProduct.setColor(s.getColor());
-                    customProduct.setMaterialType(s.getMaterialType());
-                    customProduct.setProductName(s.getProductName());
-                    customProduct.setProductDescription(s.getProductDescription());
-                    customProduct.setNotes(s.getNotes());
-                    customProduct.setWidth(s.getWidth());
-                    customProduct.setHeight(s.getHeight());
-                    customProduct.setDepth(s.getDepth());
-                    customProduct.setPrice(s.getPrice());
-                    customProduct.setImages(s.getImages());
-                    customProduct.setMaterials(s.getMaterials());
-                    customProduct.setProductFinishSteps(s.getProductFinishSteps());
-
-
-                    OrderProducts orderProducts1 = new OrderProducts();
-                    orderProducts1.setAmountOfProduct(s.getAmountSelected());
-                    if(s.getVariant()){
-                        orderProducts1.setProduct(null);
-                        orderProducts1.setProductMultiple(productMultiple);
-                        orderProducts1.setCustomProduct(null);
-
-                    }
-                    if(!s.getVariant()){
-                        orderProducts1.setProduct(product);
-                        orderProducts1.setProductMultiple(null);
-                        orderProducts1.setCustomProduct(null);
-                    }
-                    if(s.getCustomProduct()){
-                        orderProducts1.setProduct(null);
-                        orderProducts1.setProductMultiple(null);
-                        orderProducts1.setCustomProduct(customProduct);
-                    }
-
-                    orderProducts.add(orderProducts1);
-                }
-                orders.setProductsData(orderProducts);
-
-            });
-
-            OrderStatus status = orders.getOrderStatus();
-            if (status == OrderStatus.Finished
-                    || status == OrderStatus.LACK_OF_SUPPLY) {
-                deleteProduct.setEnabled(false);
-            }
-
-
-            return  new HorizontalLayout(deleteProduct,moveToProduct);
-        }).setAutoWidth(true).setHeader("Actions");
-
-
-
+        main.add(
+                commonComponents.breadCrums(new BreadCrumsDto("Home", "ClientFrontPage"),new BreadCrumsDto("Place order", null)),
+                commonComponents.biefPageExplanation("Place order"),
+                orderStepHolder,
+                v
+        );
 
 
 
     }
 
+    public HorizontalLayout frontBackButtons(){
+
+        HorizontalLayout h = new HorizontalLayout();
+        h.setWidthFull();
+        h.setJustifyContentMode(JustifyContentMode.END);
+
+        Button front = new Button("Continue" , VaadinIcon.ARROW_RIGHT.create());
+        front.addThemeVariants(ButtonVariant.PRIMARY);
+        front.addClickListener(e->{
+            orderStage++;
+            stepTracker();
+        });
+
+
+        Button back = new Button("Back" , VaadinIcon.ARROW_LEFT.create());
+        back.addThemeVariants(ButtonVariant.PRIMARY);
+        back.addClickListener(e->{
+            orderStage--;
+            stepTracker();
+        });
+
+
+        Button addOrder = new Button("Add order" , VaadinIcon.PLUS.create());
+        addOrder.addThemeVariants(ButtonVariant.PRIMARY);
+        addOrder.addClickListener(e->{
+
+            order.setOrderCreatedByName(fullname.getValue());
+            order.setOrderCreatedByGmail(email.getValue());
+            order.setPhoneNumber(phoneNumber.getValue());
+            order.setUserNote(notes.getValue());
+            order.setBillingAddress(address.getValue());
+            order.setPayMethod(payMethodComboBox.getValue());
 
 
 
+            ordersService.saveNewOrder(order);
+
+        });
+
+        if(orderStage == 1){
+            h.add(
+                    front
+            );
+        }
+
+        if(orderStage == 2){
+            h.add(
+                    back,front
+            );
+        }
+
+        if(orderStage == 3){
+            h.add(
+                    back,
+                    addOrder
+            );
+        }
 
 
+
+        return h;
+    }
 
 
     // order stages that displays where user is
