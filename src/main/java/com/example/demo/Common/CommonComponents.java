@@ -357,6 +357,27 @@ public class CommonComponents {
 
     }
 
+    public void cartIsEmpty(){
+        Notification notification = new Notification();
+        notification.setDuration(5000);
+        notification.setPosition(Notification.Position.TOP_CENTER);
+
+        Button returnToProducts = new Button("Browse products");
+        returnToProducts.addThemeVariants(ButtonVariant.PRIMARY);
+        returnToProducts.addClickListener(e->{
+            UI.getCurrent().navigate("ClientProducts/All/All");
+        });
+
+        HorizontalLayout layout = new HorizontalLayout(
+                new Text("Cart is empty this page cannot be accessed"), returnToProducts);
+        layout.setAlignItems(FlexComponent.Alignment.CENTER);
+        layout.setMinWidth("300px");
+        notification.add(layout);
+
+        notification.open();
+
+    }
+
     // Page counter
 
     public Span pageIndicator(int pageChoise, int totalPages){

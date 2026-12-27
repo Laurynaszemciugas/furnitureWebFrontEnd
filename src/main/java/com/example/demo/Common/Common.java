@@ -352,6 +352,10 @@ public class Common {
         UI.getCurrent().navigate(sessionCrafter.extractSession("lastSeen",String.class));
     }
 
+    public Double calculatePrice(Double price, double discount) {
+        return Math.round((price - (price * (discount / 100))) * 100.0) / 100.0;
+    }
+
     public void customActionsForNotification(String message, Warnings warning, String navigateInCaseOfSuccess, boolean showCorrectAnswer) {
         boolean canNavigate = errorDisplay.customActionsForNotification(message, warning, showCorrectAnswer);
 

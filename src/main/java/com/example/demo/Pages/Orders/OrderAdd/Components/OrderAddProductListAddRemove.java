@@ -271,7 +271,7 @@ public class OrderAddProductListAddRemove {
 
 
 
-        totalValueOfItems = commonComponents.spanCrafterWordNoHide(String.format("%s: %.2f %s","Total", 0.0,"Eur"),"stat-example");
+        totalValueOfItems = commonComponents.spanCrafterWordNoHide(String.format("%s: %.2f %s","Total", 0.0,"Eur"),"stat-example-bold");
         Button addProduct = commonComponents.buttonThemeAndIconNoNavigate("Add product", ButtonVariant.LUMO_PRIMARY, VaadinIcon.PLUS,"white");
         Button addCustomProduct = commonComponents.buttonThemeAndIconNoNavigate("Add custom product", ButtonVariant.LUMO_ICON, VaadinIcon.PLUS,"RoyalBlue");
         OrderStatus status = orders.getOrderStatus();
@@ -455,18 +455,9 @@ public class OrderAddProductListAddRemove {
         assembleGridPlaceOrder(orderItems);
 
 
-
-        totalValueOfItems = commonComponents.spanCrafterWordNoHide(String.format("%s: %.2f %s","Total", 0.0,"Eur"),"stat-example");
-        OrderStatus status = orders.getOrderStatus();
-
-
-
-
-
-
         HorizontalLayout h = new HorizontalLayout();
         h.setWidthFull();
-        h.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
+        h.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
 
         h.add(
                 totalValueOfItems
@@ -2935,22 +2926,24 @@ public class OrderAddProductListAddRemove {
 
 
         orderItems.addComponentColumn(e->{
-            Span productPrice = commonComponents.spanCrafterWordNoHide(e.getPrice() == null ? "None" : String.format("%.2f %s",e.getPrice(),"Eur"),"stat-example");
 
-                return  productUI.priceLayout((long) e.getDiscount(),e.getPrice(),"stat-example",false,true);
+                return  productUI.priceLayout((long) e.getDiscount(),e.getPrice(),"stat-example",true,true);
 
 
         }).setAutoWidth(true).setHeader("Price");
 
         orderItems.addComponentColumn(e->{
 
-
-            return  commonComponents.spanCrafter(e.getAmountSelected() + " Unit(s)" , "stat-example-bold");
+            return  commonComponents.spanCrafter(e.getAmountSelected()  + " " + (e.getAmountSelected() > 1 ? "Units" : "Unit") , "stat-example-bold");
 
         }).setAutoWidth(true).setHeader("Quantity");
 
 
+        orderItems.addComponentColumn(e->{
 
+            return  commonComponents.spanCrafter(e.getAmountSelected() + " x " + common.calculatePrice(e.getPrice(),e.getDiscount()) + " = " + (e.getAmountSelected() * common.calculatePrice(e.getPrice(),e.getDiscount())) ,"stat-example");
+
+        }).setAutoWidth(true).setHeader("Total price");
 
 
 
@@ -2981,7 +2974,10 @@ public class OrderAddProductListAddRemove {
         Double total = 0.0;
         for(var s : selectedProducts){
             Long taken = s.getAmountSelected() == null ? 0 : s.getAmountSelected();
-            total+= s.getPrice()* taken;
+
+
+
+            total+= common.calculatePrice(s.getPrice(),s.getDiscount()) * taken;
         }
         updataTotalValue(total);
 

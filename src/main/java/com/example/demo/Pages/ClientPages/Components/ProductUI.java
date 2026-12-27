@@ -55,7 +55,9 @@ public class ProductUI {
     DataLogic dataLogic;
 
 
-
+    double price = 0.0;
+    double discount = 0.0;
+    String color = "";
 
     public ProductUI(ProductService productService, CommonComponents commonComponents, Common common,ClientUIUpdater clientUIUpdater, DataLogic dataLogic) {
         this.productService = productService;
@@ -220,6 +222,7 @@ public class ProductUI {
         productHolder.setWidthFull();
 
         for(var s : productsClients) {
+// clear to get fresh data always
 
 
             // unpack data and append to the lists
@@ -295,32 +298,53 @@ public class ProductUI {
 
                 Button addToCart;
 
-
                 // change the add to the cart button according to the item
                 if(multiVariantPrices.size() > 1) {
+
                     addToCart = expandMultiVariantOption(s);
                 }
+
+
+
                 // if multi variant is alone so add it to cart insta
                 else{
+
+                    for(var ss : multiVariantPrices){
+                        price = ss;
+                    }
+
+                    for(var ss : multiVariantDiscounts){
+                        discount = ss;
+                    }
+                    for(var ss : multiVariantColor){
+                        color = ss;
+                    }
+
                     // add to the cart normal product
                     HorizontalLayout h = new HorizontalLayout();
                     h.setWidthFull();
                     h.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
 
+
+
                      addToCart = addToCart();
                     addToCart.addClickListener(e->{
+
+
                         Cart cart = new Cart();
                         cart.setProductId(s.getId());
-                        cart.setMultiVariantId(multiVariantIds.isEmpty() ? null : multiVariantIds.get(0));
+                        cart.setMultiVariantId(multiVariantIds.isEmpty() ? null : multiVariantIds.getFirst());
                         cart.setProductName(s.getProductName());
-                        cart.setImageUrl(multiVariantImages.isEmpty() ? null : multiVariantImages.get(0));
-                        cart.setColor(multiVariantColor.get(0));
+                        cart.setImageUrl(multiVariantImages.isEmpty() ? null : multiVariantImages.getFirst());
+                        cart.setColor(color);
                         cart.setCategory(s.getCategory());
-                        cart.setPrice(multiVariantPrices.get(0));
-                        cart.setDiscount(multiVariantDiscounts.get(0));
+                        cart.setPrice(price);
+                        cart.setDiscount((long) discount);
                         cart.setSku(s.getSku());
                         cart.setUuid(s.getUuid());
                         cart.setAmountSelected(1L);
+
+
 
                         addItemToTheCart(cart);
                     });
@@ -341,7 +365,6 @@ public class ProductUI {
                 multiVariant.add(
                         discountBubble(multiVariantDiscounts.get(0),true, multiVariantDiscounts.size(),s.getIsNew()),
                         image,
-
                         allData
                 );
 
@@ -419,6 +442,16 @@ public class ProductUI {
 
                 Button addToCart = addToCart();
                 addToCart.addClickListener(e->{
+
+
+
+
+
+
+
+
+
+
                     Cart cart = new Cart();
                     cart.setProductId(s.getId());
                     cart.setMultiVariantId(null);

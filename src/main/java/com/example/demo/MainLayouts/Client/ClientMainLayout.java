@@ -840,11 +840,6 @@ public class ClientMainLayout extends AppLayout {
             }
             else if(e.isFromClient()){
 
-
-                System.out.println("ggggggggggggggggggggggggggggggggggggggggggg");
-
-
-
             for(var s : selectedItems){
                 if(s.getProductId().equals(cart.getProductId())){
                     s.setAmountSelected(e.getValue().longValue());

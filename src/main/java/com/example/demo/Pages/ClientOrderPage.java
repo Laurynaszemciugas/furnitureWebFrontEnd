@@ -12,7 +12,9 @@ import com.example.demo.Entity.OrderJoin.OrderProducts;
 import com.example.demo.Enums.ImageLogic;
 import com.example.demo.Enums.PayMethod;
 import com.example.demo.MainLayouts.Client.ClientMainLayout;
+import com.example.demo.Pages.ClientPages.ClientHome;
 import com.example.demo.Pages.ClientPages.Components.ProductUI;
+import com.example.demo.Pages.Login.LoginPage;
 import com.example.demo.Pages.Orders.OrderAdd.Components.OrderAddProductListAddRemove;
 import com.example.demo.Services.LoginService.LoginService;
 import com.example.demo.Services.Material.MaterialService;
@@ -26,10 +28,13 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.binder.Binder;
 import com.vaadin.flow.dom.Style;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
@@ -61,6 +66,8 @@ public class ClientOrderPage extends VerticalLayout implements BeforeEnterObserv
 
 
     // memory of oder details
+
+    private Binder<Void> binder = new Binder<>();
 
     TextField fullname = new TextField("Full name");
     TextField email = new TextField("Email");
@@ -112,7 +119,7 @@ public class ClientOrderPage extends VerticalLayout implements BeforeEnterObserv
 
         addClassName("animation-page");
 
-
+        createBinder();
 
 
 
@@ -121,6 +128,13 @@ public class ClientOrderPage extends VerticalLayout implements BeforeEnterObserv
 
     @Override
     public void beforeEnter(BeforeEnterEvent beforeEnterEvent) {
+
+
+        if(sessionCrafter.extractSession("Cart", List.class) == null || sessionCrafter.extractSession("Cart", List.class).isEmpty()){
+            beforeEnterEvent.rerouteTo(ClientHome.class);
+            commonComponents.cartIsEmpty();
+            return;
+        }
 
         removeAll();
 
@@ -195,7 +209,7 @@ public class ClientOrderPage extends VerticalLayout implements BeforeEnterObserv
         otherInformation.setWidthFull();
         otherInformation.addClassName("island");
         otherInformation.add(
-                commonComponents.doubleValueRow(commonComponents.iconCrafter(VaadinIcon.USER,"30px","RoyalBlue"),commonComponents.spanCrafter("Order information", "activityFeed-name")),
+                commonComponents.doubleValueRow(commonComponents.iconCrafter(VaadinIcon.PACKAGE,"30px","RoyalBlue"),commonComponents.spanCrafter("Order information", "activityFeed-name")),
                 clientInfo(address.getLabel(),address.getValue()),
                 clientInfo(payMethodComboBox.getLabel(),payMethodComboBox.getValue().name())
 
@@ -443,8 +457,25 @@ public class ClientOrderPage extends VerticalLayout implements BeforeEnterObserv
         Button front = new Button("Continue" , VaadinIcon.ARROW_RIGHT.create());
         front.addThemeVariants(ButtonVariant.PRIMARY);
         front.addClickListener(e->{
-            orderStage++;
-            stepTracker();
+
+
+            if(orderStage == 1 || orderStage == 3){
+                orderStage++;
+                stepTracker();
+                return;
+            }
+
+            if (orderStage == 2 && binder.validate().isOk()) {
+                orderStage++;
+                stepTracker();
+            }
+            if(!binder.validate().isOk()){
+                commonComponents.showNotification("Form is not filled properly", 3000, Notification.Position.BOTTOM_CENTER, NotificationVariant.ERROR);
+            }
+
+
+
+
         });
 
 
@@ -534,6 +565,13 @@ public class ClientOrderPage extends VerticalLayout implements BeforeEnterObserv
 
         if(orderStage == step || orderStage > step){
             v.getStyle().setBackgroundColor("RoyalBlue");
+
+            if(orderStage > step) {
+                v.removeAll();
+                v.add(
+                        commonComponents.iconCrafter(VaadinIcon.CHECK, "25px", "white")
+                );
+            }
         }
         else{
             v.getStyle().setBackgroundColor("Grey");
@@ -569,11 +607,30 @@ public class ClientOrderPage extends VerticalLayout implements BeforeEnterObserv
     }
 
 
-    public void updateGrid(Grid<OrderAddProducts> orderItems, List<OrderAddProducts> selectedProducts){
+    private void createBinder() {
 
-        orderItems.setItems(selectedProducts);
+        binder.forField(fullname)
+                .asRequired("Full name is required")
+                .bind(value -> "", (bean, value) -> {});
+
+        binder.forField(email)
+                .asRequired("Email is required")
+                .withValidator(value -> value.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$"),
+                        "Invalid email")
+                .bind(value -> "", (bean, value) -> {});
+
+        binder.forField(phoneNumber)
+                .asRequired("Phone is required")
+                .bind(value -> "", (bean, value) -> {});
+
+        binder.forField(address)
+                .asRequired("Address is required")
+                .bind(value -> "", (bean, value) -> {});
+
+        binder.forField(payMethodComboBox)
+                .asRequired("Payment method is required")
+                .bind(value -> PayMethod.values()[0], (bean, value) -> {});
     }
-
 
 
 }
