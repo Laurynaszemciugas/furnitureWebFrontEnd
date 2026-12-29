@@ -133,8 +133,7 @@ public class ProductUI {
                     url = multiVariantImages2.get(0);
                 }
                 Image image = commonComponents.imageCrafter(url,"100%","120px","5px");
-                image.getStyle().setPaddingBottom("10px");
-
+                image.setHeightFull();
 
 
                 Span multiPrice = new Span();
@@ -299,56 +298,64 @@ public class ProductUI {
                 Button addToCart;
 
                 // change the add to the cart button according to the item
-                if(multiVariantPrices.size() > 1) {
 
                     addToCart = expandMultiVariantOption(s);
-                }
 
 
 
+                    //this logic works but it makes the multi product id 1 feature not really needed but maybe later fix ?????
                 // if multi variant is alone so add it to cart insta
-                else{
-
-                    for(var ss : multiVariantPrices){
-                        price = ss;
-                    }
-
-                    for(var ss : multiVariantDiscounts){
-                        discount = ss;
-                    }
-                    for(var ss : multiVariantColor){
-                        color = ss;
-                    }
-
-                    // add to the cart normal product
-                    HorizontalLayout h = new HorizontalLayout();
-                    h.setWidthFull();
-                    h.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
-
-
-
-                     addToCart = addToCart();
-                    addToCart.addClickListener(e->{
-
-
-                        Cart cart = new Cart();
-                        cart.setProductId(s.getId());
-                        cart.setMultiVariantId(multiVariantIds.isEmpty() ? null : multiVariantIds.getFirst());
-                        cart.setProductName(s.getProductName());
-                        cart.setImageUrl(multiVariantImages.isEmpty() ? null : multiVariantImages.getFirst());
-                        cart.setColor(color);
-                        cart.setCategory(s.getCategory());
-                        cart.setPrice(price);
-                        cart.setDiscount((long) discount);
-                        cart.setSku(s.getSku());
-                        cart.setUuid(s.getUuid());
-                        cart.setAmountSelected(1L);
-
-
-
-                        addItemToTheCart(cart);
-                    });
-                }
+//                else{
+//
+//                    for(var ss : multiVariantPrices){
+//                        price = ss;
+//                    }
+//
+//                    for(var ss : multiVariantDiscounts){
+//                        discount = ss;
+//                    }
+//                    for(var ss : multiVariantColor){
+//                        color = ss;
+//                    }
+//
+//                    // add to the cart normal product
+//                    HorizontalLayout h = new HorizontalLayout();
+//                    h.setWidthFull();
+//                    h.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
+//
+//
+//
+//                     addToCart = addToCart();
+//                    addToCart.addClickListener(e->{
+//
+//
+//                        System.out.println("ITEMS");
+//                        System.out.println(price);
+//                        System.out.println(discount);
+//                        System.out.println(multiVariantIds.getFirst());
+//
+//
+//                        Cart cart = new Cart();
+//                        cart.setProductId(s.getId());
+//                        cart.setMultiVariantId(multiVariantIds.isEmpty() ? null : multiVariantIds.getFirst());
+//                        cart.setProductName(s.getProductName());
+//                        cart.setImageUrl(multiVariantImages.isEmpty() ? null : multiVariantImages.getFirst());
+//                        cart.setColor(color);
+//                        cart.setCategory(s.getCategory());
+//                        cart.setPrice(price);
+//                        cart.setDiscount((long) discount);
+//                        cart.setSku(s.getSku());
+//                        cart.setUuid(s.getUuid());
+//                        cart.setAmountSelected(1L);
+//
+//
+//
+//
+//
+//
+//                        addItemToTheCart(cart);
+//                    });
+//                }
 
 
                 priceAndButton.add(
@@ -709,7 +716,7 @@ public class ProductUI {
 
             }
             else{
-                commonComponents.showNotification("Sign in first",3000, Notification.Position.BOTTOM_CENTER,NotificationVariant.ERROR);
+                commonComponents.noAccountFound();
             }
         });
 
@@ -789,6 +796,10 @@ public class ProductUI {
 
     public void addItemToTheCart(Cart cart) {
 
+
+        System.out.println("Product ID " +  cart.getProductId());
+        System.out.println("Multi ID " +  cart.getMultiVariantId());
+
         List<Cart> selectedItems = sessionCrafter.extractSession("Cart", List.class);
 
         if (selectedItems == null) {
@@ -802,7 +813,7 @@ public class ProductUI {
 
         if(cart.getMultiVariantId() == null){
         for(var s : selectedItems){
-            if(s.getProductId().equals(cart.getProductId())){
+            if(s.getUuid().equals(cart.getUuid())){
                 Long amount = s.getAmountSelected() + cart.getAmountSelected();
                 if(amount <= 99) {
                     s.setAmountSelected(amount);
@@ -820,7 +831,7 @@ public class ProductUI {
                 if(s.getMultiVariantId() == null){
                     continue;
                 }
-                if(s.getMultiVariantId().equals(cart.getMultiVariantId())){
+                if(s.getUuid().equals(cart.getUuid())){
                     Long amount = s.getAmountSelected() + cart.getAmountSelected();
                     if(amount <= 99) {
                         s.setAmountSelected(amount);
@@ -1051,7 +1062,7 @@ public class ProductUI {
             nameCount.setWidthFull();
             nameCount.add(
                     commonComponents.spanCrafterWordNoHide(s.getCategory().getDisplayName(),"stat-example"),
-                    commonComponents.spanCrafterWordNoHide(String.format("(%d)",s.getAmount()),"stat-description"),
+//                    commonComponents.spanCrafterWordNoHide(String.format("(%d)",s.getAmount()),"stat-description"),
                     icon
             );
 

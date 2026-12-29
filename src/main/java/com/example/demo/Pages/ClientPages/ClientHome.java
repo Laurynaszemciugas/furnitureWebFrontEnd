@@ -86,24 +86,11 @@ public class ClientHome extends VerticalLayout implements BeforeEnterObserver {
         ClientProductsFilter filter = new ClientProductsFilter();
         filter.setPageCount(6);
 
-        // names of the items
-        HorizontalLayout categoryHolder = new HorizontalLayout();
-        categoryHolder.setWidthFull();
-        categoryHolder.setPadding(false);
-        categoryHolder.setJustifyContentMode(JustifyContentMode.BETWEEN);
-
-        Button seeAllCategory = new Button("See all");
-
-        categoryHolder.add(
-                commonComponents.spanCrafterWordNoHide("Top 5 categories","activityFeed-name"),
-                seeAllCategory
-        );
 
         verticalLayout.add(
                 mainImageDisplay.mainImage("ClientPageMainImage.png","Make your home comfortable place","Explore and find what your home truly needs"),
-                commonComponents.lineCrafter("100%"),
-                categoryHolder,
-                productUI.categoryList("150px","450px","150px"),
+                commonComponents.spanCrafterWordNoHide("Top 5 categories","activityFeed-name"),
+                productUI.categoryList("300px","150px","300px"),
                 commonComponents.lineCrafter("100%"),
                 commonComponents.spanCrafterWordNoHide("Current products recommendations","activityFeed-name"),
                 productUI.productDisplay(productService.getProductsAccordingToFilterNonJWTRandom(filter), "500px","550px","250px",false),

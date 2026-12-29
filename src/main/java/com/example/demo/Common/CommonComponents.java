@@ -3,6 +3,7 @@ package com.example.demo.Common;
 import com.example.demo.Common.Logic.SessionCrafter;
 import com.example.demo.DTOS.BreadCrums.BreadCrumsDto;
 import com.example.demo.Pages.ClientPages.ClientProducts;
+import com.example.demo.Pages.Login.LoginPage;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.UI;
@@ -341,10 +342,10 @@ public class CommonComponents {
         notification.setDuration(5000);
         notification.setPosition(Notification.Position.TOP_CENTER);
 
-        Button returnToProducts = new Button("Browse products instead");
+        Button returnToProducts = new Button("Sign in", VaadinIcon.SIGN_IN.create());
         returnToProducts.addThemeVariants(ButtonVariant.PRIMARY);
         returnToProducts.addClickListener(e->{
-           UI.getCurrent().navigate("ClientProducts/All/All");
+           UI.getCurrent().navigate(LoginPage.class);
         });
 
         HorizontalLayout layout = new HorizontalLayout(

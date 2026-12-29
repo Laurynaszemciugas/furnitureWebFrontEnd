@@ -74,7 +74,7 @@ public class ClientCategory  extends VerticalLayout implements BeforeEnterObserv
         verticalLayout.add(
                 mainImageDisplay.mainImage("category_Main_Image.png","Explore category list of the products","Explore and find what your home truly needs"),
                 commonComponents.spanCrafterWordNoHide("Categories","activityFeed-name"),
-                productUI.categoryList("300px","450px","300px")
+                productUI.categoryList("300px","150px","300px")
 
 
         );

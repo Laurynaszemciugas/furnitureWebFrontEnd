@@ -72,7 +72,7 @@ public class FavoriteProductsPage  extends VerticalLayout implements BeforeEnter
 
 
         if (!common.isUserLoggedIn()) {
-            beforeEnterEvent.rerouteTo(LoginPage.class);
+            beforeEnterEvent.rerouteTo("ClientProducts/All/All");
             commonComponents.noAccountFound();
             return;
         }

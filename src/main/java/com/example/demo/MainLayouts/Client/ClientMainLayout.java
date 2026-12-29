@@ -45,6 +45,7 @@ import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.dom.Style;
 import com.vaadin.flow.server.VaadinSession;
 import lombok.Setter;
+import org.jetbrains.kotlin.it.unimi.dsi.fastutil.ints.H;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -269,7 +270,6 @@ public class ClientMainLayout extends AppLayout {
 
         if(common.isUserLoggedIn()){
             List<UserFavoriteProducts> userFavoriteProducts = productService.getUserFavoriteProducts();
-
             sessionCrafter.createSession("likedProducts",userFavoriteProducts);
         }
 
@@ -364,6 +364,11 @@ public class ClientMainLayout extends AppLayout {
         whiteListed.getStyle().setBorderRadius("50%");
 
         whiteListed.addClickListener(e->{
+
+            if (!common.isUserLoggedIn()) {
+                commonComponents.noAccountFound();
+                return;
+            }
            UI.getCurrent().navigate(FavoriteProductsPage.class);
         });
 
@@ -394,8 +399,8 @@ public class ClientMainLayout extends AppLayout {
         user.getStyle().setBorderRadius("50%");
 
         Popover popover = new Popover();
-        popover.setModal(true);
         popover.setTarget(user);
+
 
 
         VerticalLayout main = new VerticalLayout();
@@ -454,15 +459,15 @@ public class ClientMainLayout extends AppLayout {
 
         user.addClickListener(e->{
 
-
-
-
-                popover.add(
-                        main
-                );
-
-
-
+                if(common.isUserLoggedIn()) {
+                    popover.setModal(true);
+                    popover.add(
+                            main
+                    );
+                }
+                else{
+                    commonComponents.noAccountFound();
+                }
         });
 
 
@@ -522,7 +527,7 @@ public class ClientMainLayout extends AppLayout {
 
         Icon cartIcon = commonComponents.iconCrafter(VaadinIcon.CART_O,"30px","ROYALBLUE");
         Icon heartIcon = commonComponents.iconCrafter(VaadinIcon.HEART,"30px","RED");
-
+        Icon account = commonComponents.iconCrafter(VaadinIcon.USER,"30px","RoyalBlue");
 
 
 
@@ -544,21 +549,26 @@ public class ClientMainLayout extends AppLayout {
         cart.setWidth("50px");
         cart.setHeight("50px");
         cart.getStyle().setBorderRadius("50%");
-
         cart.addClickListener(e->{
-
             openCart();
-
         });
 
 
+        VerticalLayout user = new VerticalLayout(account);
+        user.addClassName("island-hover");
+        user.setPadding(false);
+        user.getStyle().setAlignItems(Style.AlignItems.CENTER);
+        user.getStyle().setJustifyContent(Style.JustifyContent.CENTER);
+        user.setWidth("50px");
+        user.setHeight("50px");
+        user.getStyle().setBorderRadius("50%");
+
+        Popover popover = new Popover();
+        popover.setTarget(user);
 
 
-        HorizontalLayout actionHolder = new HorizontalLayout();
-        actionHolder.add(
-                whiteListed,
-                cart
-        );
+
+
 
         HorizontalLayout allHolder = new HorizontalLayout();
         allHolder.setWidthFull();
@@ -611,10 +621,71 @@ public class ClientMainLayout extends AppLayout {
             }
         });
 
+        VerticalLayout main = new VerticalLayout();
+        main.setSpacing(false);
+        main.setWidth("200px");
+
+        if(common.isUserLoggedIn()) {
+
+            User currentUser = sessionCrafter.extractSession("user_data", User.class);
+
+            Avatar avatar = new Avatar("User profile image", currentUser.getImageUrl());
+
+            HorizontalLayout first = new HorizontalLayout();
+            first.setWidthFull();
+            first.setAlignItems(FlexComponent.Alignment.CENTER);
+            first.add(
+                    avatar,
+                    commonComponents.spanCrafter(currentUser.getFullName(), "stat-example")
+            );
+
+            Button button1 = new Button("User profile", VaadinIcon.USER.create());
+            button1.setWidthFull();
+            button1.addClickListener(e -> {
+
+                UI.getCurrent().navigate("ClientSettings");
+
+            });
+
+            Button button2 = new Button("Orders", VaadinIcon.CART.create());
+            button2.setWidthFull();
+
+            button2.addClickListener(e -> {
+                UI.getCurrent().navigate("ClientOrderHistory");
+            });
+
+            Button button3 = new Button("Sign out", VaadinIcon.SIGN_OUT.create());
+            button3.setWidthFull();
+            button3.addThemeVariants(ButtonVariant.PRIMARY);
+
+            button3.addClickListener(e -> {
+                UI.getCurrent().navigate(LoginPage.class);
+                VaadinSession.getCurrent().close();
+            });
 
 
+            main.add(
+                    first,
+                    commonComponents.lineCrafter("100%"),
+                    button1,
+                    button2,
+                    button3
+            );
+        }
 
 
+        user.addClickListener(e->{
+
+            if(common.isUserLoggedIn()) {
+                popover.setModal(true);
+                popover.add(
+                        main
+                );
+            }
+            else{
+                commonComponents.noAccountFound();
+            }
+        });
 
 
 
@@ -626,7 +697,12 @@ public class ClientMainLayout extends AppLayout {
         );
 
 
-
+        HorizontalLayout actionHolder = new HorizontalLayout();
+        actionHolder.add(
+                whiteListed,
+                cart,
+                user
+        );
 
 
         allHolder.add(
@@ -726,8 +802,19 @@ public class ClientMainLayout extends AppLayout {
                 totalPrice
         );
 
-        Button createOrder = new Button("Create order");
+
+        HorizontalLayout createOrderHolder = new HorizontalLayout();
+        createOrderHolder.setWidthFull();
+        createOrderHolder.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
+
+        Button createOrder = new Button("Create order", VaadinIcon.PLUS.create());
         createOrder.addThemeVariants(ButtonVariant.PRIMARY);
+
+        createOrderHolder.add(
+                createOrder
+        );
+
+
 
         createOrder.addClickListener(e->{
             cart.close();
@@ -742,7 +829,7 @@ public class ClientMainLayout extends AppLayout {
         cart.add(
                 cartMemory,
                 priceHolder,
-                createOrder
+                createOrderHolder
         );
 
         cart.open();

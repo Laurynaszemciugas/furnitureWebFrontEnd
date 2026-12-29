@@ -145,8 +145,6 @@ public class OrderAddProductListAddRemove {
 
         if(orders.getProductsData()!=null) {
 
-            //FILL DATA BY HAND PERHAPS ??????????????
-
             selectedProducts.clear();
 
 
@@ -316,7 +314,6 @@ public class OrderAddProductListAddRemove {
 
         // load data its gonna work only on the edit page cuz it checks if its null on new order its always null
 
-
         VerticalLayout v = new VerticalLayout();
         v.setWidthFull();
         v.addClassName("island");
@@ -328,7 +325,6 @@ public class OrderAddProductListAddRemove {
 
         if(orders.getProductsData()!=null) {
 
-            //FILL DATA BY HAND PERHAPS ??????????????
 
             selectedProducts.clear();
 
@@ -576,6 +572,9 @@ public class OrderAddProductListAddRemove {
         price.setStep(0.01);
         price.setStepButtonsVisible(true);
 
+        if(clientSide){
+            price.setVisible(false);
+        }
 
 
 

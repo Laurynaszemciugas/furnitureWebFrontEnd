@@ -47,7 +47,7 @@ public class ErrorDisplay {
         }
 
 
-            commonComponents.showNotification(message, 4000, Notification.Position.BOTTOM_CENTER, notificationVariant);
+            commonComponents.showNotification(message, 10000, Notification.Position.BOTTOM_CENTER, notificationVariant);
 
         return  false;
     }
