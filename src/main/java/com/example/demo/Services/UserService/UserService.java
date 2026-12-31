@@ -1,16 +1,14 @@
 package com.example.demo.Services.UserService;
 
 import com.example.demo.Common.Logic.HttpCallLogic;
+import com.example.demo.DTOS.User.*;
 import com.example.demo.Entity.User;
 import com.example.demo.DTOS.Error.ErrorResponse;
-import com.example.demo.DTOS.User.AccountOverview;
-import com.example.demo.DTOS.User.Appearance;
-import com.example.demo.DTOS.User.PersonalPrefrences;
-import com.example.demo.DTOS.User.ProfileInformation;
 import lombok.Setter;
 import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 @Service
@@ -86,6 +84,12 @@ public class UserService {
 
         httpCallLogic.checkResponse(
                 httpCallLogic.HttpCall("user/saveSidebar", HttpMethod.GET, value, ErrorResponse.class,true),null,success,true);
+
+    }
+
+    public List<OrdersOfUsers> userOrdersList() {
+
+        return List.of(httpCallLogic.HttpCall("user/userOrdersList", HttpMethod.GET, null, OrdersOfUsers[].class, false));
 
     }
 
