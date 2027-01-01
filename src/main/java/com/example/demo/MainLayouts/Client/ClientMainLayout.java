@@ -424,7 +424,7 @@ public class ClientMainLayout extends AppLayout {
             Button button1 = new Button("User profile", VaadinIcon.USER.create());
             button1.setWidthFull();
             button1.addClickListener(e->{
-
+                popover.close();
                 UI.getCurrent().navigate("ClientSettings");
 
             });
@@ -433,14 +433,17 @@ public class ClientMainLayout extends AppLayout {
             button2.setWidthFull();
 
             button2.addClickListener(e->{
+                popover.close();
                UI.getCurrent().navigate("ClientOrderHistory");
             });
 
             Button button3 = new Button("Sign out", VaadinIcon.SIGN_OUT.create());
+
             button3.setWidthFull();
             button3.addThemeVariants(ButtonVariant.PRIMARY);
 
             button3.addClickListener(e->{
+                popover.close();
                 UI.getCurrent().navigate(LoginPage.class);
                 VaadinSession.getCurrent().close();
             });
@@ -642,7 +645,7 @@ public class ClientMainLayout extends AppLayout {
             Button button1 = new Button("User profile", VaadinIcon.USER.create());
             button1.setWidthFull();
             button1.addClickListener(e -> {
-
+                popover.close();
                 UI.getCurrent().navigate("ClientSettings");
 
             });
@@ -651,6 +654,7 @@ public class ClientMainLayout extends AppLayout {
             button2.setWidthFull();
 
             button2.addClickListener(e -> {
+                popover.close();
                 UI.getCurrent().navigate("ClientOrderHistory");
             });
 
@@ -659,6 +663,7 @@ public class ClientMainLayout extends AppLayout {
             button3.addThemeVariants(ButtonVariant.PRIMARY);
 
             button3.addClickListener(e -> {
+                popover.close();
                 UI.getCurrent().navigate(LoginPage.class);
                 VaadinSession.getCurrent().close();
             });

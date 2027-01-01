@@ -226,8 +226,14 @@ public class ClientOrders extends VerticalLayout implements BeforeEnterObserver 
                 expandable.setVisible(true);
                 spread.setIcon(VaadinIcon.ARROW_UP.create());
                 if(!beenLoaded.get()){
+
+                    Orders order = ordersService.getSelectedOrder(info.getId());
+
                     left.add(
-                            orderAddProductListAddRemove.consumerOrderItemsPlaceOrder(ordersService.getSelectedOrder(info.getId()))
+                            orderAddProductListAddRemove.consumerOrderItemsPlaceOrder(order)
+                    );
+                    right.add(
+                            rightGrid(order)
                     );
                     beenLoaded.set(true);
                 }
@@ -251,24 +257,39 @@ public class ClientOrders extends VerticalLayout implements BeforeEnterObserver 
         return  h;
     }
 
-    public VerticalLayout leftGrid(Orders order){
+    public VerticalLayout rightGrid(Orders order){
 
         VerticalLayout v = new VerticalLayout();
         v.setPadding(false);
 
-        Grid<OrderProducts> grid = new Grid<>(OrderProducts.class,false);
-        grid.setItems(order.getProductsData());
-
-
-
-
-
         v.add(
-                grid
+            commonComponents.spanCrafter("Order details", "activityFeed-name"),
+                orderDetailsCrafter("Payment:", order.getPayMethod().name()),
+                commonComponents.lineCrafter("100%"),
+                orderDetailsCrafter("Address:", order.getBillingAddress()),
+                commonComponents.lineCrafter("100%"),
+                orderDetailsCrafter("Phone:", order.getPhoneNumber()),
+                commonComponents.lineCrafter("100%"),
+                orderDetailsCrafter("Notes:", order.getOrderNote())
         );
 
 
         return v;
+    }
+
+    public HorizontalLayout orderDetailsCrafter(String name, String value){
+
+        HorizontalLayout h = new HorizontalLayout();
+        h.setWidthFull();
+
+        h.add(
+                commonComponents.spanCrafter(name, "stat-example-bold"),
+                commonComponents.spanCrafter(value, "stat-example")
+        );
+
+
+
+        return h;
     }
 
 
