@@ -1,26 +1,37 @@
 package com.example.demo.Pages.ClientPages;
 
+import com.example.demo.Common.ColorSelector;
 import com.example.demo.Common.Common;
 import com.example.demo.Common.CommonComponents;
+import com.example.demo.Common.Logic.ObjectConverter;
+import com.example.demo.Common.Logic.SessionCrafter;
 import com.example.demo.DTOS.BreadCrums.BreadCrumsDto;
 import com.example.demo.DTOS.User.OrdersOfUsers;
+import com.example.demo.Entity.OrderJoin.OrderProducts;
+import com.example.demo.Entity.Orders;
 import com.example.demo.MainLayouts.Client.ClientMainLayout;
-import com.example.demo.Pages.Settings.Components.ApperanceTab;
-import com.example.demo.Pages.Settings.Components.ProfileAccount;
+import com.example.demo.Pages.ClientPages.Components.ProductUI;
+import com.example.demo.Pages.Orders.OrderAdd.Components.OrderAddProductListAddRemove;
+import com.example.demo.Pages.Orders.OrderAdd.Components.OrderGridProductRemoveAdd;
 import com.example.demo.Services.LoginService.LoginService;
+import com.example.demo.Services.Material.MaterialService;
+import com.example.demo.Services.Orders.OrdersService;
+import com.example.demo.Services.Products.ProductService;
 import com.example.demo.Services.UserService.UserService;
-import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.tabs.Tab;
-import com.vaadin.flow.component.tabs.Tabs;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.Route;
+import org.jetbrains.kotlin.it.unimi.dsi.fastutil.ints.H;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @Route(value = "ClientOrderHistory", layout = ClientMainLayout.class)
 
@@ -28,8 +39,16 @@ public class ClientOrders extends VerticalLayout implements BeforeEnterObserver 
 
     CommonComponents commonComponents;
     Common common;
+    OrderAddProductListAddRemove addProductListAddRemove;
+    ProductService productService;
+    MaterialService materialService;
+    ObjectConverter objectConverter;
+    ProductUI productUI;
+
+    OrderAddProductListAddRemove orderAddProductListAddRemove;
 
     UserService userService;
+    OrdersService ordersService;
 
 
 
@@ -37,13 +56,18 @@ public class ClientOrders extends VerticalLayout implements BeforeEnterObserver 
     LoginService loginService;
 
 
-    public ClientOrders(CommonComponents commonComponents, Common common,UserService userService) {
+    public ClientOrders(CommonComponents commonComponents, Common common,UserService userService, OrdersService ordersService,ProductService productService,MaterialService materialService,ObjectConverter objectConverter,ProductUI productUI) {
 
 
         this.commonComponents = commonComponents;
         this.common = common;
         this.userService = userService;
-
+        this.ordersService = ordersService;
+        this.productService = productService;
+        this.materialService = materialService;
+        this.objectConverter = objectConverter;
+        this.productUI = productUI;
+        this.orderAddProductListAddRemove = new OrderAddProductListAddRemove(commonComponents, common, productService, materialService, objectConverter, productUI);
 
 
 
@@ -111,7 +135,11 @@ public class ClientOrders extends VerticalLayout implements BeforeEnterObserver 
 
     public HorizontalLayout itemCrafter(OrdersOfUsers info){
 
+        AtomicBoolean beenLoaded = new AtomicBoolean(false);
+
         HorizontalLayout h = new HorizontalLayout();
+        h.addClassName("layout-flex");
+        h.setJustifyContentMode(JustifyContentMode.BETWEEN);
         h.setAlignItems(Alignment.CENTER);
         h.setWidthFull();
         h.addClassName("island");
@@ -129,10 +157,21 @@ public class ClientOrders extends VerticalLayout implements BeforeEnterObserver 
             case null, default -> packageColor = "Grey";
         }
 
-        HorizontalLayout orderIdHolder = new  HorizontalLayout(commonComponents.iconCrafter(VaadinIcon.PACKAGE,"35px",packageColor), commonComponents.spanCrafter(String.format("Orders #%d", info.getId()),"stat-example"));
-                orderIdHolder.setAlignItems(Alignment.CENTER);
+        VerticalLayout orderName = new VerticalLayout();
+        orderName.setWidth("200px");
+        orderName.setPadding(false);
+        orderName.setSpacing(false);
+
+        orderName.add(
+                commonComponents.spanCrafter(String.format("Orders #%d", info.getId()),"stat-example"),
+                commonComponents.spanCrafter(common.dateFormatterWithFormat(info.getCreated(),"MMMM d, yyyy ● h:mma"),"stat-example")
+
+        );
+
 
         Span status = commonComponents.spanCrafter(info.getOrderStatus().getDisplayName(),"stat-example");
+        status.setWidth("fit-content");
+        status.setWidth("150px");
         status.addClassName("stock-badge");
         switch (info.getOrderStatus()){
             case Pending -> status.addClassName("status-pending");
@@ -142,16 +181,127 @@ public class ClientOrders extends VerticalLayout implements BeforeEnterObserver 
             case null, default -> status.addClassName("status-none");
         }
 
+                HorizontalLayout orderIdHolder = new  HorizontalLayout(
+                commonComponents.iconCrafter(VaadinIcon.PACKAGE,"35px",packageColor),
+                        orderName,
+                        status
+                );
+                orderIdHolder.setWidth("380px");
+                orderIdHolder.setAlignItems(Alignment.CENTER);
+
+
+
+
+
+        HorizontalLayout expandable = new HorizontalLayout();
+        expandable.addClassName("layout-flex");
+        expandable.setWidthFull();
+        expandable.setVisible(false);
+        expandable.setPadding(false);
+
+        VerticalLayout left = new VerticalLayout();
+        left.setPadding(false);
+        left.setWidth("1000px");
+
+        VerticalLayout right = new VerticalLayout();
+        right.setPadding(false);
+        right.addClassName("island");
+        right.setWidth("400px");
+
+        expandable.add(
+                left,
+                right
+        );
+
+        expandable.expand(right);
+
+        Button spread = new Button("Details", VaadinIcon.ARROW_DOWN.create());
+        spread.addThemeVariants(ButtonVariant.PRIMARY);
+        spread.addClickListener(e->{
+            if(expandable.isVisible()){
+                expandable.setVisible(false);
+                spread.setIcon(VaadinIcon.ARROW_DOWN.create());
+            }
+            else{
+                expandable.setVisible(true);
+                spread.setIcon(VaadinIcon.ARROW_UP.create());
+                if(!beenLoaded.get()){
+                    left.add(
+                            orderAddProductListAddRemove.consumerOrderItemsPlaceOrder(ordersService.getSelectedOrder(info.getId()))
+                    );
+                    beenLoaded.set(true);
+                }
+            }
+
+        });
+
 
         h.add(
                 orderIdHolder,
-                status
+                ssss("Total", info.getPrice() + " Eur", null),
+                ssss("Items", info.getUniqueProduct().toString(), null),
+                ssss("Estimated due", common.dateFormatterWithFormat(info.getDueDate(),"MMMM d, yyyy ● h:mma"), VaadinIcon.CALENDAR),
+                spread,
+                expandable
 
         );
 
 
 
         return  h;
+    }
+
+    public VerticalLayout leftGrid(Orders order){
+
+        VerticalLayout v = new VerticalLayout();
+        v.setPadding(false);
+
+        Grid<OrderProducts> grid = new Grid<>(OrderProducts.class,false);
+        grid.setItems(order.getProductsData());
+
+
+
+
+
+        v.add(
+                grid
+        );
+
+
+        return v;
+    }
+
+
+    public VerticalLayout ssss(String name, String info, VaadinIcon icon){
+
+        VerticalLayout v = new VerticalLayout();
+        v.setWidth("200px");
+        v.setSpacing(false);
+        v.setPadding(false);
+
+
+        HorizontalLayout h = new HorizontalLayout();
+
+        if(icon != null){
+            h.add(
+                    commonComponents.iconCrafter(icon, "20px","Grey")
+
+            );
+        }
+
+        h.add(
+                commonComponents.spanCrafter((info == null || info.equals("null")) ? "-" : info,"stat-example-bold")
+        );
+
+
+
+        v.add(
+                commonComponents.spanCrafter(name,"stat-example"),
+                h
+        );
+
+
+        return v;
     }
 
 
